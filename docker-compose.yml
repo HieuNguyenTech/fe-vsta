@@ -7,7 +7,7 @@ services:
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_SENTRY_DISABLED: ${NEXT_PUBLIC_SENTRY_DISABLED:-true}
-        BACKEND_URL: ${BACKEND_URL:-http://api:8000/api}
+        BACKEND_URL: ${DOCKER_BACKEND_URL:-http://api:8000/api}
         NEXT_PUBLIC_BACKEND_URL: ${NEXT_PUBLIC_BACKEND_URL:-}
     image: cms-frontend:latest
     container_name: cms-frontend
@@ -15,7 +15,9 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      BACKEND_URL: ${BACKEND_URL:-http://api:8000}
+      # Not BACKEND_URL from .env: inside the container, localhost is the container itself.
+      # Backend running on the host instead of in Docker: DOCKER_BACKEND_URL=http://host.docker.internal:8000/api
+      BACKEND_URL: ${DOCKER_BACKEND_URL:-http://api:8000/api}
       NEXT_PUBLIC_SENTRY_DISABLED: ${NEXT_PUBLIC_SENTRY_DISABLED:-true}
       NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
       NEXT_PUBLIC_SENTRY_ORG: ${NEXT_PUBLIC_SENTRY_ORG:-}
