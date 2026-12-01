@@ -1,0 +1,16 @@
+{
+  "metaTitle": "Sign in",
+  "headline": "Connecting and growing Vietnam's seed industry.",
+  "intro": "Sign in to manage the information, activities and data of the Vietnam Seed system.",
+  "backHome": "Back to home",
+  "title": "Welcome back",
+  "description": "Sign in to continue to the administration system.",
+  "email": "Email",
+  "password": "Password",
+  "submit": "Sign in",
+  "errors": {
+    "email": "Please enter a valid email",
+    "passwordRequired": "Password is required",
+    "passwordTooLong": "Password is too long"
+  }
+}

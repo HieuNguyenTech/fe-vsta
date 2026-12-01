@@ -1,32 +1,34 @@
 import { Icons } from '@/components/icons';
+import { getSiteInfo } from '@/features/settings/server';
 import { getDictionary } from '@/i18n/server';
 import { cn } from '@/lib/utils';
 import { containerClass } from './primitives';
 import { ContactForm } from './contact-form';
 
 export async function ContactPage() {
-  const { common } = await getDictionary();
+  const [{ common, contactPage: t }, { contact }] = await Promise.all([
+    getDictionary(),
+    getSiteInfo()
+  ]);
+  const label = common.menu.contact.label;
 
   return (
     <>
       <section className='border-b border-vsta-bg-300 bg-vsta-bg-100'>
         <div className={cn(containerClass, 'py-8 lg:py-9')}>
           <div className='mb-3 flex items-center gap-2 text-sm text-vsta-fg-600'>
-            <span>Trang chủ</span>
+            <span>{common.menu.home.label}</span>
             <Icons.chevronRight className='size-3.5' />
-            <span className='text-vsta-primary-700'>Liên hệ</span>
+            <span className='text-vsta-primary-700'>{label}</span>
           </div>
           <div className='mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-vsta-primary-700'>
             <span className='h-0.5 w-5 bg-vsta-accent-500' />
-            Liên hệ
+            {label}
           </div>
           <h1 className='max-w-[700px] text-3xl/[1.2] font-bold text-vsta-fg-950 lg:text-[34px]'>
-            Liên hệ Hiệp hội Thương mại Giống cây trồng Việt Nam
+            {t.title}
           </h1>
-          <p className='mt-3 max-w-[650px] text-sm/[1.6] text-vsta-fg-700'>
-            Gửi câu hỏi, đề nghị hợp tác hoặc phản ánh tới Văn phòng Hiệp hội. Chúng tôi phản hồi
-            trong 2 ngày làm việc.
-          </p>
+          <p className='mt-3 max-w-[650px] text-sm/[1.6] text-vsta-fg-700'>{t.description}</p>
         </div>
       </section>
 
@@ -37,29 +39,29 @@ export async function ContactPage() {
         )}
       >
         <aside className='rounded-[6px] border border-vsta-bg-300 bg-vsta-bg-50 p-5'>
-          <h2 className='mb-4 text-base font-bold text-vsta-fg-950'>Thông tin liên hệ</h2>
+          <h2 className='mb-4 text-base font-bold text-vsta-fg-950'>{t.infoTitle}</h2>
           <div className='divide-y divide-vsta-bg-200'>
-            <ContactRow icon={Icons.mapPin} label='Địa chỉ'>
-              {common.contact.address}
+            <ContactRow icon={Icons.mapPin} label={t.address}>
+              {contact.address}
             </ContactRow>
-            <ContactRow icon={Icons.phone} label='Điện thoại'>
-              (84.4) 7345549
+            <ContactRow icon={Icons.phone} label={t.phone}>
+              {contact.phone}
             </ContactRow>
-            <ContactRow icon={Icons.printer} label='Fax'>
-              (84.4) 7340387
+            <ContactRow icon={Icons.printer} label={t.fax}>
+              {contact.fax}
             </ContactRow>
-            <ContactRow icon={Icons.mail} label='Email'>
-              vietnamseed@yahoo.com.vn
+            <ContactRow icon={Icons.mail} label={t.email}>
+              {contact.email}
             </ContactRow>
-            <ContactRow icon={Icons.globe} label='Website'>
-              www.vietnamseed.com.vn
+            <ContactRow icon={Icons.globe} label={t.website}>
+              {contact.websiteLabel}
             </ContactRow>
           </div>
         </aside>
 
         <div className='rounded-[6px] border border-vsta-bg-300 bg-vsta-bg-50 p-6'>
-          <h2 className='text-2xl font-bold text-vsta-fg-950'>Gửi liên hệ tới Văn phòng</h2>
-          <p className='mt-3 text-xs text-vsta-fg-700'>Các trường có dấu * là bắt buộc.</p>
+          <h2 className='text-2xl font-bold text-vsta-fg-950'>{t.formTitle}</h2>
+          <p className='mt-3 text-xs text-vsta-fg-700'>{t.requiredNote}</p>
           <ContactForm />
         </div>
       </section>

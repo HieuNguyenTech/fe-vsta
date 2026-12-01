@@ -1,4 +1,71 @@
 {
   "breadcrumb": "Breadcrumb",
-  "placeholder": "This page is being updated."
+  "placeholder": "This page is being updated.",
+  "heading": "Explore this section",
+  "explore": "View details",
+  "byline": "Association Office",
+  "updated": "Updated",
+  "pager": "Pages",
+  "previous": "Previous page",
+  "next": "Next page",
+  "help": {
+    "title": "Still looking for something?",
+    "description": "Contact the Association office for guidance, or apply to become a member.",
+    "contact": "Contact the Association"
+  },
+  "sections": {
+    "about": {
+      "description": "Get to know the Vietnam Seed Trade Association: its organisation, activities and direction."
+    },
+    "members": {
+      "description": "The community of plant variety producers and traders: directory, branch network, benefits and how to join.",
+      "pages": {
+        "directory": "Find the companies that are members of the Association.",
+        "branches": "Regional branches and their local contacts.",
+        "benefits": "The support and benefits available to member companies.",
+        "join": "Requirements, documents and steps to become a member.",
+        "featured": "Profiles of notable member companies in the seed industry."
+      }
+    },
+    "news": {
+      "description": "Association and member activities, domestic and international seed industry news, and upcoming events."
+    },
+    "science": {
+      "description": "Research, breeding and technology transfer for plant varieties, and the experts behind them.",
+      "pages": {
+        "focusAreas": "The research directions the seed industry prioritises.",
+        "projects": "Ongoing and completed research projects.",
+        "articles": "Articles on plant breeding, seed production and testing.",
+        "council": "The scientific council and the expert network."
+      }
+    },
+    "varieties": {
+      "description": "Look up plant varieties by name or by circulation and protection status.",
+      "pages": {
+        "byName": "Quickly find a variety by its name.",
+        "recognised": "Varieties recognised for circulation.",
+        "selfDeclared": "Varieties declared for circulation by their owners.",
+        "protected": "Varieties granted plant variety protection.",
+        "expired": "Varieties withdrawn or no longer valid for circulation."
+      }
+    },
+    "legal": {
+      "description": "Legal documents and procedure guides on plant varieties.",
+      "pages": {
+        "library": "Laws, decrees and circulars on plant varieties.",
+        "newDocuments": "Newly issued documents to be aware of.",
+        "selfDeclaration": "Documents and steps to self-declare a variety for circulation.",
+        "protection": "How to apply for plant variety protection."
+      }
+    },
+    "library": {
+      "description": "Photos, videos, proceedings and publications of the Association and the crop sector.",
+      "pages": {
+        "photos": "Pictures of activities, events and plant varieties.",
+        "videos": "Videos and reports about the seed industry.",
+        "publications": "Proceedings, reports and other publications.",
+        "book": "The book marking 75 years of crop production in Vietnam."
+      }
+    }
+  }
 }

@@ -33,6 +33,7 @@ import {
   IconDotsVertical,
   IconEdit,
   IconExternalLink,
+  IconEye,
   IconEyeOff,
   IconFile,
   IconFileText,
@@ -63,6 +64,7 @@ import {
   IconPhone,
   IconPrinter,
   IconPhoto,
+  IconPhotoPlus,
   IconPizza,
   IconPlus,
   IconProps,
@@ -105,7 +107,12 @@ import {
   IconMenu2,
   IconScale,
   IconSeeding,
-  IconUserPlus
+  IconUserPlus,
+  IconArrowBackUp,
+  IconArrowForwardUp,
+  IconList,
+  IconListNumbers,
+  IconTable
 } from '@tabler/icons-react';
 
 export type Icon = React.ComponentType<IconProps>;
@@ -179,6 +186,7 @@ export const Icons = {
   fileTypeXls: IconFileTypeXls,
   fileZip: IconFileZip,
   media: IconPhoto,
+  imagePlus: IconPhotoPlus,
   music: IconMusic,
 
   // Actions
@@ -217,6 +225,7 @@ export const Icons = {
   // Data / Charts
   trendingDown: IconTrendingDown,
   trendingUp: IconTrendingUp,
+  eye: IconEye,
   eyeOff: IconEyeOff,
   adjustments: IconAdjustmentsHorizontal,
 
@@ -225,6 +234,11 @@ export const Icons = {
   italic: IconItalic,
   underline: IconUnderline,
   text: IconTypography,
+  undo: IconArrowBackUp,
+  redo: IconArrowForwardUp,
+  list: IconList,
+  listNumbers: IconListNumbers,
+  table: IconTable,
 
   // Toast
   toastSuccess: IconCircleCheck,

@@ -1,5 +1,7 @@
 'use client';
 
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
+import type { DashboardDictionary } from '@/i18n/dashboard/config';
 import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,54 +16,62 @@ import { Icons } from '@/components/icons';
 import React from 'react';
 
 const chartData = [
-  { month: 'January', desktop: 342, mobile: 245 },
-  { month: 'February', desktop: 876, mobile: 654 },
-  { month: 'March', desktop: 512, mobile: 387 },
-  { month: 'April', desktop: 629, mobile: 521 },
-  { month: 'May', desktop: 458, mobile: 412 },
-  { month: 'June', desktop: 781, mobile: 598 },
-  { month: 'July', desktop: 394, mobile: 312 },
-  { month: 'August', desktop: 925, mobile: 743 },
-  { month: 'September', desktop: 647, mobile: 489 },
-  { month: 'October', desktop: 532, mobile: 476 },
-  { month: 'November', desktop: 803, mobile: 687 },
-  { month: 'December', desktop: 271, mobile: 198 }
+  { month: 0, desktop: 342, mobile: 245 },
+  { month: 1, desktop: 876, mobile: 654 },
+  { month: 2, desktop: 512, mobile: 387 },
+  { month: 3, desktop: 629, mobile: 521 },
+  { month: 4, desktop: 458, mobile: 412 },
+  { month: 5, desktop: 781, mobile: 598 },
+  { month: 6, desktop: 394, mobile: 312 },
+  { month: 7, desktop: 925, mobile: 743 },
+  { month: 8, desktop: 647, mobile: 489 },
+  { month: 9, desktop: 532, mobile: 476 },
+  { month: 10, desktop: 803, mobile: 687 },
+  { month: 11, desktop: 271, mobile: 198 }
 ];
 
-const chartConfig = {
-  desktop: {
-    label: 'Desktop',
-    color: 'var(--chart-1)'
-  },
-  mobile: {
-    label: 'Mobile',
-    color: 'var(--chart-2)'
-  }
-} satisfies ChartConfig;
+const getChartConfig = (t: DashboardDictionary['overview']) =>
+  ({
+    desktop: {
+      label: t.desktop,
+      color: 'var(--chart-1)'
+    },
+    mobile: {
+      label: t.mobile,
+      color: 'var(--chart-2)'
+    }
+  }) satisfies ChartConfig;
 
 export function AreaGraph() {
+  const {
+    t: { overview: t }
+  } = useDashboardI18n();
+  const chartConfig = getChartConfig(t);
+  const data = chartData.map((item) => ({ ...item, month: t.months[item.month] }));
+  const formatTick = (month: string) => t.shortMonths[t.months.indexOf(month)];
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>
-          Dotted Area Chart
+          {t.areaTitle}
           <Badge variant='outline'>
             <Icons.trendingUp />
             -5.2%
           </Badge>
         </CardTitle>
-        <CardDescription>Showing total visitors for the last 6 months</CardDescription>
+        <CardDescription>{t.areaDescription}</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig}>
-          <AreaChart accessibilityLayer data={chartData}>
+          <AreaChart accessibilityLayer data={data}>
             <CartesianGrid vertical={false} strokeDasharray='3 3' />
             <XAxis
               dataKey='month'
               tickLine={false}
               axisLine={false}
               tickMargin={8}
-              tickFormatter={(value) => value.slice(0, 3)}
+              tickFormatter={formatTick}
             />
             <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
             <defs>

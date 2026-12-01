@@ -1,16 +1,17 @@
 import Link from 'next/link';
 import { Icons } from '@/components/icons';
 import { formatCount } from '@/i18n/format';
+import { localePath } from '@/i18n/routes';
 import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
 import { buttonStyles, containerClass, focusRing, Responsive } from './primitives';
 import { SearchForm } from './search-form';
 
 const LOOKUP_TYPES = [
-  { id: 'recognised', count: 2006, href: '/tra-cuu-giong/cong-nhan-luu-hanh' },
-  { id: 'selfDeclared', count: 796, href: '/tra-cuu-giong/tu-cong-bo-luu-hanh' },
-  { id: 'protected', count: 412, href: '/tra-cuu-giong/duoc-bao-ho' },
-  { id: 'expired', count: 214, href: '/tra-cuu-giong/het-hieu-luc' }
+  { id: 'recognised', count: 2006, route: 'varieties.recognised' },
+  { id: 'selfDeclared', count: 796, route: 'varieties.selfDeclared' },
+  { id: 'protected', count: 412, route: 'varieties.protected' },
+  { id: 'expired', count: 214, route: 'varieties.expired' }
 ] as const;
 
 const eyebrowClass = 'text-xs/[1.4] font-semibold tracking-[2px] uppercase';
@@ -54,7 +55,7 @@ export async function LookupAndAbout() {
             {LOOKUP_TYPES.map((type) => (
               <li key={type.id} className='border-vsta-bg-200 max-lg:border-t lg:border-b'>
                 <Link
-                  href={type.href}
+                  href={localePath(locale, type.route)}
                   className={cn('group flex items-center gap-3 py-3', focusRing)}
                 >
                   <span className='size-2 shrink-0 rounded-full bg-vsta-accent-500' />
@@ -96,7 +97,7 @@ export async function LookupAndAbout() {
             ))}
           </ul>
           <Link
-            href='/gioi-thieu'
+            href={localePath(locale, 'about')}
             className={cn(
               'flex w-fit items-center gap-1 py-1.5 text-sm/[1.4] font-semibold text-vsta-accent-400 hover:underline',
               focusRing

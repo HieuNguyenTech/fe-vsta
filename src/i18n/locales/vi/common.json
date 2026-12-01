@@ -26,76 +26,62 @@
     "home": {
       "label": "Trang chủ"
     },
-    "gioi-thieu": {
-      "label": "Giới thiệu",
-      "pages": {
-        "ve-vsta": "Về VSTA",
-        "lich-su-hinh-thanh": "Lịch sử hình thành",
-        "bon-tru-cot-hoat-dong": "Bốn trụ cột hoạt động",
-        "co-cau-to-chuc-lanh-dao": "Cơ cấu tổ chức, lãnh đạo",
-        "dieu-le-va-quy-che": "Điều lệ và quy chế"
-      }
+    "about": {
+      "label": "Giới thiệu"
     },
-    "hoi-vien": {
+    "members": {
       "label": "Hội viên",
       "pages": {
-        "danh-ba-hoi-vien": "Danh bạ hội viên",
-        "mang-luoi-chi-hoi": "Mạng lưới chi hội",
-        "quyen-loi-hoi-vien": "Quyền lợi hội viên",
-        "dang-ky-gia-nhap": "Đăng ký gia nhập",
-        "ho-so-hoi-vien-tieu-bieu": "Hồ sơ hội viên tiêu biểu"
+        "directory": "Danh bạ hội viên",
+        "branches": "Mạng lưới chi hội",
+        "benefits": "Quyền lợi hội viên",
+        "join": "Đăng ký gia nhập",
+        "featured": "Hồ sơ hội viên tiêu biểu"
       }
     },
-    "tin-tuc": {
+    "news": {
       "label": "Tin tức",
-      "mobileLabel": "Tin tức & sự kiện",
-      "pages": {
-        "tin-hiep-hoi": "Tin hiệp hội",
-        "tin-hoi-vien": "Tin hội viên",
-        "tin-nganh-giong": "Tin ngành giống",
-        "tin-quoc-te": "Tin quốc tế",
-        "lich-su-kien": "Lịch sự kiện"
-      }
+      "mobileLabel": "Tin tức & sự kiện"
     },
-    "khoa-hoc-cong-nghe": {
+    "science": {
       "label": "Khoa học công nghệ",
       "pages": {
-        "linh-vuc-trong-tam": "Lĩnh vực trọng tâm",
-        "danh-muc-de-tai": "Danh mục đề tài",
-        "bai-viet": "Bài viết khoa học công nghệ",
-        "hoi-dong-khoa-hoc-chuyen-gia": "Hội đồng khoa học & chuyên gia"
+        "focusAreas": "Lĩnh vực trọng tâm",
+        "projects": "Danh mục đề tài",
+        "articles": "Bài viết khoa học công nghệ",
+        "council": "Hội đồng khoa học & chuyên gia"
       }
     },
-    "tra-cuu-giong": {
+    "varieties": {
       "label": "Tra cứu giống",
       "pages": {
-        "theo-ten-giong": "Tra cứu theo tên giống",
-        "cong-nhan-luu-hanh": "Giống công nhận lưu hành",
-        "tu-cong-bo-luu-hanh": "Giống tự công bố lưu hành",
-        "duoc-bao-ho": "Giống được bảo hộ",
-        "het-hieu-luc": "Giống hết hiệu lực"
+        "byName": "Tra cứu theo tên giống",
+        "recognised": "Giống công nhận lưu hành",
+        "selfDeclared": "Giống tự công bố lưu hành",
+        "protected": "Giống được bảo hộ",
+        "expired": "Giống hết hiệu lực"
       }
     },
-    "phap-luat": {
+    "legal": {
       "label": "Pháp luật",
       "mobileLabel": "Pháp luật & chính sách",
       "pages": {
-        "kho-van-ban": "Kho văn bản pháp luật",
-        "van-ban-moi-ban-hanh": "Văn bản mới ban hành",
-        "thu-tuc-tu-cong-bo-luu-hanh": "Thủ tục tự công bố lưu hành",
-        "thu-tuc-bao-ho-giong": "Thủ tục bảo hộ giống"
+        "library": "Kho văn bản pháp luật",
+        "newDocuments": "Văn bản mới ban hành",
+        "selfDeclaration": "Thủ tục tự công bố lưu hành",
+        "protection": "Thủ tục bảo hộ giống"
       }
     },
-    "tu-lieu": {
+    "library": {
       "label": "Tư liệu",
       "pages": {
-        "thu-vien-anh": "Thư viện ảnh",
-        "video-phong-su": "Video, phóng sự",
-        "ky-yeu-bao-cao-an-pham": "Kỷ yếu, báo cáo, ấn phẩm",
-        "sach-75-nam": "Sách 75 năm ngành trồng trọt"
+        "photos": "Thư viện ảnh",
+        "videos": "Video, phóng sự",
+        "publications": "Kỷ yếu, báo cáo, ấn phẩm",
+        "book": "Sách 75 năm ngành trồng trọt"
       }
     },
-    "lien-he": {
+    "contact": {
       "label": "Liên hệ"
     }
   },
@@ -111,10 +97,6 @@
       "association": {
         "title": "Về hiệp hội",
         "links": {
-          "intro": "Giới thiệu chung",
-          "history": "Lịch sử hình thành",
-          "leadership": "Ban lãnh đạo",
-          "charter": "Điều lệ & quy chế",
           "contact": "Liên hệ"
         }
       },
@@ -134,8 +116,7 @@
           "directory": "Danh bạ hội viên",
           "branches": "Mạng lưới chi hội",
           "benefits": "Quyền lợi hội viên",
-          "join": "Đăng ký gia nhập",
-          "news": "Tin hội viên"
+          "join": "Đăng ký gia nhập"
         }
       }
     },

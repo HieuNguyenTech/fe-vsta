@@ -2,7 +2,11 @@
 
 @import 'tw-animate-css';
 
-@custom-variant dark (&:is(.dark *));
+/* The rich text editor's components are styled with Tailwind classes. */
+@source '../../node_modules/@blocknote/shadcn';
+
+/* The public pages (.vsta-scope) stay light. */
+@custom-variant dark (&:is(.dark *):not(.vsta-scope, .vsta-scope *));
 
 /* Base UI exposes orientation as data-orientation="…"; the base-nova
    components style it via these shorthand variants. */

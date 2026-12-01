@@ -7,12 +7,13 @@ import { DataTableSkeleton } from '@/components/data-table/data-table-skeleton';
 import { DataTableToolbar } from '@/components/data-table/data-table-toolbar';
 import { useDataTable } from '@/hooks/use-data-table';
 import { userQueries } from '../../api/queries';
-import { columns } from './columns';
+import { useUserColumns } from './columns';
 
 /** The backend rejects larger pages. */
 const MAX_PAGE_SIZE = 100;
 
 export function UsersTable() {
+  const columns = useUserColumns();
   const [params] = useQueryStates({
     page: parseAsInteger.withDefault(1),
     perPage: parseAsInteger.withDefault(10)

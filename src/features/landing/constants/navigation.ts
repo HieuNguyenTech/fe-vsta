@@ -1,103 +1,75 @@
-import type { Dictionary } from '@/i18n/config';
+import type { Dictionary, Locale } from '@/i18n/config';
+import { getSectionRoute, localePath, SECTION_IDS, type SectionId, type Slug } from '@/i18n/routes';
 
 /** Placeholder for destinations that have no page yet (articles, documents, social profiles). */
 export const NO_PAGE = '#';
 
 export type MenuPage = {
+  /** Page id from `i18n/routes`. Absent on sections and on pages that come from the backend. */
+  pageId?: string;
   label: string;
   href: string;
 };
 
+/** A menu page managed in the dashboard. */
+export type BackendPage = {
+  name: Record<Locale, string>;
+  slug: Slug;
+};
+
+/**
+ * The sections whose pages come from the backend, in menu order: the "about" pages and the blog
+ * categories of the news section.
+ */
+export type MenuPages = Partial<Record<SectionId, BackendPage[]>>;
+
 export type MenuGroup = MenuPage & {
+  /** Absent on the home entry. */
+  id?: SectionId;
   /** The mobile menu spells some groups out in full. */
   mobileLabel?: string;
   items?: MenuPage[];
 };
 
 type MenuText = Dictionary['common']['menu'];
-type SectionSlug = Exclude<keyof MenuText, 'home'>;
-type PageSlug<S extends SectionSlug> = MenuText[S] extends { pages: infer P }
-  ? keyof P & string
-  : never;
-
-/** A section and the pages under its own path: `/<section>/<page>`. */
-function section<S extends SectionSlug>(slug: S, pages: PageSlug<S>[] = []) {
-  return { slug, pages: pages as string[] };
-}
-
-/** Single source of the menu and of the routes under `app/(site)`. Labels live in `i18n/locales`. */
-export const SECTIONS = [
-  section('gioi-thieu', [
-    've-vsta',
-    'lich-su-hinh-thanh',
-    'bon-tru-cot-hoat-dong',
-    'co-cau-to-chuc-lanh-dao',
-    'dieu-le-va-quy-che'
-  ]),
-  section('hoi-vien', [
-    'danh-ba-hoi-vien',
-    'mang-luoi-chi-hoi',
-    'quyen-loi-hoi-vien',
-    'dang-ky-gia-nhap',
-    'ho-so-hoi-vien-tieu-bieu'
-  ]),
-  section('tin-tuc', [
-    'tin-hiep-hoi',
-    'tin-hoi-vien',
-    'tin-nganh-giong',
-    'tin-quoc-te',
-    'lich-su-kien'
-  ]),
-  section('khoa-hoc-cong-nghe', [
-    'linh-vuc-trong-tam',
-    'danh-muc-de-tai',
-    'bai-viet',
-    'hoi-dong-khoa-hoc-chuyen-gia'
-  ]),
-  section('tra-cuu-giong', [
-    'theo-ten-giong',
-    'cong-nhan-luu-hanh',
-    'tu-cong-bo-luu-hanh',
-    'duoc-bao-ho',
-    'het-hieu-luc'
-  ]),
-  section('phap-luat', [
-    'kho-van-ban',
-    'van-ban-moi-ban-hanh',
-    'thu-tuc-tu-cong-bo-luu-hanh',
-    'thu-tuc-bao-ho-giong'
-  ]),
-  section('tu-lieu', ['thu-vien-anh', 'video-phong-su', 'ky-yeu-bao-cao-an-pham', 'sach-75-nam']),
-  section('lien-he')
-];
 
 type SectionText = { label: string; mobileLabel?: string; pages?: Record<string, string> };
 
-function toGroup({ slug, pages }: (typeof SECTIONS)[number], text: MenuText): MenuGroup {
-  const { label, mobileLabel, pages: pageLabels = {} }: SectionText = text[slug];
-  const href = `/${slug}`;
+/**
+ * URLs come from `i18n/routes`, labels from `i18n/locales`. The pages in `backend` are the
+ * exception: both come from there.
+ */
+function toGroup(id: SectionId, text: MenuText, locale: Locale, backend: MenuPages): MenuGroup {
+  const { label, mobileLabel, pages: pageLabels = {} }: SectionText = text[id];
+  const href = localePath(locale, id);
+  const pages =
+    backend[id]?.map((page) => ({ label: page.name[locale], slug: page.slug })) ??
+    Object.entries(getSectionRoute(id).pages).map(([pageId, slug]) => ({
+      pageId,
+      label: pageLabels[pageId],
+      slug
+    }));
+  const items = pages.map(({ slug, ...page }) => ({ ...page, href: `${href}/${slug[locale]}` }));
 
-  return {
-    label,
-    mobileLabel,
-    href,
-    items: pages.length
-      ? pages.map((page) => ({ label: pageLabels[page], href: `${href}/${page}` }))
-      : undefined
-  };
+  return { id, label, mobileLabel, href, items: items.length ? items : undefined };
 }
 
 /** The whole menu, home included, in the language of `text`. */
-export function getMenu(text: MenuText): MenuGroup[] {
-  return [{ label: text.home.label, href: '/' }, ...SECTIONS.map((entry) => toGroup(entry, text))];
+export function getMenu(text: MenuText, locale: Locale, backend: MenuPages): MenuGroup[] {
+  return [
+    { label: text.home.label, href: localePath(locale) },
+    ...SECTION_IDS.map((id) => toGroup(id, text, locale, backend))
+  ];
 }
 
-export function findSection(text: MenuText, slug: string) {
-  const entry = SECTIONS.find((item) => item.slug === slug);
-  return entry && toGroup(entry, text);
+export function findSection(text: MenuText, locale: Locale, slug: string, backend: MenuPages) {
+  const id = SECTION_IDS.find((item) => getSectionRoute(item).slug[locale] === slug);
+  return id && toGroup(id, text, locale, backend);
 }
 
 export function isActivePath(pathname: string, href: string) {
-  if (href === '/') return pathname === '/';
-  return pathname === href || pathname.startsWith(`${href}/`);
+  if (pathname === href) return true;
+  // `/vi` and `/en` are home pages: every path starts with them.
+  const isHome = href.lastIndexOf('/') === 0;
+  return !isHome && pathname.startsWith(`${href}/`);
 }

@@ -1,0 +1,986 @@
+{
+  "meta": {
+    "title": "Bảng điều khiển Vietnam Seed",
+    "description": "Quản trị nội dung website Vietnam Seed",
+    "overview": "Bảng điều khiển: Tổng quan",
+    "products": "Bảng điều khiển: Sản phẩm",
+    "productView": "Bảng điều khiển: Chi tiết sản phẩm",
+    "users": "Bảng điều khiển: Người dùng",
+    "roles": "Bảng điều khiển: Vai trò",
+    "contacts": "Bảng điều khiển: Liên hệ",
+    "introduction": "Bảng điều khiển: Trang nội dung",
+    "banners": "Bảng điều khiển: Banner",
+    "posts": "Bảng điều khiển: Bài viết",
+    "newPost": "Bảng điều khiển: Thêm bài viết",
+    "editPost": "Bảng điều khiển: Sửa bài viết",
+    "blogCategories": "Bảng điều khiển: Danh mục blog",
+    "members": "Bảng điều khiển: Hội viên",
+    "settings": "Bảng điều khiển: Cấu hình",
+    "varieties": "Bảng điều khiển: Giống cây trồng",
+    "events": "Bảng điều khiển: Sự kiện",
+    "newEvent": "Bảng điều khiển: Thêm sự kiện",
+    "editEvent": "Bảng điều khiển: Sửa sự kiện",
+    "eventCategories": "Bảng điều khiển: Danh mục sự kiện",
+    "eventRegistrations": "Bảng điều khiển: Đăng ký tham dự",
+    "applications": "Bảng điều khiển: Đơn xin gia nhập"
+  },
+  "nav": {
+    "groups": {
+      "content": "Nội dung",
+      "membership": "Hội viên & liên hệ",
+      "data": "Dữ liệu",
+      "system": "Hệ thống"
+    },
+    "dashboard": "Bảng điều khiển",
+    "overview": "Tổng quan",
+    "users": "Người dùng",
+    "roles": "Vai trò",
+    "contacts": "Liên hệ",
+    "introduction": "Trang nội dung",
+    "banners": "Banner",
+    "blog": "Bài viết",
+    "allPosts": "Tất cả bài viết",
+    "categories": "Danh mục",
+    "new": "Thêm mới",
+    "members": "Hội viên",
+    "settings": "Cấu hình",
+    "varieties": "Giống cây trồng",
+    "portal": "Khu vực hội viên",
+    "events": "Sự kiện",
+    "allEvents": "Tất cả sự kiện",
+    "registrations": "Đăng ký tham dự",
+    "applications": "Đơn xin gia nhập"
+  },
+  "layout": {
+    "skipToContent": "Chuyển đến nội dung",
+    "language": "Ngôn ngữ",
+    "search": "Tìm kiếm",
+    "searchPlaceholder": "Tìm kiếm...",
+    "toggleDarkMode": "Bật/tắt chế độ tối",
+    "toggleTheme": "Đổi giao diện",
+    "toggleSidebar": "Ẩn/hiện thanh bên",
+    "signOut": "Đăng xuất",
+    "signOutFailed": "Không thể đăng xuất. Vui lòng thử lại."
+  },
+  "command": {
+    "navigation": "Điều hướng",
+    "goTo": "Đi đến {title}",
+    "theme": "Giao diện",
+    "toggleMode": "Đổi chế độ sáng/tối",
+    "lightTheme": "Dùng giao diện sáng",
+    "darkTheme": "Dùng giao diện tối",
+    "noResults": "Không tìm thấy kết quả.",
+    "navigate": "di chuyển",
+    "open": "mở",
+    "close": "đóng"
+  },
+  "common": {
+    "cancel": "Huỷ",
+    "saveChanges": "Lưu thay đổi",
+    "delete": "Xoá",
+    "update": "Cập nhật",
+    "actions": "Thao tác",
+    "openMenu": "Mở menu",
+    "editItem": "Sửa {name}",
+    "deleteItem": "Xoá {name}",
+    "confirmDelete": "Xoá \"{name}\"?",
+    "areYouSure": "Bạn có chắc chắn?",
+    "irreversible": "Hành động này không thể hoàn tác.",
+    "continue": "Tiếp tục",
+    "loading": "Đang tải…",
+    "loadingPage": "Đang tải trang",
+    "loadingTable": "Đang tải bảng…",
+    "noAccess": "Bạn không có quyền truy cập trang này.",
+    "none": "Không có",
+    "order": "Thứ tự",
+    "displayOrder": "Thứ tự hiển thị",
+    "displayOrderHint": "Số nhỏ hiển thị trước.",
+    "name": "Tên",
+    "slug": "Đường dẫn",
+    "slugLabel": "Đường dẫn (slug)",
+    "description": "Mô tả",
+    "status": "Trạng thái",
+    "content": "Nội dung"
+  },
+  "info": {
+    "show": "Xem thông tin",
+    "learnMore": "Tìm hiểu thêm",
+    "empty": "Chưa có nội dung",
+    "fallback": {
+      "title": "Tài liệu",
+      "sections": [
+        {
+          "title": "Bắt đầu",
+          "description": "Tìm hiểu cách bắt đầu sử dụng ứng dụng.",
+          "links": [
+            {
+              "title": "Hướng dẫn cài đặt",
+              "url": "#"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "table": {
+    "asc": "Tăng dần",
+    "desc": "Giảm dần",
+    "hide": "Ẩn",
+    "selectDate": "Chọn ngày",
+    "selectDateRange": "Chọn khoảng ngày",
+    "filterLabel": "Bộ lọc {title}",
+    "clearFilter": "Xoá bộ lọc {title}",
+    "clear": "Xoá",
+    "selected": "Đã chọn {count}",
+    "noResults": "Không tìm thấy kết quả.",
+    "noRows": "Không có dữ liệu.",
+    "clearFilters": "Xoá bộ lọc",
+    "selectedRows": "Số dòng đã chọn: {count}",
+    "hiddenRows": " ({count} dòng không hiển thị)",
+    "rowsPerPage": "Số dòng mỗi trang",
+    "page": "Trang {page} / {total}",
+    "firstPage": "Đến trang đầu",
+    "previousPage": "Đến trang trước",
+    "nextPage": "Đến trang sau",
+    "lastPage": "Đến trang cuối",
+    "from": "Từ",
+    "to": "đến",
+    "slider": "Thanh trượt {title}",
+    "resetFilters": "Đặt lại bộ lọc",
+    "reset": "Đặt lại",
+    "viewColumns": "Chọn cột hiển thị",
+    "view": "Hiển thị",
+    "columns": "Cột",
+    "searchColumns": "Tìm cột...",
+    "noColumns": "Không tìm thấy cột."
+  },
+  "form": {
+    "selectOption": "Chọn một mục",
+    "search": "Tìm kiếm...",
+    "noResults": "Không tìm thấy kết quả.",
+    "typeAndEnter": "Nhập và nhấn Enter...",
+    "add": "Thêm",
+    "addTo": "Thêm vào {label}",
+    "removeItem": "Bỏ {name}",
+    "editingLanguage": "Ngôn ngữ đang soạn",
+    "fieldsToCheck": ", {count} trường cần kiểm tra",
+    "languages": {
+      "vi": "Tiếng Việt",
+      "en": "Tiếng Anh"
+    }
+  },
+  "upload": {
+    "oneAtATime": "Mỗi lần chỉ tải lên được 1 tệp",
+    "tooMany": "Không thể tải lên quá {count} tệp",
+    "rejected": "Tệp {name} không được chấp nhận",
+    "uploading": "Đang tải lên {count} tệp...",
+    "uploaded": "Đã tải lên {count} tệp",
+    "failed": "Không thể tải lên {count} tệp",
+    "label": "Tải tệp lên",
+    "drop": "Thả tệp vào đây",
+    "dragOrClick": "Kéo thả tệp vào đây, hoặc bấm để chọn tệp",
+    "limitOne": "Tải lên 1 tệp, tối đa {size}",
+    "limitMany": "Tải lên tối đa {count} tệp (mỗi tệp tối đa {size})",
+    "multiple": "nhiều",
+    "dragImage": "Kéo và thả ảnh hoặc",
+    "choose": "Tải lên",
+    "replace": "Bấm hoặc kéo ảnh khác vào để thay",
+    "view": "Xem ảnh lớn",
+    "remove": "Bỏ tệp"
+  },
+  "editor": {
+    "undo": "Hoàn tác",
+    "redo": "Làm lại",
+    "bulletList": "Danh sách dấu chấm",
+    "numberedList": "Danh sách đánh số",
+    "table": "Chèn bảng",
+    "divider": "Chèn đường kẻ",
+    "image": "Chèn ảnh",
+    "video": "Chèn video",
+    "uploading": "Đang tải lên \"{name}\"…",
+    "uploadFailed": "Không thể tải lên \"{name}\"",
+    "unsupported": "\"{name}\" không được hỗ trợ. Chỉ nhận ảnh JPG, PNG, WEBP, GIF và video MP4, WEBM.",
+    "tooLarge": "\"{name}\" lớn hơn 5MB."
+  },
+  "overview": {
+    "welcome": "Xin chào, chào mừng bạn trở lại 👋",
+    "revenue": {
+      "label": "Tổng doanh thu",
+      "trend": "Tăng trong tháng này",
+      "note": "Lượt truy cập trong 6 tháng qua"
+    },
+    "customers": {
+      "label": "Khách hàng mới",
+      "trend": "Giảm 20% trong kỳ này",
+      "note": "Cần chú ý việc thu hút khách hàng"
+    },
+    "accounts": {
+      "label": "Tài khoản hoạt động",
+      "trend": "Giữ chân người dùng tốt",
+      "note": "Mức tương tác vượt mục tiêu"
+    },
+    "growth": {
+      "label": "Tốc độ tăng trưởng",
+      "trend": "Hiệu suất tăng đều",
+      "note": "Đạt dự báo tăng trưởng"
+    },
+    "areaTitle": "Biểu đồ vùng",
+    "areaDescription": "Tổng lượt truy cập trong 6 tháng qua",
+    "barTitle": "Biểu đồ cột",
+    "barDescription": "Tháng 1 - Tháng 6, 2025",
+    "pieTitle": "Biểu đồ tròn",
+    "pieDescription": "Tháng 1 - Tháng 6, 2024",
+    "desktop": "Máy tính",
+    "mobile": "Di động",
+    "visitors": "Lượt truy cập",
+    "other": "Khác",
+    "months": [
+      "Tháng 1",
+      "Tháng 2",
+      "Tháng 3",
+      "Tháng 4",
+      "Tháng 5",
+      "Tháng 6",
+      "Tháng 7",
+      "Tháng 8",
+      "Tháng 9",
+      "Tháng 10",
+      "Tháng 11",
+      "Tháng 12"
+    ],
+    "shortMonths": ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12"],
+    "recentSales": "Giao dịch gần đây",
+    "salesThisMonth": "Bạn có 265 giao dịch trong tháng này.",
+    "errorTitle": "Lỗi",
+    "statsError": "Không tải được số liệu: {message}",
+    "salesError": "Không tải được dữ liệu bán hàng: {message}",
+    "areaError": "Không tải được biểu đồ vùng: {message}",
+    "barError": "Không tải được biểu đồ cột: {message}",
+    "pieError": "Không tải được biểu đồ tròn: {message}",
+    "tryAgain": "Thử lại",
+    "retrying": "Đang thử lại..."
+  },
+  "products": {
+    "title": "Sản phẩm",
+    "description": "Quản lý sản phẩm (mẫu bảng dùng React Query + nuqs).",
+    "addNew": "Thêm mới",
+    "createTitle": "Thêm sản phẩm mới",
+    "editTitle": "Sửa sản phẩm",
+    "created": "Đã tạo sản phẩm",
+    "updated": "Đã cập nhật sản phẩm",
+    "deleted": "Đã xoá sản phẩm",
+    "createFailed": "Không thể tạo sản phẩm. Vui lòng thử lại.",
+    "updateFailed": "Không thể cập nhật sản phẩm. Vui lòng thử lại.",
+    "deleteFailed": "Không thể xoá sản phẩm",
+    "image": "Ảnh sản phẩm",
+    "imageHint": "Tải lên ảnh sản phẩm",
+    "name": "Tên sản phẩm",
+    "namePlaceholder": "Nhập tên sản phẩm",
+    "category": "Danh mục",
+    "categoryPlaceholder": "Chọn danh mục",
+    "price": "Giá",
+    "pricePlaceholder": "Nhập giá",
+    "descriptionPlaceholder": "Nhập mô tả sản phẩm",
+    "submitCreate": "Thêm sản phẩm",
+    "submitUpdate": "Cập nhật sản phẩm",
+    "searchPlaceholder": "Tìm sản phẩm...",
+    "imageColumn": "ẢNH",
+    "priceColumn": "GIÁ",
+    "descriptionColumn": "MÔ TẢ",
+    "categoriesFilter": "danh mục",
+    "formCategories": {
+      "beauty": "Sản phẩm làm đẹp",
+      "electronics": "Điện tử",
+      "home": "Nhà cửa & sân vườn",
+      "sports": "Thể thao & dã ngoại"
+    },
+    "tableCategories": {
+      "Electronics": "Điện tử",
+      "Furniture": "Nội thất",
+      "Clothing": "Quần áo",
+      "Toys": "Đồ chơi",
+      "Groceries": "Tạp hoá",
+      "Books": "Sách",
+      "Jewelry": "Trang sức",
+      "Beauty Products": "Sản phẩm làm đẹp"
+    },
+    "info": {
+      "title": "Quản lý sản phẩm",
+      "sections": [
+        {
+          "title": "Tổng quan",
+          "description": "Trang Sản phẩm giúp bạn quản lý danh mục sản phẩm. Bạn có thể xem toàn bộ sản phẩm dạng bảng, với sắp xếp, lọc, phân trang và tìm kiếm phía máy chủ. Dùng nút \"Thêm mới\" để tạo sản phẩm.",
+          "links": [
+            {
+              "title": "Hướng dẫn quản lý sản phẩm",
+              "url": "#"
+            }
+          ]
+        },
+        {
+          "title": "Thêm sản phẩm",
+          "description": "Để thêm sản phẩm, bấm nút \"Thêm mới\" ở đầu trang. Biểu mẫu cho phép nhập tên, mô tả, giá, danh mục và tải ảnh sản phẩm.",
+          "links": [
+            {
+              "title": "Tài liệu thêm sản phẩm",
+              "url": "#"
+            }
+          ]
+        },
+        {
+          "title": "Sửa sản phẩm",
+          "description": "Bạn có thể sửa sản phẩm từ menu thao tác trên mỗi dòng của bảng. Thay đổi được lưu khi bạn gửi biểu mẫu.",
+          "links": [
+            {
+              "title": "Hướng dẫn sửa sản phẩm",
+              "url": "#"
+            }
+          ]
+        },
+        {
+          "title": "Xoá sản phẩm",
+          "description": "Chọn thao tác xoá của sản phẩm trong bảng. Bạn sẽ được yêu cầu xác nhận trước khi sản phẩm bị xoá vĩnh viễn.",
+          "links": [
+            {
+              "title": "Chính sách xoá sản phẩm",
+              "url": "#"
+            }
+          ]
+        },
+        {
+          "title": "Tính năng của bảng",
+          "description": "Bảng sản phẩm hỗ trợ quản lý danh sách lớn: sắp xếp bằng tiêu đề cột, lọc bằng bộ lọc, chuyển trang và tìm kiếm nhanh sản phẩm.",
+          "links": [
+            {
+              "title": "Tài liệu tính năng bảng",
+              "url": "#"
+            },
+            {
+              "title": "Hướng dẫn sắp xếp và lọc",
+              "url": "#"
+            }
+          ]
+        },
+        {
+          "title": "Các trường sản phẩm",
+          "description": "Mỗi sản phẩm gồm: Tên (bắt buộc), Mô tả, Giá (số), Danh mục và Ảnh sản phẩm. Mọi trường đều sửa được khi tạo hoặc cập nhật.",
+          "links": [
+            {
+              "title": "Đặc tả trường sản phẩm",
+              "url": "#"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "users": {
+    "title": "Người dùng",
+    "description": "Quản lý tài khoản và vai trò.",
+    "add": "Thêm người dùng",
+    "newTitle": "Người dùng mới",
+    "editTitle": "Sửa người dùng",
+    "newDescription": "Điền thông tin để tạo người dùng mới.",
+    "editDescription": "Cập nhật thông tin người dùng bên dưới.",
+    "created": "Đã tạo người dùng",
+    "updated": "Đã cập nhật người dùng",
+    "deleted": "Đã xoá người dùng",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "newPassword": "Mật khẩu mới",
+    "keepPassword": "Để trống để giữ mật khẩu hiện tại.",
+    "passwordHint": "Ít nhất 12 ký tự.",
+    "roles": "Vai trò",
+    "disabled": "Đã khoá",
+    "disabledHint": "Người dùng bị khoá không thể đăng nhập.",
+    "active": "Đang hoạt động",
+    "createSubmit": "Tạo người dùng",
+    "updateSubmit": "Cập nhật người dùng",
+    "you": "Bạn",
+    "assigned": "Đã gán: {count}"
+  },
+  "roles": {
+    "title": "Vai trò",
+    "description": "Quản lý vai trò và quyền hạn.",
+    "add": "Thêm vai trò",
+    "newTitle": "Vai trò mới",
+    "editTitle": "Sửa vai trò",
+    "sheetDescription": "Chọn những việc người dùng có vai trò này được làm.",
+    "created": "Đã tạo vai trò",
+    "updated": "Đã cập nhật vai trò",
+    "deleted": "Đã xoá vai trò",
+    "slug": "Slug",
+    "slugHint": "Không thể thay đổi về sau.",
+    "permissions": "Quyền hạn",
+    "createSubmit": "Tạo vai trò",
+    "updateSubmit": "Cập nhật vai trò",
+    "system": "Hệ thống"
+  },
+  "contacts": {
+    "title": "Liên hệ",
+    "description": "Quản lý các yêu cầu liên hệ từ website.",
+    "name": "Họ và tên",
+    "email": "Email",
+    "subject": "Chủ đề",
+    "company": "Đơn vị",
+    "createdAt": "Ngày gửi",
+    "statuses": {
+      "new": "Mới",
+      "in_progress": "Đang xử lý",
+      "resolved": "Đã xử lý"
+    }
+  },
+  "banners": {
+    "title": "Banner",
+    "description": "Quản lý ảnh banner và thứ tự hiển thị.",
+    "add": "Thêm banner",
+    "editTitle": "Sửa banner",
+    "sheetDescription": "Ảnh được lấy từ đường dẫn bạn nhập.",
+    "created": "Đã thêm banner",
+    "updated": "Đã cập nhật banner",
+    "deleted": "Đã xoá banner",
+    "reordered": "Đã cập nhật thứ tự banner",
+    "uploadFailed": "Không thể tải ảnh lên",
+    "upload": "Tải ảnh banner",
+    "uploadHint": "Kéo-thả hoặc chọn ảnh JPG, PNG, WEBP (tối đa 5MB).",
+    "image": "Ảnh",
+    "imageUrl": "URL ảnh",
+    "empty": "Chưa có banner nào.",
+    "dragToReorder": "Kéo để đổi thứ tự",
+    "imageAlt": "Banner thứ tự {order}",
+    "editLabel": "Sửa banner thứ tự {order}",
+    "deleteLabel": "Xoá banner thứ tự {order}",
+    "confirmDelete": "Xoá banner này?"
+  },
+  "categories": {
+    "add": "Thêm danh mục",
+    "editTitle": "Sửa danh mục",
+    "created": "Đã thêm danh mục",
+    "updated": "Đã cập nhật danh mục",
+    "deleted": "Đã xoá danh mục",
+    "name": "Tên danh mục",
+    "empty": "Chưa có danh mục nào."
+  },
+  "introduction": {
+    "title": "Trang nội dung",
+    "description": "Quản lý nội dung các trang trong menu của website.",
+    "dialogDescription": "Một trang con trong menu Giới thiệu.",
+    "reordered": "Đã cập nhật thứ tự danh mục",
+    "reorderLabel": "Đổi thứ tự {name}: kéo thả hoặc dùng phím mũi tên lên, xuống",
+    "noDescription": "Chưa có mô tả",
+    "shortDescription": "Mô tả ngắn",
+    "shortDescriptionHint": "Hiển thị in đậm dưới tiêu đề, trên trang tổng quan và kết quả tìm kiếm.",
+    "coverCaption": "Chú thích ảnh bìa",
+    "cover": "Ảnh bìa",
+    "coverHint": "Không bắt buộc. Ảnh JPG, PNG, WEBP tối đa 5MB, dùng chung cho hai ngôn ngữ."
+  },
+  "pageContent": {
+    "sections": {
+      "about": "Giới thiệu",
+      "members": "Hội viên"
+    },
+    "names": {
+      "members.benefits": "Quyền lợi hội viên"
+    },
+    "page": "Trang",
+    "notWritten": "Chưa có nội dung",
+    "dialogDescription": "Nội dung hiển thị trên website. Tên và địa chỉ trang là cố định.",
+    "saved": "Đã lưu nội dung trang"
+  },
+  "events": {
+    "listTitle": "Sự kiện",
+    "listDescription": "Quản lý lịch sự kiện trên website.",
+    "addEvent": "Thêm sự kiện",
+    "editEvent": "Sửa sự kiện",
+    "categoriesTitle": "Danh mục sự kiện",
+    "categoriesDescription": "Quản lý loại sự kiện, ví dụ hội thảo, hội nghị, hội chợ.",
+    "categoryDialogDescription": "Danh mục dùng để phân loại sự kiện.",
+    "categoryDeleteHint": "Chỉ xoá được danh mục không còn sự kiện.",
+    "categoryInUse": "Danh mục này còn sự kiện nên không xoá được.",
+    "event": "Sự kiện",
+    "category": "Danh mục",
+    "time": "Thời gian",
+    "status": {
+      "draft": "Bản nháp",
+      "published": "Đã xuất bản"
+    },
+    "allStatuses": "Mọi trạng thái",
+    "allCategories": "Mọi danh mục",
+    "filterByStatus": "Lọc theo trạng thái",
+    "filterByCategory": "Lọc theo danh mục",
+    "publish": "Xuất bản",
+    "unpublish": "Gỡ xuất bản",
+    "published": "Đã xuất bản sự kiện",
+    "unpublished": "Đã chuyển sự kiện về bản nháp",
+    "created": "Đã tạo sự kiện",
+    "updated": "Đã cập nhật sự kiện",
+    "deleted": "Đã xoá sự kiện",
+    "deleteHint": "Chỉ xoá được sự kiện chưa có lượt đăng ký. Muốn ẩn sự kiện, hãy gỡ xuất bản.",
+    "hasRegistrations": "Sự kiện còn lượt đăng ký nên không xoá được. Hãy gỡ xuất bản để ẩn.",
+    "registrationOpen": "Mở đăng ký",
+    "registrations": "Danh sách đăng ký",
+    "viewRegistrations": "Danh sách đăng ký: {name}",
+    "createSubmit": "Tạo sự kiện",
+    "checkFields": "Vui lòng kiểm tra các trường được đánh dấu đỏ, ở cả hai ngôn ngữ.",
+    "general": "Thông tin chung",
+    "cover": "Ảnh bìa",
+    "imageHint": "Nên dùng ảnh ngang, tối thiểu 1200 × 560 px. PNG, JPG hoặc WebP, tối đa 5MB.",
+    "selectCategory": "Chọn danh mục",
+    "searchCategory": "Tìm danh mục…",
+    "noCategory": "Chưa có danh mục. Hãy tạo ở trang Danh mục sự kiện.",
+    "statusHint": "Khách truy cập chỉ thấy sự kiện đã xuất bản.",
+    "searchStatus": "Tìm trạng thái…",
+    "startAt": "Bắt đầu",
+    "endAt": "Kết thúc",
+    "timeHint": "Theo giờ Việt Nam.",
+    "registration": "Đăng ký tham dự",
+    "registrationEnabled": "Nhận đăng ký",
+    "registrationEnabledHint": "Hiện form đăng ký trên trang sự kiện.",
+    "deadline": "Hạn đăng ký",
+    "deadlineHint": "Hết ngày này thì đóng đăng ký. Để trống: nhận đến khi sự kiện bắt đầu.",
+    "capacity": "Số chỗ",
+    "capacityHint": "Tính theo số người. Để trống: không giới hạn.",
+    "registrationNote": "Ghi chú trên form",
+    "registrationNotePlaceholder": "Ví dụ: Miễn phí với hội viên.",
+    "contentIn": "Nội dung ({language})",
+    "eventTitle": "Tên sự kiện",
+    "eventTitlePlaceholder": "Nhập tên sự kiện",
+    "slugHint": "Dùng trong địa chỉ trang. Tự điền từ tên khi còn trống.",
+    "summary": "Mô tả ngắn",
+    "venue": "Nơi tổ chức",
+    "venuePlaceholder": "Trung tâm Hội nghị TP. Cần Thơ",
+    "city": "Tỉnh/thành phố",
+    "cityPlaceholder": "TP. Cần Thơ",
+    "organizer": "Đơn vị tổ chức",
+    "fee": "Phí tham dự",
+    "feePlaceholder": "Miễn phí",
+    "intro": "Giới thiệu",
+    "agenda": "Chương trình",
+    "agendaEmpty": "Chưa có mục nào.",
+    "agendaItem": "Mục {index}",
+    "agendaTime": "Giờ",
+    "agendaTitle": "Nội dung ({language})",
+    "addAgenda": "Thêm mục chương trình",
+    "speakers": "Diễn giả",
+    "speakersHint": "Chọn từ hội viên đã được duyệt. Có thể sửa tên (thêm học hàm) và đơn vị hiển thị.",
+    "speakersEmpty": "Chưa chọn diễn giả.",
+    "speakerItem": "Diễn giả {index}",
+    "addSpeaker": "Thêm diễn giả",
+    "searchSpeakers": "Tên hội viên hoặc người đại diện…",
+    "noSpeakers": "Không tìm thấy hội viên đã duyệt. Tìm kiếm có phân biệt dấu.",
+    "speakerAdded": "Đã thêm",
+    "speakerName": "Tên hiển thị",
+    "speakerOrganization": "Đơn vị ({language})",
+    "moveUp": "Chuyển {name} lên",
+    "moveDown": "Chuyển {name} xuống"
+  },
+  "registrations": {
+    "title": "Danh sách đăng ký",
+    "description": "Những người đã đăng ký tham dự sự kiện.",
+    "back": "Danh sách sự kiện",
+    "name": "Họ và tên",
+    "email": "Email",
+    "attendees": "Số người",
+    "createdAt": "Ngày đăng ký",
+    "statuses": {
+      "registered": "Đã đăng ký",
+      "cancelled": "Đã huỷ"
+    },
+    "all": "Tất cả",
+    "total": "{count} lượt đăng ký",
+    "cancel": "Huỷ đăng ký",
+    "restore": "Khôi phục",
+    "cancelled": "Đã huỷ lượt đăng ký",
+    "restored": "Đã khôi phục lượt đăng ký",
+    "deleted": "Đã xoá lượt đăng ký",
+    "restoreFailed": "Không khôi phục được: hết chỗ hoặc email này đã có lượt đăng ký khác.",
+    "confirmCancel": "Huỷ đăng ký của {name}?",
+    "confirmCancelHint": "Số chỗ được trả lại. Có thể khôi phục sau nếu còn chỗ."
+  },
+  "blog": {
+    "listTitle": "Danh sách bài viết",
+    "listDescription": "Quản lý bài viết blog trên website.",
+    "addPost": "Thêm bài viết",
+    "editPost": "Sửa bài viết",
+    "categoriesTitle": "Danh mục blog",
+    "categoriesDescription": "Quản lý danh mục của bài viết.",
+    "categoryDialogDescription": "Danh mục dùng để nhóm các bài viết.",
+    "categoryAddress": "Địa chỉ trang: {path}",
+    "categoryDeleteHint": "Chỉ xoá được danh mục không còn bài viết.",
+    "status": {
+      "draft": "Bản nháp",
+      "published": "Đã xuất bản"
+    },
+    "post": "Bài viết",
+    "category": "Danh mục",
+    "updatedAt": "Cập nhật",
+    "allStatuses": "Mọi trạng thái",
+    "allCategories": "Mọi danh mục",
+    "filterByStatus": "Lọc theo trạng thái",
+    "filterByCategory": "Lọc theo danh mục",
+    "deleted": "Đã xoá bài viết",
+    "created": "Đã tạo bài viết",
+    "updated": "Đã cập nhật bài viết",
+    "imageHint": "Nên dùng ảnh tỷ lệ 16:9, tối thiểu 1200 × 675 px. PNG, JPG hoặc WebP, tối đa 5MB.",
+    "images": {
+      "cover": "Ảnh bìa",
+      "featured": "Ảnh nổi bật",
+      "seo": "Ảnh SEO"
+    },
+    "fillTabs": "Còn thông tin cần điền ở tab {tabs}",
+    "and": " và ",
+    "checkFields": "Vui lòng kiểm tra các trường được đánh dấu đỏ",
+    "slugTaken": "Slug {language} đang trùng với đường dẫn của một danh mục",
+    "createSubmit": "Tạo bài viết",
+    "general": "Thông tin chung",
+    "selectCategory": "Chọn danh mục",
+    "searchCategory": "Tìm danh mục…",
+    "noCategory": "Chưa có danh mục.",
+    "statusHint": "Khách truy cập chỉ thấy bài đã xuất bản.",
+    "searchStatus": "Tìm trạng thái…",
+    "related": "Bài viết liên quan",
+    "contentIn": "Nội dung ({language})",
+    "seoIn": "SEO ({language})",
+    "postTitle": "Tiêu đề bài viết",
+    "postTitlePlaceholder": "Nhập tiêu đề bài viết",
+    "descriptionPlaceholder": "Nhập mô tả",
+    "tags": "Thẻ",
+    "tagsPlaceholder": "Nhập thẻ và nhấn Enter",
+    "editorTab": "Soạn thảo",
+    "htmlTab": "Nhập HTML",
+    "htmlLabel": "Mã HTML của nội dung",
+    "htmlHint": "Nếu sửa tiếp bằng trình soạn thảo, các thẻ HTML nó không hỗ trợ sẽ bị bỏ.",
+    "slug": "Slug",
+    "slugHint": "Tự điền từ tiêu đề khi còn trống.",
+    "seoTitle": "Tiêu đề SEO",
+    "seoDescription": "Mô tả SEO",
+    "seoKeywords": "Từ khóa SEO",
+    "keywordsPlaceholder": "Nhập từ khóa và nhấn Enter",
+    "relatedFull": "Đã đủ {count} bài viết",
+    "searchPosts": "Tìm kiếm bài viết",
+    "enterTitle": "Nhập tiêu đề…",
+    "publish": "Xuất bản",
+    "unpublish": "Gỡ xuất bản",
+    "publishedCount": "Đã xuất bản {count} bài viết",
+    "unpublishedCount": "Đã chuyển {count} bài viết về bản nháp",
+    "statusFailed": "Không cập nhật được {count} bài viết: {error}",
+    "selectedCount": "Đã chọn {count} bài viết",
+    "clearSelection": "Bỏ chọn",
+    "selectAll": "Chọn tất cả bài viết trong trang",
+    "selectPost": "Chọn bài viết {name}",
+    "noPosts": "Không có bài viết."
+  },
+  "seo": {
+    "title": "Phân tích SEO",
+    "score": "Điểm SEO tổng thể",
+    "addKeyword": "Thêm từ khóa SEO để phân tích đầy đủ. Từ khóa đầu tiên là từ khóa chính.",
+    "statuses": {
+      "good": "tốt",
+      "warning": "cần cải thiện",
+      "error": "lỗi"
+    },
+    "seoTitle": "tiêu đề SEO",
+    "seoDescription": "mô tả SEO",
+    "missing": "Chưa có {label}.",
+    "badLength": "Độ dài {label} là {length} ký tự, nên từ {min} đến {max}.",
+    "goodLength": "Độ dài {label} phù hợp ({length} ký tự).",
+    "keywordFound": "Từ khóa chính có trong {place}.",
+    "keywordMissing": "Từ khóa chính chưa có trong {place}.",
+    "places": {
+      "title": "tiêu đề",
+      "description": "mô tả",
+      "slug": "đường dẫn",
+      "content": "nội dung"
+    },
+    "hasSlug": "Đã có đường dẫn.",
+    "noSlug": "Chưa có đường dẫn.",
+    "goodWords": "Nội dung dài {words} từ.",
+    "fewWords": "Nội dung có {words} từ, nên từ {min} từ.",
+    "hasImage": "Đã có ảnh đại diện khi chia sẻ.",
+    "noImage": "Chưa có ảnh SEO hoặc ảnh nổi bật.",
+    "noKeyword": "Chưa có từ khóa SEO."
+  },
+  "validation": {
+    "max200": "Tối đa 200 ký tự",
+    "max500": "Tối đa 500 ký tự",
+    "slugTooLong": "Đường dẫn tối đa 100 ký tự",
+    "slugFormat": "Chỉ dùng chữ thường không dấu, số và dấu gạch nối",
+    "contentTooLong": "Nội dung quá dài",
+    "maxItems": "Tối đa 30 mục",
+    "maxItemLength": "Mỗi mục tối đa 100 ký tự",
+    "categoryRequired": "Vui lòng chọn danh mục",
+    "titleRequired": "Vui lòng nhập tiêu đề",
+    "nameRequired": "Vui lòng nhập tên",
+    "nameTooLong": "Tên quá dài",
+    "maxRelated": "Tối đa 10 bài viết liên quan",
+    "captionMax": "Chú thích tối đa 200 ký tự",
+    "descriptionMax": "Mô tả tối đa 500 ký tự",
+    "orderRange": "Nhập số nguyên từ 1 đến 100001",
+    "bannerOrderRange": "Nhập số nguyên từ 1 đến 100000",
+    "urlTooLong": "URL quá dài",
+    "urlFormat": "Nhập URL bắt đầu bằng http:// hoặc https://",
+    "email": "Vui lòng nhập email hợp lệ",
+    "passwordLength": "Mật khẩu phải từ 12 đến 72 ký tự",
+    "roleSlug": "2-50 ký tự: chữ thường, số, - hoặc _, bắt đầu bằng chữ cái",
+    "imageRequired": "Vui lòng chọn ảnh.",
+    "imageSize": "Dung lượng tối đa 5MB.",
+    "imageType": "Chỉ chấp nhận tệp .jpg, .jpeg, .png và .webp.",
+    "productName": "Tên sản phẩm phải có ít nhất 2 ký tự.",
+    "priceRequired": "Vui lòng nhập giá",
+    "productDescription": "Mô tả phải có ít nhất 10 ký tự.",
+    "dateTimeRequired": "Vui lòng chọn ngày và giờ",
+    "endBeforeStart": "Thời gian kết thúc không được trước thời gian bắt đầu",
+    "timeRequired": "Vui lòng nhập giờ",
+    "capacityRange": "Nhập số nguyên từ 1 đến 100000",
+    "maxEventItems": "Tối đa 50 mục"
+  },
+  "noAccess": {
+    "title": "Tài khoản chưa có quyền quản trị",
+    "description": "Bạn đã đăng nhập thành công, nhưng tài khoản này không được dùng trang quản trị."
+  },
+  "members": {
+    "title": "Hội viên",
+    "description": "Quản lý hội viên đã được duyệt.",
+    "view": "Xem",
+    "detail": "Chi tiết đơn đăng ký",
+    "contact": "Liên hệ",
+    "createdAt": "Ngày gửi",
+    "approvedAt": "Ngày duyệt",
+    "types": {
+      "organization": "Tổ chức / doanh nghiệp",
+      "individual": "Cá nhân"
+    },
+    "statuses": {
+      "pending": "Chờ duyệt",
+      "reviewing": "Chờ duyệt",
+      "needs_info": "Chờ duyệt",
+      "approved": "Đã duyệt",
+      "rejected": "Không duyệt"
+    },
+    "fields": {
+      "breeding": "Nghiên cứu, chọn tạo giống",
+      "production": "Sản xuất giống",
+      "trading": "Kinh doanh giống",
+      "trade": "Xuất nhập khẩu giống",
+      "other": "Khác"
+    },
+    "taxCode": "Mã số thuế",
+    "representative": "Người đại diện",
+    "position": "Chức vụ",
+    "email": "Email",
+    "phone": "Số điện thoại",
+    "province": "Tỉnh/thành phố",
+    "field": "Lĩnh vực chính",
+    "introduction": "Giới thiệu",
+    "attachments": "Hồ sơ đính kèm",
+    "note": "Ghi chú nội bộ",
+    "notePlaceholder": "Chỉ Văn phòng Hiệp hội xem được.",
+    "saveNote": "Lưu ghi chú",
+    "account": "Tài khoản hội viên",
+    "accountExists": "Email này đã có tài khoản từ trước. Tài khoản được giữ nguyên, không gửi mật khẩu mới.",
+    "invitationSent": "Đã gửi tài khoản tới {email}.",
+    "invitationSentAt": "Đã gửi mật khẩu tạm lúc {date}.",
+    "invitationFailed": "Đã tạo tài khoản nhưng gửi email thất bại. Hãy bấm \"Gửi lại tài khoản\".",
+    "mailNotConfigured": "Đã tạo tài khoản nhưng chưa gửi được: máy chủ chưa cấu hình email.",
+    "approve": "Duyệt",
+    "reject": "Không duyệt",
+    "revoke": "Huỷ duyệt",
+    "resend": "Gửi lại tài khoản",
+    "saved": "Đã cập nhật.",
+    "deleted": "Đã xoá hồ sơ.",
+    "confirm": {
+      "approve": {
+        "title": "Duyệt đơn này?",
+        "description": "Tài khoản và mật khẩu tạm sẽ được gửi tới {email}.",
+        "action": "Duyệt"
+      },
+      "reject": {
+        "title": "Không duyệt đơn này?",
+        "description": "Đơn chuyển sang mục Không duyệt. Vẫn có thể duyệt lại sau.",
+        "action": "Không duyệt"
+      },
+      "resend": {
+        "title": "Gửi lại tài khoản?",
+        "description": "Mật khẩu mới sẽ được gửi tới {email}. Mật khẩu cũ không còn dùng được.",
+        "action": "Gửi lại"
+      },
+      "delete": {
+        "title": "Xoá đơn đăng ký?",
+        "description": "Hồ sơ đính kèm và tài khoản hội viên cũng bị xoá. Không thể hoàn tác.",
+        "action": "Xoá"
+      },
+      "revoke": {
+        "title": "Huỷ duyệt hội viên này?",
+        "description": "Tài khoản hội viên bị khoá. Hồ sơ chuyển về mục Không duyệt.",
+        "action": "Huỷ duyệt"
+      },
+      "deleteMember": {
+        "title": "Xoá hội viên?",
+        "description": "Hồ sơ đính kèm, tài khoản và dữ liệu của hội viên cũng bị xoá. Không thể hoàn tác.",
+        "action": "Xoá"
+      }
+    },
+    "branch": "Chi hội",
+    "joinedYear": "Năm gia nhập",
+    "applicationsTitle": "Đơn xin gia nhập",
+    "applicationsDescription": "Duyệt hoặc không duyệt đơn đăng ký gia nhập Hiệp hội.",
+    "approved": "Đã duyệt. Quản lý tại trang Hội viên.",
+    "rejected": "Đã chuyển đơn sang mục Không duyệt."
+  },
+  "settings": {
+    "title": "Cấu hình hệ thống",
+    "description": "Thông tin hiển thị trên website và máy chủ gửi email.",
+    "tabs": {
+      "site": "Website",
+      "contact": "Liên hệ",
+      "mail": "Email"
+    },
+    "saved": "Đã lưu cấu hình.",
+    "emptyHint": "Để trống một ô thì website hiển thị nội dung mặc định.",
+    "errors": {
+      "invalidEmail": "Email không hợp lệ.",
+      "invalidUrl": "Đường dẫn phải bắt đầu bằng http:// hoặc https://.",
+      "invalidPort": "Cổng phải là số từ 1 đến 65535."
+    },
+    "site": {
+      "logo": "Logo",
+      "logoHint": "Ảnh tối đa 2 MB.",
+      "nameLine1": "Tên, dòng 1",
+      "nameLine2": "Tên, dòng 2",
+      "tagline": "Tên tiếng Anh dưới logo",
+      "slogan": "Khẩu hiệu",
+      "copyright": "Bản quyền",
+      "about": "Giới thiệu ngắn ở chân trang",
+      "description": "Mô tả cho công cụ tìm kiếm"
+    },
+    "contact": {
+      "address": "Địa chỉ",
+      "phone": "Điện thoại",
+      "fax": "Fax",
+      "email": "Email",
+      "website": "Website"
+    },
+    "mail": {
+      "sources": {
+        "database": "Đang dùng máy chủ cấu hình tại đây",
+        "environment": "Đang dùng máy chủ trong file .env",
+        "none": "Chưa cấu hình máy chủ email"
+      },
+      "hint": "Dùng để gửi tài khoản cho hội viên. Để trống máy chủ thì dùng cấu hình trong file .env.",
+      "host": "Máy chủ SMTP",
+      "port": "Cổng",
+      "user": "Tài khoản",
+      "password": "Mật khẩu",
+      "passwordSaved": "Đã lưu mật khẩu. Để trống để giữ nguyên; đổi máy chủ, cổng hoặc tài khoản thì phải nhập lại.",
+      "passwordHint": "Với Gmail, dùng mật khẩu ứng dụng.",
+      "from": "Địa chỉ người gửi",
+      "fromHint": "Để trống thì dùng tài khoản.",
+      "loginUrl": "Trang đăng nhập",
+      "loginUrlHint": "Đường dẫn ghi trong email gửi hội viên.",
+      "test": "Gửi email thử",
+      "testHint": "Dùng cấu hình đã lưu: hãy lưu trước khi gửi thử.",
+      "send": "Gửi thử",
+      "testSent": "Đã gửi email thử tới {email}."
+    }
+  },
+  "portal": {
+    "title": "Khu vực hội viên",
+    "website": "Về website",
+    "tabs": {
+      "profile": "Hồ sơ",
+      "varieties": "Giống cây trồng"
+    },
+    "accountTitle": "Thông tin hội viên",
+    "accountHint": "Do Văn phòng Hiệp hội quản lý. Cần thay đổi, vui lòng liên hệ Văn phòng.",
+    "viewPage": "Xem trang của tôi trên website",
+    "profileTitle": "Thông tin hiển thị trên website",
+    "profileHint": "Nội dung được hiển thị công khai ngay sau khi lưu.",
+    "activityPlaceholder": "Sản xuất, kinh doanh giống lúa, ngô, rau màu",
+    "saved": "Đã lưu hồ sơ.",
+    "fields": {
+      "activity": "Lĩnh vực hoạt động",
+      "about": "Giới thiệu",
+      "circulatingCount": "Giống đang lưu hành",
+      "protectedCount": "Giống được bảo hộ",
+      "agentProvinceCount": "Tỉnh có đại lý",
+      "address": "Trụ sở",
+      "publicPhone": "Điện thoại công khai",
+      "publicEmail": "Email công khai",
+      "representative": "Người đại diện",
+      "representativeTitle": "Chức vụ người đại diện",
+      "website": "Website"
+    },
+    "errors": {
+      "invalidEmail": "Email không hợp lệ.",
+      "invalidUrl": "Đường dẫn phải bắt đầu bằng http:// hoặc https://.",
+      "invalidNumber": "Nhập số nguyên từ 0 đến 100000."
+    }
+  },
+  "varieties": {
+    "title": "Giống cây trồng",
+    "description": "Duyệt giống do hội viên đăng trước khi hiển thị trên website.",
+    "all": "Tất cả",
+    "view": "Xem",
+    "owner": "Đơn vị sở hữu",
+    "updatedAt": "Cập nhật",
+    "add": "Thêm giống",
+    "edit": "Sửa giống",
+    "empty": "Bạn chưa đăng giống nào.",
+    "reviewHint": "Giống chỉ hiển thị trên website sau khi được duyệt. Mỗi lần sửa sẽ phải duyệt lại.",
+    "submit": "Gửi duyệt",
+    "submitted": "Đã gửi, vui lòng chờ duyệt.",
+    "deleted": "Đã xoá.",
+    "approve": "Duyệt",
+    "reject": "Từ chối",
+    "unpublish": "Gỡ khỏi website",
+    "approved": "Đã duyệt, giống hiển thị trên website.",
+    "rejected": "Đã từ chối.",
+    "rejectReason": "Lý do từ chối",
+    "rejectPlaceholder": "Nhập lý do để hội viên biết cần sửa gì (bắt buộc khi từ chối).",
+    "download": "Tải quyết định",
+    "currentFile": "Tệp hiện tại",
+    "fileHint": "Tệp PDF, tối đa 5 MB.",
+    "removeFile": "Xoá tệp hiện tại",
+    "statuses": {
+      "pending": "Chờ duyệt",
+      "approved": "Đã duyệt",
+      "rejected": "Bị từ chối"
+    },
+    "fields": {
+      "name": "Tên giống",
+      "code": "Mã số",
+      "cropGroup": "Nhóm cây trồng",
+      "species": "Loài cây trồng",
+      "form": "Hình thức lưu hành",
+      "validity": "Trạng thái hiệu lực",
+      "author": "Tác giả",
+      "decisionNumber": "Số quyết định",
+      "issuedOn": "Ngày ban hành",
+      "growthDuration": "Thời gian sinh trưởng",
+      "averageYield": "Năng suất trung bình",
+      "region": "Vùng khuyến cáo",
+      "document": "Quyết định công nhận (PDF)"
+    },
+    "cropGroups": {
+      "rice": "Lúa",
+      "maize": "Ngô",
+      "vegetable": "Rau màu",
+      "fruit": "Cây ăn quả",
+      "legume": "Đậu đỗ",
+      "other": "Khác"
+    },
+    "forms": {
+      "recognised": "Công nhận lưu hành",
+      "self_declared": "Tự công bố",
+      "protected": "Bảo hộ giống"
+    },
+    "validities": {
+      "valid": "Còn hiệu lực",
+      "expired": "Hết hiệu lực"
+    },
+    "errors": {
+      "required": "Vui lòng nhập thông tin này.",
+      "invalidFile": "Chỉ nhận tệp PDF tối đa 5 MB."
+    }
+  }
+}

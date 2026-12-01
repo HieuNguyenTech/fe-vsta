@@ -6,11 +6,15 @@ import type { NavItem, NavGroup } from '@/types';
 
 type Can = ReturnType<typeof useAuth>['can'];
 
-// Only `access.permission` is supported.
+// Only `access.permission` is supported. A parent left with no visible children is dropped.
 function filterItems(items: NavItem[], can: Can): NavItem[] {
   return items
     .filter((item) => !item.access?.permission || can(item.access.permission))
-    .map((item) => (item.items ? { ...item, items: filterItems(item.items, can) } : item));
+    .flatMap((item) => {
+      if (!item.items?.length) return [item];
+      const children = filterItems(item.items, can);
+      return children.length > 0 ? [{ ...item, items: children }] : [];
+    });
 }
 
 export function useFilteredNavItems(items: NavItem[]) {

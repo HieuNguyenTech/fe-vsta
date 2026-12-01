@@ -1,10 +1,11 @@
-export const CATEGORY_OPTIONS = [
-  { value: 'Electronics', label: 'Electronics' },
-  { value: 'Furniture', label: 'Furniture' },
-  { value: 'Clothing', label: 'Clothing' },
-  { value: 'Toys', label: 'Toys' },
-  { value: 'Groceries', label: 'Groceries' },
-  { value: 'Books', label: 'Books' },
-  { value: 'Jewelry', label: 'Jewelry' },
-  { value: 'Beauty Products', label: 'Beauty Products' }
-];
+/** Values as the data stores them; labels are under `products.tableCategories`. */
+export const CATEGORY_VALUES = [
+  'Electronics',
+  'Furniture',
+  'Clothing',
+  'Toys',
+  'Groceries',
+  'Books',
+  'Jewelry',
+  'Beauty Products'
+] as const;

@@ -7,9 +7,10 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { getSortingStateParser } from '@/lib/data-table-parsers';
 import { productQueries } from '../../api/queries';
-import { columns } from './columns';
+import { useProductColumns } from './columns';
 
 export function ProductTable() {
+  const columns = useProductColumns();
   const [params] = useQueryStates({
     page: parseAsInteger.withDefault(1),
     perPage: parseAsInteger.withDefault(10),

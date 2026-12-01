@@ -1,6 +1,7 @@
+/** Labels are in the dashboard dictionary, under `products.formCategories`. */
 export const categoryOptions = [
-  { value: 'beauty', label: 'Beauty Products' },
-  { value: 'electronics', label: 'Electronics' },
-  { value: 'home', label: 'Home & Garden' },
-  { value: 'sports', label: 'Sports & Outdoors' }
-];
+  { value: 'beauty' },
+  { value: 'electronics' },
+  { value: 'home' },
+  { value: 'sports' }
+] as const;

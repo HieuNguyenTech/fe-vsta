@@ -10,11 +10,17 @@ const baseConfig: NextConfig = {
         protocol: 'https',
         hostname: 'api.slingacademy.com',
         port: ''
+      },
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+        port: '8000'
       }
     ]
   },
   experimental: {
-    agentUpgrade: 'security'
+    agentUpgrade: 'security',
+    proxyClientMaxBodySize: '10mb'
   },
   transpilePackages: ['geist'],
   compiler: {

@@ -1,0 +1,36 @@
+{
+  "title": "Liên hệ Hiệp hội Thương mại Giống cây trồng Việt Nam",
+  "description": "Gửi câu hỏi, đề nghị hợp tác hoặc phản ánh tới Văn phòng Hiệp hội. Chúng tôi phản hồi trong 2 ngày làm việc.",
+  "infoTitle": "Thông tin liên hệ",
+  "address": "Địa chỉ",
+  "phone": "Điện thoại",
+  "fax": "Fax",
+  "email": "Email",
+  "website": "Website",
+  "formTitle": "Gửi liên hệ tới Văn phòng",
+  "requiredNote": "Các trường có dấu * là bắt buộc.",
+  "form": {
+    "name": "Họ và tên",
+    "namePlaceholder": "Nguyễn Văn A",
+    "email": "Email",
+    "emailPlaceholder": "email@congty.vn",
+    "phone": "Số điện thoại",
+    "phonePlaceholder": "09xx xxx xxx",
+    "company": "Đơn vị công tác",
+    "companyPlaceholder": "Tên doanh nghiệp, tổ chức",
+    "subject": "Chủ đề",
+    "subjectPlaceholder": "Chọn chủ đề liên hệ",
+    "subjects": {
+      "partnership": "Hợp tác",
+      "membership": "Hội viên",
+      "lookup": "Tra cứu thông tin",
+      "other": "Khác"
+    },
+    "message": "Nội dung",
+    "messagePlaceholder": "Nhập nội dung cần trao đổi...",
+    "success": "Gửi liên hệ thành công. Cảm ơn bạn!",
+    "error": "Không thể gửi liên hệ. Vui lòng thử lại.",
+    "submit": "Gửi liên hệ",
+    "submitting": "Đang gửi..."
+  }
+}

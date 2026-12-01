@@ -1,6 +1,6 @@
-import { cookies } from 'next/headers';
+import { headers } from 'next/headers';
 import { cache } from 'react';
-import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, type Dictionary, type Locale } from './config';
+import { DEFAULT_LOCALE, isLocale, LOCALE_HEADER, type Dictionary, type Locale } from './config';
 import en from './locales/en';
 import vi from './locales/vi';
 
@@ -8,7 +8,7 @@ import vi from './locales/vi';
 const DICTIONARIES: Record<Locale, Dictionary> = { vi, en };
 
 export const getLocale = cache(async (): Promise<Locale> => {
-  const value = (await cookies()).get(LOCALE_COOKIE)?.value;
+  const value = (await headers()).get(LOCALE_HEADER) ?? undefined;
   return isLocale(value) ? value : DEFAULT_LOCALE;
 });
 

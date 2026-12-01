@@ -1,5 +1,7 @@
 'use client';
 
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
+import type { DashboardDictionary } from '@/i18n/dashboard/config';
 import { Bar, BarChart, XAxis } from 'recharts';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,41 +15,49 @@ import { Badge } from '@/components/ui/badge';
 import { Icons } from '@/components/icons';
 
 const chartData = [
-  { month: 'January', desktop: 186, mobile: 80 },
-  { month: 'February', desktop: 305, mobile: 200 },
-  { month: 'March', desktop: 237, mobile: 120 },
-  { month: 'April', desktop: 73, mobile: 190 },
-  { month: 'May', desktop: 209, mobile: 130 },
-  { month: 'June', desktop: 214, mobile: 140 }
+  { month: 0, desktop: 186, mobile: 80 },
+  { month: 1, desktop: 305, mobile: 200 },
+  { month: 2, desktop: 237, mobile: 120 },
+  { month: 3, desktop: 73, mobile: 190 },
+  { month: 4, desktop: 209, mobile: 130 },
+  { month: 5, desktop: 214, mobile: 140 }
 ];
 
-const chartConfig = {
-  desktop: {
-    label: 'Desktop',
-    color: 'var(--chart-1)'
-  },
-  mobile: {
-    label: 'Mobile',
-    color: 'var(--chart-2)'
-  }
-} satisfies ChartConfig;
+const getChartConfig = (t: DashboardDictionary['overview']) =>
+  ({
+    desktop: {
+      label: t.desktop,
+      color: 'var(--chart-1)'
+    },
+    mobile: {
+      label: t.mobile,
+      color: 'var(--chart-2)'
+    }
+  }) satisfies ChartConfig;
 
 export function BarGraph() {
+  const {
+    t: { overview: t }
+  } = useDashboardI18n();
+  const chartConfig = getChartConfig(t);
+  const data = chartData.map((item) => ({ ...item, month: t.months[item.month] }));
+  const formatTick = (month: string) => t.shortMonths[t.months.indexOf(month)];
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>
-          Bar Chart - Multiple
+          {t.barTitle}
           <Badge variant='outline'>
             <Icons.trendingDown />
             -5.2%
           </Badge>
         </CardTitle>
-        <CardDescription>January - June 2025</CardDescription>
+        <CardDescription>{t.barDescription}</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig}>
-          <BarChart accessibilityLayer data={chartData}>
+          <BarChart accessibilityLayer data={data}>
             <rect
               x='0'
               y='0'
@@ -63,7 +73,7 @@ export function BarGraph() {
               tickLine={false}
               tickMargin={10}
               axisLine={false}
-              tickFormatter={(value) => value.slice(0, 3)}
+              tickFormatter={formatTick}
             />
             <ChartTooltip
               cursor={false}

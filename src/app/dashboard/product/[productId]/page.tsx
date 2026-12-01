@@ -1,12 +1,15 @@
+import { getDashboardDictionary } from '@/i18n/dashboard/server';
 import { HydrationBoundary, dehydrate, noop } from '@tanstack/react-query';
 import { getQueryClient } from '@/lib/query-client';
 import { productQueries } from '@/features/products/api/queries';
 import PageContainer from '@/components/layout/page-container';
 import ProductViewPage from '@/features/products/components/product-view-page';
 
-export const metadata = {
-  title: 'Dashboard : Product View'
-};
+export async function generateMetadata() {
+  const { meta } = await getDashboardDictionary();
+
+  return { title: meta.productView };
+}
 
 type PageProps = { params: Promise<{ productId: string }> };
 

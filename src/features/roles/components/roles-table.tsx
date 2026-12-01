@@ -1,5 +1,7 @@
 'use client';
 
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
+import { interpolate } from '@/i18n/format';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -24,6 +26,7 @@ import { canGrant } from '../can-grant';
 import { RoleFormSheet } from './role-form-sheet';
 
 export function RolesTable() {
+  const { t } = useDashboardI18n();
   const roles = useQuery(roleQueries.list());
 
   if (roles.isPending) return <Skeleton className='h-64 w-full' />;
@@ -34,9 +37,9 @@ export function RolesTable() {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Permissions</TableHead>
-            <TableHead className='w-24 text-right'>Actions</TableHead>
+            <TableHead>{t.common.name}</TableHead>
+            <TableHead>{t.roles.permissions}</TableHead>
+            <TableHead className='w-24 text-right'>{t.common.actions}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -54,11 +57,12 @@ function RoleRow({ role }: { role: Role }) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const queryClient = useQueryClient();
   const { user, can } = useAuth();
+  const { t } = useDashboardI18n();
   const editable = !role.isSystem && can(PERMISSIONS.roleManage) && canGrant(user, role);
 
   const deleteMutation = useMutation({
     ...roleMutations.delete(),
-    onSuccess: () => toast.success('Role deleted'),
+    onSuccess: () => toast.success(t.roles.deleted),
     onError: (error) => toast.error(error.message),
     onSettled: () => {
       setDeleteOpen(false);
@@ -71,7 +75,7 @@ function RoleRow({ role }: { role: Role }) {
       <TableCell>
         <div className='flex flex-col'>
           <span className='font-medium'>
-            {role.name} {role.isSystem && <Badge variant='secondary'>System</Badge>}
+            {role.name} {role.isSystem && <Badge variant='secondary'>{t.roles.system}</Badge>}
           </span>
           <span className='text-muted-foreground text-xs'>{role.slug}</span>
         </div>
@@ -79,7 +83,7 @@ function RoleRow({ role }: { role: Role }) {
       <TableCell>
         <div className='flex flex-wrap gap-1'>
           {role.permissions.length === 0 && (
-            <span className='text-muted-foreground text-xs'>None</span>
+            <span className='text-muted-foreground text-xs'>{t.common.none}</span>
           )}
           {role.permissions.map((permission) => (
             <Badge key={permission} variant='outline'>
@@ -94,7 +98,7 @@ function RoleRow({ role }: { role: Role }) {
             <Button
               variant='ghost'
               size='icon'
-              aria-label={`Edit ${role.name}`}
+              aria-label={interpolate(t.common.editItem, { name: role.name })}
               onClick={() => setEditOpen(true)}
             >
               <Icons.edit className='h-4 w-4' />
@@ -102,7 +106,7 @@ function RoleRow({ role }: { role: Role }) {
             <Button
               variant='ghost'
               size='icon'
-              aria-label={`Delete ${role.name}`}
+              aria-label={interpolate(t.common.deleteItem, { name: role.name })}
               onClick={() => setDeleteOpen(true)}
             >
               <Icons.trash className='h-4 w-4' />

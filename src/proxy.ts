@@ -2,12 +2,47 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { ACCESS_COOKIE, REFRESH_COOKIE, tokenCookies } from '@/features/auth/server/cookies';
 import { refreshSession } from '@/features/auth/server/refresh';
+import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, LOCALE_HEADER, type Locale } from '@/i18n/config';
+import { localePath, LOGIN_SLUG } from '@/i18n/routes';
+
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const [, first, second] = pathname.split('/');
+  // Only this proxy sets the language header, never the client.
+  request.headers.delete(LOCALE_HEADER);
+
+  // The URLs behind the login have no language: it is the one chosen there.
+  const signedInArea = first === 'dashboard' || first === 'portal';
+  if (signedInArea) request.headers.set(LOCALE_HEADER, preferredLocale(request));
+
+  if (signedInArea || first === 'api') {
+    return withSession(request, () => nextOrLogin(request));
+  }
+
+  // A URL without a language is in the default one: `/gioi-thieu` -> `/vi/gioi-thieu`.
+  if (!isLocale(first)) {
+    if (pathname === '/login') {
+      return redirectTo(request, localePath(preferredLocale(request), 'login'));
+    }
+    const path = pathname === '/' ? '' : pathname;
+    return redirectTo(request, `${localePath(DEFAULT_LOCALE)}${path}`);
+  }
+
+  request.headers.set(LOCALE_HEADER, first);
+
+  if (second === LOGIN_SLUG[first]) {
+    return withSession(request, () => showLogin(request, first));
+  }
+  if (second === 'login') return redirectTo(request, localePath(first, 'login'));
+
+  return NextResponse.next({ request: { headers: request.headers } });
+}
 
 /**
  * The one place where expired access tokens are renewed, before pages and API calls run.
  * Whether a token is actually valid is checked by the backend.
  */
-export async function proxy(request: NextRequest) {
+async function withSession(request: NextRequest, respond: () => NextResponse) {
   const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
 
   if (!request.cookies.has(ACCESS_COOKIE) && refreshToken) {
@@ -17,32 +52,58 @@ export async function proxy(request: NextRequest) {
       const cookies = tokenCookies(result.tokens);
       // Updating the request lets this same render see the new token.
       cookies.forEach(({ name, value }) => request.cookies.set(name, value));
-      const response = nextOrLogin(request);
+      const response = respond();
       cookies.forEach((cookie) => response.cookies.set(cookie));
       return response;
     }
 
     if (result.status === 'expired') {
       request.cookies.delete(REFRESH_COOKIE);
-      const response = nextOrLogin(request);
+      const response = respond();
       response.cookies.delete(REFRESH_COOKIE);
       return response;
     }
   }
 
-  return nextOrLogin(request);
+  return respond();
 }
 
-/** Sends visitors without any token away from the dashboard. */
+/** The language last chosen in the dashboard. */
+function preferredLocale(request: NextRequest): Locale {
+  const value = request.cookies.get(LOCALE_COOKIE)?.value;
+  return isLocale(value) ? value : DEFAULT_LOCALE;
+}
+
+function redirectTo(request: NextRequest, pathname: string) {
+  const url = request.nextUrl.clone();
+  url.pathname = pathname;
+  return NextResponse.redirect(url);
+}
+
+/** Each language has its own login URL; all of them render `app/[locale]/login`. */
+function showLogin(request: NextRequest, locale: Locale) {
+  const url = request.nextUrl.clone();
+  url.pathname = `/${locale}/login`;
+  const init = { request: { headers: request.headers } };
+
+  return url.pathname === request.nextUrl.pathname
+    ? NextResponse.next(init)
+    : NextResponse.rewrite(url, init);
+}
+
+/** Sends visitors without any token away from the pages behind the login. */
 function nextOrLogin(request: NextRequest) {
   const signedOut = !request.cookies.has(ACCESS_COOKIE) && !request.cookies.has(REFRESH_COOKIE);
-  if (signedOut && request.nextUrl.pathname.startsWith('/dashboard')) {
-    return NextResponse.redirect(new URL('/login', request.url));
+  if (signedOut && /^\/(dashboard|portal)(\/|$)/.test(request.nextUrl.pathname)) {
+    return NextResponse.redirect(
+      new URL(localePath(preferredLocale(request), 'login'), request.url)
+    );
   }
   return NextResponse.next({ request: { headers: request.headers } });
 }
 
-// `/api/auth/*` is left out: those routes set the cookies themselves.
+// Pages and the backend proxy. Files, Next internals, the Sentry tunnel and the other API routes
+// are left out; `/api/auth/*` sets the cookies itself.
 export const config = {
-  matcher: ['/login', '/dashboard/:path*', '/api/backend/:path*']
+  matcher: ['/((?!_next|api|monitoring|.*\\..*).*)', '/api/backend/:path*']
 };

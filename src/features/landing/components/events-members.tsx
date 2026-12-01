@@ -1,28 +1,24 @@
 import Link from 'next/link';
 import { Icons } from '@/components/icons';
+import { UpcomingEvents } from '@/features/events/components/public/upcoming-events';
 import { interpolate } from '@/i18n/format';
-import { getDictionary } from '@/i18n/server';
+import { eventsPath, localePath } from '@/i18n/routes';
+import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
 import { NO_PAGE } from '../constants/navigation';
 import { buttonStyles, containerClass, focusRing, Responsive, SectionHeading } from './primitives';
 
-const EVENTS = [
-  { id: 'riceSeminar', day: '05' },
-  { id: 'boardMeeting', day: '16' },
-  { id: 'seedFair', day: '08' }
+const MEMBERS = [
+  { initials: 'A', province: 'dakLak' },
+  { initials: 'B', province: 'socTrang' },
+  { initials: 'C', province: 'haNoi' },
+  { initials: 'D', province: 'canTho' },
+  { initials: 'E', province: 'kienGiang' },
+  { initials: 'F', province: 'canTho' }
 ] as const;
 
-const MEMBERS = [
-  { initials: 'A', province: 'Đắk Lắk' },
-  { initials: 'B', province: 'Sóc Trăng' },
-  { initials: 'C', province: 'Hà Nội' },
-  { initials: 'D', province: 'Cần Thơ' },
-  { initials: 'E', province: 'Kiên Giang' },
-  { initials: 'F', province: 'Cần Thơ' }
-];
-
 /** Members rotate on every page load so none of them is always listed first. */
-function shuffle<T>(items: T[]) {
+function shuffle<T>(items: readonly T[]) {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -32,7 +28,7 @@ function shuffle<T>(items: T[]) {
 }
 
 export async function EventsMembers() {
-  const t = await getDictionary();
+  const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
   const members = shuffle(MEMBERS);
 
   return (
@@ -46,53 +42,17 @@ export async function EventsMembers() {
             eyebrow={t.home.events.eyebrow}
             title={t.home.events.title}
             linkLabel={t.common.viewAll}
-            linkHref='/tin-tuc/lich-su-kien'
+            linkHref={eventsPath(locale)}
           />
-          {EVENTS.map(({ id, day }) => {
-            const event = t.home.events.items[id];
-
-            return (
-              <article
-                key={id}
-                className='relative flex items-start gap-4 rounded-[8px] border border-vsta-bg-300 bg-vsta-bg-50 p-4 transition-colors hover:border-vsta-primary-400'
-              >
-                <span className='flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-[6px] bg-vsta-primary-800'>
-                  <span className='text-xs/[1.4] font-semibold tracking-[2px] text-vsta-accent-400'>
-                    {event.month}
-                  </span>
-                  <span className='text-[26px]/[1.3] font-bold text-vsta-bg-50'>{day}</span>
-                </span>
-                <span className='flex min-w-0 flex-1 flex-col gap-1'>
-                  <span className='text-base/[1.4] font-bold text-vsta-fg-950'>
-                    <Responsive full={event.title} short={event.shortTitle} />
-                  </span>
-                  <span className='flex flex-wrap gap-x-3 text-[13px]/[1.5] text-vsta-fg-700'>
-                    <span className='flex items-center gap-1'>
-                      <Icons.clock className='size-3.5 text-vsta-fg-500' />
-                      <Responsive full={event.time} short={event.shortTime} />
-                    </span>
-                    <span className='flex items-center gap-1'>
-                      <Icons.mapPin className='size-3.5 text-vsta-fg-500' />
-                      <Responsive full={event.place} short={event.shortPlace} />
-                    </span>
-                  </span>
-                  <span className='text-sm/[1.6] text-vsta-fg-700'>
-                    <Responsive full={event.description} short={event.shortDescription} />
-                  </span>
-                  {/* The link stretches over the whole card. */}
-                  <a
-                    href={NO_PAGE}
-                    className={cn(
-                      'w-fit rounded-[4px] text-sm/[1.4] font-semibold text-vsta-primary-700 after:absolute after:inset-0',
-                      focusRing
-                    )}
-                  >
-                    {t.home.events.register} →
-                  </a>
-                </span>
-              </article>
-            );
-          })}
+          <UpcomingEvents locale={locale} t={t.eventPage} />
+          {/* The heading's link is desktop only. */}
+          <Link
+            href={eventsPath(locale)}
+            className={cn(buttonStyles({ variant: 'link' }), 'w-fit lg:hidden')}
+          >
+            {t.common.viewAll}
+            <Icons.arrowRight className='size-4' />
+          </Link>
         </div>
 
         <div id='hoi-vien' className='flex scroll-mt-20 flex-col gap-6'>
@@ -102,7 +62,7 @@ export async function EventsMembers() {
             description={t.home.members.description}
             showDescriptionOnMobile
             linkLabel={t.home.members.list}
-            linkHref='/hoi-vien/danh-ba-hoi-vien'
+            linkHref={localePath(locale, 'members.directory')}
           />
           <ul className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:gap-4'>
             {members.map((member) => (
@@ -120,7 +80,9 @@ export async function EventsMembers() {
                   <span className='text-base/[1.4] font-bold text-vsta-fg-950'>
                     {interpolate(t.home.members.sampleName, { initials: member.initials })}
                   </span>
-                  <span className='text-[13px]/[1.5] text-vsta-fg-700'>{member.province}</span>
+                  <span className='text-[13px]/[1.5] text-vsta-fg-700'>
+                    {t.home.members.provinces[member.province]}
+                  </span>
                 </a>
               </li>
             ))}
@@ -132,7 +94,10 @@ export async function EventsMembers() {
             </p>
             <p className='text-[13px]/[1.5] text-vsta-fg-700'>{t.home.members.updated}</p>
           </div>
-          <Link href='/hoi-vien/danh-ba-hoi-vien' className={cn(buttonStyles(), 'lg:hidden')}>
+          <Link
+            href={localePath(locale, 'members.directory')}
+            className={cn(buttonStyles(), 'lg:hidden')}
+          >
             {t.home.members.list}
             <Icons.arrowRight className='size-4' />
           </Link>

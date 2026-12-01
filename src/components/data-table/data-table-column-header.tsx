@@ -1,5 +1,6 @@
 'use client';
 
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import {
   type Column,
   type RowData,
@@ -77,6 +78,7 @@ function DataTableColumnHeaderMenu<TData extends RowData, TValue>({
   ...props
 }: DataTableColumnHeaderMenuProps<TData, TValue>) {
   const dir = useDirection();
+  const { t } = useDashboardI18n();
 
   function onSortDirectionChange(direction: SortDirection) {
     if (sortDirection === direction) {
@@ -115,7 +117,7 @@ function DataTableColumnHeaderMenu<TData extends RowData, TValue>({
               onClick={() => onSortDirectionChange('asc')}
             >
               <IconChevronUp />
-              Asc
+              {t.table.asc}
             </DropdownMenuCheckboxItem>
             <DropdownMenuCheckboxItem
               className='[&_svg]:text-muted-foreground'
@@ -123,7 +125,7 @@ function DataTableColumnHeaderMenu<TData extends RowData, TValue>({
               onClick={() => onSortDirectionChange('desc')}
             >
               <IconChevronDown />
-              Desc
+              {t.table.desc}
             </DropdownMenuCheckboxItem>
           </>
         )}
@@ -134,7 +136,7 @@ function DataTableColumnHeaderMenu<TData extends RowData, TValue>({
             onClick={() => column.toggleVisibility(false)}
           >
             <IconEyeClosed />
-            Hide
+            {t.table.hide}
           </DropdownMenuCheckboxItem>
         )}
       </DropdownMenuContent>

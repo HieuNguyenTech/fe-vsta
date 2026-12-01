@@ -1,4 +1,6 @@
 'use client';
+
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -28,10 +30,11 @@ export function CellAction({ data }: CellActionProps) {
   const [editOpen, setEditOpen] = useState(false);
   const queryClient = useQueryClient();
   const { user, can } = useAuth();
+  const { t } = useDashboardI18n();
 
   const deleteMutation = useMutation({
     ...userMutations.delete(),
-    onSuccess: () => toast.success('User deleted successfully'),
+    onSuccess: () => toast.success(t.users.deleted),
     onError: (error) => toast.error(error.message),
     onSettled: () => {
       setDeleteOpen(false);
@@ -40,7 +43,8 @@ export function CellAction({ data }: CellActionProps) {
   });
 
   // The backend does not let anyone manage their own account here.
-  if (data.id === user.id) return <span className='text-muted-foreground text-xs'>You</span>;
+  if (data.id === user.id)
+    return <span className='text-muted-foreground text-xs'>{t.users.you}</span>;
   if (!can(PERMISSIONS.userManage)) return null;
 
   return (
@@ -54,19 +58,19 @@ export function CellAction({ data }: CellActionProps) {
       <UserFormSheet user={data} open={editOpen} onOpenChange={setEditOpen} />
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger render={<Button variant='ghost' className='h-8 w-8 p-0' />}>
-          <span className='sr-only'>Open menu</span>
+          <span className='sr-only'>{t.common.openMenu}</span>
           <Icons.ellipsis className='h-4 w-4' />
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end'>
           <DropdownMenuGroup>
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuLabel>{t.common.actions}</DropdownMenuLabel>
           </DropdownMenuGroup>
           <DropdownMenuGroup>
             <DropdownMenuItem onClick={() => setEditOpen(true)}>
-              <Icons.edit className='mr-2 h-4 w-4' /> Update
+              <Icons.edit className='mr-2 h-4 w-4' /> {t.common.update}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => setDeleteOpen(true)}>
-              <Icons.trash className='mr-2 h-4 w-4' /> Delete
+              <Icons.trash className='mr-2 h-4 w-4' /> {t.common.delete}
             </DropdownMenuItem>
           </DropdownMenuGroup>
         </DropdownMenuContent>

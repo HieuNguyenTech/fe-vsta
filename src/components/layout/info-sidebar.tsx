@@ -14,27 +14,13 @@ import {
   InfobarTrigger,
   useInfobar
 } from '@/components/ui/infobar';
-
-// Default/fallback data when no content is set
-const defaultData = {
-  title: 'Documentation',
-  sections: [
-    {
-      title: 'Getting Started',
-      description: 'Learn how to get started with this application.',
-      links: [
-        {
-          title: 'Installation Guide',
-          url: '#'
-        }
-      ]
-    }
-  ]
-};
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
 
 export function InfoSidebar({ className, ...props }: React.ComponentProps<typeof Infobar>) {
   const { content } = useInfobar();
-  const data = content || defaultData;
+  const { t } = useDashboardI18n();
+  // Shown when no page has set its own content.
+  const data = content || t.info.fallback;
 
   return (
     // The shell is a fixed-height column, so the panel fills it instead of sizing to the viewport
@@ -65,7 +51,7 @@ export function InfoSidebar({ className, ...props }: React.ComponentProps<typeof
                     {section.links && section.links.length > 0 && (
                       <div className='flex flex-col gap-2'>
                         <h4 className='text-muted-foreground text-xs font-medium tracking-wide uppercase'>
-                          Learn more
+                          {t.info.learnMore}
                         </h4>
                         <ul className='flex flex-col gap-1.5'>
                           {section.links.map((link) => (
@@ -88,7 +74,7 @@ export function InfoSidebar({ className, ...props }: React.ComponentProps<typeof
                 ))
               ) : (
                 <div className='text-muted-foreground px-2 py-4 text-center text-sm'>
-                  No content available
+                  {t.info.empty}
                 </div>
               )}
             </div>

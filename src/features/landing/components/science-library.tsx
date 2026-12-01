@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Icons } from '@/components/icons';
-import { getDictionary } from '@/i18n/server';
+import { localePath } from '@/i18n/routes';
+import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
 import { Badge, buttonStyles, containerClass, focusRing, SectionHeading } from './primitives';
 
@@ -82,7 +83,8 @@ function KnowledgeCard(props: KnowledgeCardProps) {
 }
 
 export async function ScienceLibrary() {
-  const { knowledge: t } = (await getDictionary()).home;
+  const [locale, { home }] = await Promise.all([getLocale(), getDictionary()]);
+  const t = home.knowledge;
 
   return (
     <section id='khoa-hoc' className='scroll-mt-16 bg-vsta-bg-200 py-14'>
@@ -113,10 +115,10 @@ export async function ScienceLibrary() {
               ),
               eyebrow: t.science.featureEyebrow,
               title: t.science.featureTitle,
-              href: '/khoa-hoc-cong-nghe/danh-muc-de-tai'
+              href: localePath(locale, 'science.projects')
             }}
-            primary={{ label: t.science.primary, href: '/khoa-hoc-cong-nghe/danh-muc-de-tai' }}
-            secondary={{ label: t.science.secondary, href: '/khoa-hoc-cong-nghe/bai-viet' }}
+            primary={{ label: t.science.primary, href: localePath(locale, 'science.projects') }}
+            secondary={{ label: t.science.secondary, href: localePath(locale, 'science.articles') }}
           >
             <ul>
               {PROJECTS.map((project) => (
@@ -156,10 +158,10 @@ export async function ScienceLibrary() {
               ),
               eyebrow: t.library.featureEyebrow,
               title: t.library.featureTitle,
-              href: '/tu-lieu/sach-75-nam'
+              href: localePath(locale, 'library.book')
             }}
-            primary={{ label: t.library.primary, href: '/tu-lieu/thu-vien-anh' }}
-            secondary={{ label: t.library.secondary, href: '/tu-lieu/video-phong-su' }}
+            primary={{ label: t.library.primary, href: localePath(locale, 'library.photos') }}
+            secondary={{ label: t.library.secondary, href: localePath(locale, 'library.videos') }}
           >
             <div className='grid grid-cols-3 gap-3'>
               {ARCHIVE_THUMBS.map((src) => (

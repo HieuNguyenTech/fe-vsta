@@ -7,10 +7,19 @@ import Dropzone, { type DropzoneProps, type FileRejection } from 'react-dropzone
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger
+} from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useControllableState } from '@/hooks/use-controllable-state';
 import { cn, formatBytes } from '@/lib/utils';
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
+import { interpolate } from '@/i18n/format';
 
 export interface FileUploaderProps extends React.HTMLAttributes<HTMLDivElement> {
   /**
@@ -87,6 +96,18 @@ export interface FileUploaderProps extends React.HTMLAttributes<HTMLDivElement> 
    * @example disabled
    */
   disabled?: boolean;
+
+  /**
+   * Address of the image that is already saved. Shown inside the box until another one is chosen.
+   * Used by single file uploaders only.
+   */
+  currentUrl?: string;
+
+  /** Offers to remove the saved image. */
+  onRemoveCurrent?: () => void;
+
+  /** Alternative text of the image in the box. */
+  previewAlt?: string;
 }
 
 export function FileUploader(props: FileUploaderProps) {
@@ -101,8 +122,14 @@ export function FileUploader(props: FileUploaderProps) {
     multiple = false,
     disabled = false,
     className,
+    currentUrl,
+    onRemoveCurrent,
+    previewAlt,
     ...dropzoneProps
   } = props;
+  // One file only: it is shown inside the box, and another one replaces it.
+  const single = maxFiles === 1 && !multiple;
+  const { t } = useDashboardI18n();
 
   const [files, setFiles] = useControllableState({
     prop: valueProp,
@@ -111,13 +138,13 @@ export function FileUploader(props: FileUploaderProps) {
 
   const onDrop = React.useCallback(
     (acceptedFiles: File[], rejectedFiles: FileRejection[]) => {
-      if (!multiple && maxFiles === 1 && acceptedFiles.length > 1) {
-        toast.error('Cannot upload more than 1 file at a time');
+      if (single && acceptedFiles.length > 1) {
+        toast.error(t.upload.oneAtATime);
         return;
       }
 
-      if ((files?.length ?? 0) + acceptedFiles.length > maxFiles) {
-        toast.error(`Cannot upload more than ${maxFiles} files`);
+      if (!single && (files?.length ?? 0) + acceptedFiles.length > maxFiles) {
+        toast.error(interpolate(t.upload.tooMany, { count: maxFiles }));
         return;
       }
 
@@ -127,31 +154,33 @@ export function FileUploader(props: FileUploaderProps) {
         })
       );
 
-      const updatedFiles = files ? [...files, ...newFiles] : newFiles;
+      // A rejected file must not take away the one already chosen.
+      const kept = single && newFiles.length > 0 ? [] : (files ?? []);
+      const updatedFiles = [...kept, ...newFiles];
 
       setFiles(updatedFiles);
 
       if (rejectedFiles.length > 0) {
         rejectedFiles.forEach(({ file }) => {
-          toast.error(`File ${file.name} was rejected`);
+          toast.error(interpolate(t.upload.rejected, { name: file.name }));
         });
       }
 
       if (onUpload && updatedFiles.length > 0 && updatedFiles.length <= maxFiles) {
-        const target = updatedFiles.length > 0 ? `${updatedFiles.length} files` : `file`;
+        const count = updatedFiles.length;
 
         toast.promise(onUpload(updatedFiles), {
-          loading: `Uploading ${target}...`,
+          loading: interpolate(t.upload.uploading, { count }),
           success: () => {
             setFiles([]);
-            return `${target} uploaded`;
+            return interpolate(t.upload.uploaded, { count });
           },
-          error: `Failed to upload ${target}`
+          error: interpolate(t.upload.failed, { count })
         });
       }
     },
 
-    [files, maxFiles, multiple, onUpload, setFiles]
+    [files, maxFiles, single, onUpload, setFiles, t]
   );
 
   function onRemove(index: number) {
@@ -174,7 +203,16 @@ export function FileUploader(props: FileUploaderProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const isDisabled = disabled || (files?.length ?? 0) >= maxFiles;
+  const isDisabled = disabled || (!single && (files?.length ?? 0) >= maxFiles);
+  const file = single ? files?.[0] : undefined;
+  const hasImage = single && Boolean(file || currentUrl);
+  // Taking back a chosen file brings the saved image back; only then can that one be removed.
+  const remove = file ? () => onRemove(0) : onRemoveCurrent;
+  const image = file ? (
+    <FilePreview file={file} alt={previewAlt ?? file.name} />
+  ) : currentUrl ? (
+    <Preview src={currentUrl} alt={previewAlt ?? ''} />
+  ) : null;
 
   return (
     <div className='relative flex flex-col gap-6 overflow-hidden'>
@@ -187,48 +225,124 @@ export function FileUploader(props: FileUploaderProps) {
         disabled={isDisabled}
       >
         {({ getRootProps, getInputProps, isDragActive }) => (
-          <div
-            {...getRootProps()}
-            className={cn(
-              'group border-muted-foreground/25 hover:bg-muted/25 relative grid h-52 w-full cursor-pointer place-items-center rounded-lg border-2 border-dashed px-5 py-2.5 text-center transition',
-              'ring-offset-background focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',
-              isDragActive && 'border-muted-foreground/50',
-              isDisabled && 'pointer-events-none opacity-60',
-              className
-            )}
-            {...dropzoneProps}
-          >
-            <input {...getInputProps()} aria-label='Upload files' />
-            {isDragActive ? (
-              <div className='flex flex-col items-center justify-center gap-4 sm:px-5'>
-                <div className='rounded-full border border-dashed p-3'>
-                  <Icons.upload className='text-muted-foreground size-7' aria-hidden='true' />
+          // The image buttons sit beside the box, so pressing them does not open the file dialog.
+          <div className='relative'>
+            <div
+              {...getRootProps()}
+              className={cn(
+                'group border-muted-foreground/25 hover:bg-muted/25 relative grid h-52 w-full cursor-pointer place-items-center rounded-lg border-2 border-dashed px-5 py-2.5 text-center transition',
+                'ring-offset-background focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',
+                isDragActive && 'border-muted-foreground/50',
+                isDisabled && 'pointer-events-none opacity-60',
+                hasImage && 'overflow-hidden p-0',
+                className
+              )}
+              {...dropzoneProps}
+            >
+              <input {...getInputProps()} aria-label={t.upload.label} />
+              {hasImage ? (
+                <>
+                  {image}
+                  <span
+                    className={cn(
+                      'bg-background/85 text-foreground absolute inset-x-0 bottom-0 flex flex-col px-3 py-1.5 text-xs backdrop-blur-sm',
+                      isDragActive && 'inset-0 items-center justify-center text-sm font-medium'
+                    )}
+                  >
+                    {isDragActive ? (
+                      t.upload.drop
+                    ) : (
+                      <>
+                        {file && (
+                          <span className='truncate font-medium'>
+                            {file.name} · {formatBytes(file.size)}
+                          </span>
+                        )}
+                        <span className='text-muted-foreground'>{t.upload.replace}</span>
+                      </>
+                    )}
+                  </span>
+                </>
+              ) : isDragActive ? (
+                <div className='flex flex-col items-center justify-center gap-4 sm:px-5'>
+                  <div className='rounded-full border border-dashed p-3'>
+                    <Icons.upload className='text-muted-foreground size-7' aria-hidden='true' />
+                  </div>
+                  <p className='text-muted-foreground font-medium'>{t.upload.drop}</p>
                 </div>
-                <p className='text-muted-foreground font-medium'>Drop the files here</p>
-              </div>
-            ) : (
-              <div className='flex flex-col items-center justify-center gap-4 sm:px-5'>
-                <div className='rounded-full border border-dashed p-3'>
-                  <Icons.upload className='text-muted-foreground size-7' aria-hidden='true' />
-                </div>
-                <div className='space-y-px'>
-                  <p className='text-muted-foreground font-medium'>
-                    Drag {`'n'`} drop files here, or click to select files
+              ) : single ? (
+                <div className='text-muted-foreground flex flex-col items-center justify-center gap-2'>
+                  <Icons.imagePlus aria-hidden='true' className='size-12' stroke={1} />
+                  <p className='text-sm'>
+                    <span className='block italic'>{t.upload.dragImage}</span>
+                    <span className='text-primary block font-bold'>{t.upload.choose}</span>
                   </p>
-                  <p className='text-muted-foreground/70 text-sm'>
-                    You can upload
-                    {maxFiles > 1
-                      ? ` ${maxFiles === Infinity ? 'multiple' : maxFiles}
-                      files (up to ${formatBytes(maxSize)} each)`
-                      : ` a file with ${formatBytes(maxSize)}`}
+                  <p className='text-xs'>
+                    {interpolate(t.upload.limitOne, { size: formatBytes(maxSize) })}
                   </p>
                 </div>
+              ) : (
+                <div className='flex flex-col items-center justify-center gap-4 sm:px-5'>
+                  <div className='rounded-full border border-dashed p-3'>
+                    <Icons.upload className='text-muted-foreground size-7' aria-hidden='true' />
+                  </div>
+                  <div className='space-y-px'>
+                    <p className='text-muted-foreground font-medium'>{t.upload.dragOrClick}</p>
+                    <p className='text-muted-foreground/70 text-sm'>
+                      {maxFiles > 1
+                        ? interpolate(t.upload.limitMany, {
+                            count: maxFiles === Infinity ? t.upload.multiple : maxFiles,
+                            size: formatBytes(maxSize)
+                          })
+                        : interpolate(t.upload.limitOne, { size: formatBytes(maxSize) })}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+            {hasImage && (
+              <div className='absolute top-2 right-2 flex gap-2'>
+                <Dialog>
+                  <DialogTrigger
+                    render={
+                      <Button
+                        type='button'
+                        variant='secondary'
+                        size='icon'
+                        className='size-8 rounded-full shadow-sm'
+                      />
+                    }
+                  >
+                    <Icons.eye />
+                    <span className='sr-only'>{t.upload.view}</span>
+                  </DialogTrigger>
+                  <DialogContent className='sm:max-w-5xl'>
+                    <DialogHeader>
+                      <DialogTitle className='truncate pr-8'>
+                        {previewAlt || file?.name || t.upload.view}
+                      </DialogTitle>
+                    </DialogHeader>
+                    <div className='relative h-[75vh] overflow-hidden rounded-md'>{image}</div>
+                  </DialogContent>
+                </Dialog>
+                {remove && !isDisabled && (
+                  <Button
+                    type='button'
+                    variant='secondary'
+                    size='icon'
+                    onClick={remove}
+                    className='size-8 rounded-full shadow-sm'
+                  >
+                    <Icons.close />
+                    <span className='sr-only'>{t.upload.remove}</span>
+                  </Button>
+                )}
               </div>
             )}
           </div>
         )}
       </Dropzone>
-      {files?.length ? (
+      {!single && files?.length ? (
         <ScrollArea className='h-fit w-full px-3'>
           <div className='max-h-48 space-y-4'>
             {files?.map((file, index) => (
@@ -246,6 +360,31 @@ export function FileUploader(props: FileUploaderProps) {
   );
 }
 
+function Preview({ src, alt }: { src: string; alt: string }) {
+  return (
+    // Saved images live on the backend, whose host differs between environments.
+    <Image src={src} alt={alt} fill unoptimized className='bg-muted object-contain' />
+  );
+}
+
+/** A file that is not uploaded yet, shown from an address that lives as long as the preview. */
+function FilePreview({ file, alt }: { file: File; alt: string }) {
+  const show = React.useCallback(
+    (image: HTMLImageElement) => {
+      const url = URL.createObjectURL(file);
+      image.src = url;
+      return () => URL.revokeObjectURL(url);
+    },
+    [file]
+  );
+
+  return (
+    // A local file: there is nothing for `next/image` to optimize.
+    // oxlint-disable-next-line next/no-img-element
+    <img ref={show} alt={alt} className='bg-muted absolute inset-0 size-full object-contain' />
+  );
+}
+
 interface FileCardProps {
   file: File;
   onRemove: () => void;
@@ -253,6 +392,8 @@ interface FileCardProps {
 }
 
 function FileCard({ file, progress, onRemove }: FileCardProps) {
+  const { t } = useDashboardI18n();
+
   return (
     <div className='relative flex items-center space-x-4'>
       <div className='flex flex-1 space-x-4'>
@@ -284,7 +425,7 @@ function FileCard({ file, progress, onRemove }: FileCardProps) {
           className='size-8 rounded-full'
         >
           <Icons.close className='text-muted-foreground' />
-          <span className='sr-only'>Remove file</span>
+          <span className='sr-only'>{t.upload.remove}</span>
         </Button>
       </div>
     </div>

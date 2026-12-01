@@ -1,8 +1,8 @@
 /**
- * Animate a theme (mode or palette) change with a circular reveal from the
- * pointer position, using the View Transitions API. Falls back to an instant
- * change where the API is unavailable or no origin is given. The reveal
- * keyframes live in `src/styles/globals.css`.
+ * Animate a light/dark change with a circular reveal from the pointer
+ * position, using the View Transitions API. Falls back to an instant change
+ * where the API is unavailable or no origin is given. The reveal keyframes
+ * live in `src/styles/globals.css`.
  */
 export function startThemeTransition(
   apply: () => void,

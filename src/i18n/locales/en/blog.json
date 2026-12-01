@@ -1,0 +1,16 @@
+{
+  "latest": "Latest articles",
+  "all": "All",
+  "categories": "Article categories",
+  "empty": "There are no articles yet.",
+  "unavailable": "Articles cannot be loaded right now. Please try again later.",
+  "firstPage": "Back to the first page",
+  "pagination": "Article pages",
+  "newer": "Newer",
+  "older": "Older",
+  "pageOf": "Page {page} of {total}",
+  "taggedWith": "Articles tagged “{tag}”",
+  "clearTag": "Clear tag",
+  "tags": "Tags",
+  "related": "Related articles"
+}

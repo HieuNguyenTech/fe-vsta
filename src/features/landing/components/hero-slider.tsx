@@ -3,10 +3,13 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Icons } from '@/components/icons';
 import { interpolate } from '@/i18n/format';
 import { useI18n } from '@/i18n/provider';
+import { localePath } from '@/i18n/routes';
 import { cn } from '@/lib/utils';
+import { getBanners } from '@/features/banners/api/service';
 import { buttonStyles, focusRing, Responsive } from './primitives';
 
 const AUTOPLAY_MS = 5000;
@@ -15,21 +18,24 @@ const SWIPE_PX = 40;
 const SLIDES = [
   {
     id: 'database',
+    contentId: 'database',
     image: '/landing/hero-1.svg',
-    primaryHref: '/tra-cuu-giong',
-    secondaryHref: '/gioi-thieu/ve-vsta'
+    primary: 'varieties',
+    secondary: 'about'
   },
   {
     id: 'legal',
+    contentId: 'legal',
     image: '/landing/hero-2.svg',
-    primaryHref: '/phap-luat/kho-van-ban',
-    secondaryHref: '/phap-luat/thu-tuc-tu-cong-bo-luu-hanh'
+    primary: 'legal.library',
+    secondary: 'legal.selfDeclaration'
   },
   {
     id: 'community',
+    contentId: 'community',
     image: '/landing/hero-3.svg',
-    primaryHref: '/hoi-vien/danh-ba-hoi-vien',
-    secondaryHref: '/hoi-vien/dang-ky-gia-nhap'
+    primary: 'members.directory',
+    secondary: 'members.join'
   }
 ] as const;
 
@@ -42,6 +48,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
 
 export function HeroSlider() {
   const {
+    locale,
     t: {
       home: { hero: t }
     }
@@ -49,15 +56,22 @@ export function HeroSlider() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchStart = useRef<number | null>(null);
+  const banners = useQuery({ queryKey: ['landing', 'banners'], queryFn: getBanners });
+  const slides = banners.data?.length
+    ? banners.data.map((banner, index) => {
+        const fallback = SLIDES[index % SLIDES.length];
+        return { ...fallback, id: banner.id, image: banner.imageUrl };
+      })
+    : SLIDES;
 
   const go = (step: number) =>
-    setActive((current) => (current + step + SLIDES.length) % SLIDES.length);
+    setActive((current) => (current + step + slides.length) % slides.length);
 
   useEffect(() => {
     if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = setTimeout(() => setActive((active + 1) % SLIDES.length), AUTOPLAY_MS);
+    const timer = setTimeout(() => setActive((active + 1) % slides.length), AUTOPLAY_MS);
     return () => clearTimeout(timer);
-  }, [active, paused]);
+  }, [active, paused, slides.length]);
 
   return (
     <section
@@ -82,12 +96,12 @@ export function HeroSlider() {
           touchStart.current = null;
         }}
       >
-        {SLIDES.map((slide, index) => (
+        {slides.map((slide, index) => (
           <div
             key={slide.id}
             role='group'
             aria-roledescription='slide'
-            aria-label={`${index + 1} / ${SLIDES.length}`}
+            aria-label={`${index + 1} / ${slides.length}`}
             inert={index !== active}
             className={cn(
               'absolute inset-0 transition-opacity duration-300 ease-out',
@@ -108,34 +122,34 @@ export function HeroSlider() {
               <p className='flex w-fit items-center gap-2 rounded-full border border-white/25 bg-[rgba(0,22,6,0.3)] px-3 py-1.5 lg:px-3.5'>
                 <span className='size-2 rounded-full bg-vsta-accent-500' />
                 <span className='text-xs/[1.4] font-semibold tracking-[2px] text-vsta-accent-400 uppercase'>
-                  {t.slides[slide.id].label}
+                  {t.slides[slide.contentId].label}
                 </span>
               </p>
               <h2 className='max-w-[760px] text-[30px]/[1.2] font-bold text-vsta-bg-50 lg:text-[46px]/[1.15] lg:whitespace-pre-line'>
-                {t.slides[slide.id].title}
+                {t.slides[slide.contentId].title}
               </h2>
               <p className='max-w-[640px] text-[15px]/[1.6] text-vsta-bg-200 lg:text-base/[1.6]'>
                 <Responsive
-                  full={t.slides[slide.id].description}
-                  short={t.slides[slide.id].shortDescription}
+                  full={t.slides[slide.contentId].description}
+                  short={t.slides[slide.contentId].shortDescription}
                 />
               </p>
               <div className='flex gap-3'>
                 <Link
-                  href={slide.primaryHref}
+                  href={localePath(locale, slide.primary)}
                   className={cn(buttonStyles({ variant: 'accent', size: 'lg' }), 'max-lg:w-full')}
                 >
-                  {t.slides[slide.id].primary}
+                  {t.slides[slide.contentId].primary}
                   <Icons.arrowRight className='size-4' />
                 </Link>
                 <Link
-                  href={slide.secondaryHref}
+                  href={localePath(locale, slide.secondary)}
                   className={cn(
                     buttonStyles({ variant: 'outlineLight', size: 'lg' }),
                     'max-lg:hidden'
                   )}
                 >
-                  {t.slides[slide.id].secondary}
+                  {t.slides[slide.contentId].secondary}
                   <Icons.arrowRight className='size-4' />
                 </Link>
               </div>
@@ -145,7 +159,7 @@ export function HeroSlider() {
 
         <div className='pointer-events-none absolute inset-x-0 bottom-[60px] mx-auto flex w-full max-w-[1392px] px-4 lg:bottom-9 lg:px-24'>
           <div className='pointer-events-auto flex items-center gap-1.5 lg:gap-2'>
-            {SLIDES.map((slide, index) => (
+            {slides.map((slide, index) => (
               <button
                 key={slide.id}
                 type='button'
@@ -163,7 +177,7 @@ export function HeroSlider() {
               </button>
             ))}
             <span className='text-[13px]/[1.5] font-medium text-vsta-bg-100 lg:text-sm/[1.4] lg:font-semibold'>
-              {pad(active + 1)} / {pad(SLIDES.length)}
+              {pad(active + 1)} / {pad(slides.length)}
             </span>
           </div>
         </div>

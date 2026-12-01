@@ -1,5 +1,6 @@
 'use client';
 
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { type Column, type ReactTable, type RowData, Subscribe } from '@tanstack/react-table';
 import { cn } from '@/lib/utils';
 import * as React from 'react';
@@ -24,6 +25,7 @@ export function DataTableToolbar<TData extends RowData>({
   className,
   ...props
 }: DataTableToolbarProps<TData>) {
+  const { t } = useDashboardI18n();
   const columns = React.useMemo(
     () => table.getAllColumns().filter((column) => column.getCanFilter()),
     [table]
@@ -48,13 +50,13 @@ export function DataTableToolbar<TData extends RowData>({
           {(isFiltered) =>
             isFiltered && (
               <Button
-                aria-label='Reset filters'
+                aria-label={t.table.resetFilters}
                 variant='outline'
                 className='border-dashed'
                 onClick={onReset}
               >
                 <IconX />
-                Reset
+                {t.table.reset}
               </Button>
             )
           }

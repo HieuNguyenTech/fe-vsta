@@ -1,3 +1,4 @@
+import type { DashboardDictionary } from '@/i18n/dashboard/config';
 import * as z from 'zod';
 
 // Same limits as the backend's user DTO. The password limit is in bytes (bcrypt).
@@ -6,17 +7,14 @@ const isValidPassword = (value: string) => {
   return bytes >= 12 && bytes <= 72;
 };
 
-export function getUserSchema(isEdit: boolean) {
+export function getUserSchema(isEdit: boolean, t: DashboardDictionary['validation']) {
   return z.object({
-    email: z.email('Please enter a valid email'),
-    name: z.string().trim().min(1, 'Name is required').max(100, 'Name is too long'),
+    email: z.email(t.email),
+    name: z.string().trim().min(1, t.nameRequired).max(100, t.nameTooLong),
     // When editing, an empty password keeps the current one.
     password: z
       .string()
-      .refine(
-        (value) => (isEdit && value === '') || isValidPassword(value),
-        'Password must be 12 to 72 characters'
-      ),
+      .refine((value) => (isEdit && value === '') || isValidPassword(value), t.passwordLength),
     roleIds: z.array(z.string()),
     disabled: z.boolean()
   });

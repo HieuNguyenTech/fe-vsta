@@ -1,0 +1,85 @@
+{
+  "stepsTitle": "Quy trình 4 bước",
+  "steps": [
+    {
+      "title": "Gửi phiếu đăng ký",
+      "description": "Điền phiếu trực tuyến bên dưới hoặc gửi bản giấy về Văn phòng."
+    },
+    {
+      "title": "Văn phòng thẩm định",
+      "description": "Kiểm tra hồ sơ; nếu thiếu, Hội gửi email kèm link để bổ sung trực tuyến."
+    },
+    {
+      "title": "Ban Thường vụ xét duyệt",
+      "description": "Xem xét kết nạp theo Điều lệ Hiệp hội."
+    },
+    {
+      "title": "Nhận quyết định kết nạp",
+      "description": "Nhận email kết nạp kèm tên đăng nhập và mật khẩu tạm để đăng nhập website."
+    }
+  ],
+  "documentsTitle": "Hồ sơ cần chuẩn bị (giả định)",
+  "documents": [
+    "Phiếu đăng ký gia nhập (theo mẫu)",
+    "Bản sao Giấy chứng nhận đăng ký doanh nghiệp",
+    "Giới thiệu năng lực, sản phẩm giống chủ lực",
+    "Thông tin người đại diện tham gia Hiệp hội"
+  ],
+  "supportTitle": "Cần hỗ trợ?",
+  "supportOffice": "Văn phòng Hiệp hội",
+  "form": {
+    "title": "Phiếu đăng ký gia nhập",
+    "applicantType": "Đăng ký với tư cách",
+    "organization": "Tổ chức / doanh nghiệp",
+    "individual": "Cá nhân",
+    "companyName": "Tên doanh nghiệp",
+    "companyNamePlaceholder": "Công ty...",
+    "fullName": "Họ và tên",
+    "fullNamePlaceholder": "Họ và tên",
+    "taxCode": "Mã số thuế",
+    "taxCodePlaceholder": "0101234567",
+    "representative": "Người đại diện",
+    "position": "Chức vụ",
+    "positionPlaceholder": "Giám đốc",
+    "email": "Email",
+    "emailPlaceholder": "email@congty.vn",
+    "phone": "Số điện thoại",
+    "phonePlaceholder": "09xx xxx xxx",
+    "province": "Tỉnh/thành phố",
+    "provincePlaceholder": "Chọn tỉnh/thành",
+    "field": "Lĩnh vực chính",
+    "fieldPlaceholder": "Chọn lĩnh vực",
+    "fields": {
+      "breeding": "Nghiên cứu, chọn tạo giống",
+      "production": "Sản xuất giống",
+      "trading": "Kinh doanh giống",
+      "trade": "Xuất nhập khẩu giống",
+      "other": "Khác"
+    },
+    "companyIntro": "Giới thiệu ngắn về doanh nghiệp",
+    "companyIntroPlaceholder": "Sản phẩm chính, quy mô, thị trường...",
+    "personalIntro": "Giới thiệu ngắn về bản thân",
+    "personalIntroPlaceholder": "Đơn vị công tác, chuyên môn, kinh nghiệm...",
+    "attachments": "Hồ sơ đính kèm",
+    "companyAttachmentsHint": "Kéo thả hoặc chọn tệp: đơn có chữ ký, GCN đăng ký doanh nghiệp, giới thiệu năng lực (PDF, tối đa 5 tệp, tổng 5 MB)",
+    "personalAttachmentsHint": "Kéo thả hoặc chọn tệp: đơn có chữ ký, giới thiệu bản thân (PDF, tối đa 5 tệp, tổng 5 MB)",
+    "removeFile": "Xóa tệp",
+    "pdfOnly": "Chỉ nhận tệp PDF.",
+    "agree": "Tôi đồng ý với Điều lệ Hiệp hội",
+    "submit": "Gửi đăng ký",
+    "note": "Gửi đơn không tạo tài khoản. Hội gửi email để bạn xác thực đơn, bổ sung hồ sơ khi cần và nhận thông tin tài khoản khi đơn được duyệt.",
+    "required": "Vui lòng nhập thông tin này.",
+    "invalidEmail": "Email không hợp lệ.",
+    "attachmentsRequired": "Vui lòng đính kèm hồ sơ.",
+    "agreeRequired": "Bạn cần đồng ý với Điều lệ Hiệp hội.",
+    "submitting": "Đang gửi...",
+    "error": "Vui lòng kiểm tra thông tin và thử lại.",
+    "tooManyRequests": "Bạn gửi quá nhiều lần. Vui lòng thử lại sau một phút.",
+    "tooManyFiles": "Chỉ được đính kèm tối đa 5 tệp.",
+    "filesTooLarge": "Tổng dung lượng các tệp không được vượt quá 5 MB.",
+    "successTitle": "Gửi đăng ký thành công!",
+    "successMessage": "Cảm ơn bạn. Văn phòng Hiệp hội đã nhận được đơn đăng ký.",
+    "sendAnother": "Gửi đơn khác",
+    "errorTitle": "Chưa gửi được đơn"
+  }
+}

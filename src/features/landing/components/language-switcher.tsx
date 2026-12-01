@@ -1,17 +1,14 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useTransition } from 'react';
-import { LOCALE_COOKIE, LOCALES, type Locale } from '@/i18n/config';
+import { usePathname } from 'next/navigation';
+import { LOCALES, type Locale } from '@/i18n/config';
 import { useI18n } from '@/i18n/provider';
+import { translatePath } from '@/i18n/routes';
 import { cn } from '@/lib/utils';
+import { useMenuPages } from './menu-pages-provider';
 import { focusRing } from './primitives';
 
 const NATIVE_NAMES: Record<Locale, string> = { vi: 'Tiếng Việt', en: 'English' };
-
-function saveLocale(locale: Locale) {
-  document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; SameSite=Lax`;
-}
 
 export function LanguageSwitcher({
   className,
@@ -25,40 +22,35 @@ export function LanguageSwitcher({
   inactiveClassName?: string;
 }) {
   const { locale, t } = useI18n();
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
-
-  const select = (next: Locale) => {
-    if (next === locale) return;
-    saveLocale(next);
-    // Server Components render again in the new language; client state is kept.
-    startTransition(() => router.refresh());
-  };
+  const pathname = usePathname();
+  const dynamicPages = Object.fromEntries(
+    Object.entries(useMenuPages()).map(([id, pages]) => [id, pages.map((page) => page.slug)])
+  );
 
   return (
     <div
       role='group'
       aria-label={t.common.language}
-      aria-busy={pending}
       className={cn('flex rounded-full border p-0.5 text-[13px]/[1.5] font-medium', className)}
     >
       {LOCALES.map((item) => (
-        <button
+        // A full load, so `<html lang>` from the root layout follows the new language.
+        <a
           key={item}
-          type='button'
+          href={item === locale ? pathname : translatePath(pathname, locale, item, dynamicPages)}
+          hrefLang={item}
           lang={item}
           title={NATIVE_NAMES[item]}
-          aria-pressed={item === locale}
-          onClick={() => select(item)}
+          aria-current={item === locale ? 'true' : undefined}
           className={cn(
-            'cursor-pointer rounded-full py-1 uppercase',
+            'rounded-full py-1 uppercase',
             focusRing,
             itemClassName,
             item === locale ? activeClassName : inactiveClassName
           )}
         >
           {item}
-        </button>
+        </a>
       ))}
     </div>
   );

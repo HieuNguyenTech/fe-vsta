@@ -1,5 +1,6 @@
 'use client';
 
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import type { Product } from '../api/types';
 import { notFound } from 'next/navigation';
@@ -11,19 +12,22 @@ type TProductViewPageProps = {
 };
 
 export default function ProductViewPage({ productId }: TProductViewPageProps) {
+  const { t } = useDashboardI18n();
+
   if (productId === 'new') {
-    return <ProductForm initialData={null} pageTitle='Create New Product' />;
+    return <ProductForm initialData={null} pageTitle={t.products.createTitle} />;
   }
 
   return <EditProductView productId={Number(productId)} />;
 }
 
 function EditProductView({ productId }: { productId: number }) {
+  const { t } = useDashboardI18n();
   const { data } = useSuspenseQuery(productQueries.detail(productId));
 
   if (!data?.success || !data?.product) {
     notFound();
   }
 
-  return <ProductForm initialData={data.product as Product} pageTitle='Edit Product' />;
+  return <ProductForm initialData={data.product as Product} pageTitle={t.products.editTitle} />;
 }

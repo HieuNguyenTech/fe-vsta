@@ -53,7 +53,6 @@ Most dashboard templates are static demo boilerplates: screens that look finishe
 - Command+K interface - [kbar](https://kbar.vercel.app/)
 - Linter / Formatter - [OxLint](https://oxc.rs/docs/guide/usage/linter) • [Oxfmt](https://oxc.rs/docs/guide/usage/formatter)
 - Pre-commit hooks - [Husky](https://typicode.github.io/husky/)
-- Themes - [tweakcn](https://tweakcn.com/)
 
 _Looking for a TanStack Start version? Here's the [repo](https://git.new/tanstack-start-dashboard)._
 
@@ -64,7 +63,7 @@ _Looking for a TanStack Start version? Here's the [repo](https://git.new/tanstac
 - Data tables with React Query prefetch, client-side cache, search, filter, and pagination
 - Infobar component for tips, status messages, or contextual notes on any page
 - shadcn/ui components on Base UI primitives, styled with Tailwind CSS
-- Six-plus themes with a theme switcher
+- A single theme shared with the landing page, with light and dark mode
 - Feature-based folder structure
 - A starting point for SaaS dashboards, internal tools, and client admin panels
 
@@ -103,7 +102,7 @@ src/
 ├── components/                    # Shared components
 │   ├── ui/                        # UI primitives (buttons, inputs, dialogs, etc.)
 │   ├── layout/                    # Layout components (header, sidebar, etc.)
-│   ├── themes/                    # Theme system (selector, mode toggle, config)
+│   ├── themes/                    # Font config
 │   └── kbar/                      # Command+K interface
 │
 ├── features/                      # Feature-based modules
@@ -116,7 +115,6 @@ src/
 ├── config/                        # Navigation, infobar, data table config
 ├── constants/                     # Mock data
 ├── styles/                        # Global CSS & theme files
-│   └── themes/                    # Individual theme CSS files
 └── types/                         # TypeScript types
 ```
 

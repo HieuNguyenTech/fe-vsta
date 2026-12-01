@@ -1,0 +1,999 @@
+{
+  "meta": {
+    "title": "Vietnam Seed Dashboard",
+    "description": "Content management for the Vietnam Seed website",
+    "overview": "Dashboard: Overview",
+    "products": "Dashboard: Products",
+    "productView": "Dashboard: Product View",
+    "users": "Dashboard: Users",
+    "roles": "Dashboard: Roles",
+    "contacts": "Dashboard: Contacts",
+    "introduction": "Dashboard: Content pages",
+    "banners": "Dashboard: Banners",
+    "posts": "Dashboard: Posts",
+    "newPost": "Dashboard: New post",
+    "editPost": "Dashboard: Edit post",
+    "blogCategories": "Dashboard: Blog categories",
+    "members": "Dashboard: Members",
+    "settings": "Dashboard: Settings",
+    "varieties": "Dashboard: Crop varieties",
+    "events": "Dashboard: Events",
+    "newEvent": "Dashboard: New event",
+    "editEvent": "Dashboard: Edit event",
+    "eventCategories": "Dashboard: Event categories",
+    "eventRegistrations": "Dashboard: Registrations",
+    "applications": "Dashboard: Applications"
+  },
+  "nav": {
+    "groups": {
+      "content": "Content",
+      "membership": "Members & contacts",
+      "data": "Data",
+      "system": "System"
+    },
+    "dashboard": "Dashboard",
+    "overview": "Overview",
+    "users": "Users",
+    "roles": "Roles",
+    "contacts": "Contacts",
+    "introduction": "Content pages",
+    "banners": "Banners",
+    "blog": "Posts",
+    "allPosts": "All posts",
+    "categories": "Categories",
+    "new": "New",
+    "members": "Members",
+    "settings": "Settings",
+    "varieties": "Crop varieties",
+    "portal": "Member area",
+    "events": "Events",
+    "allEvents": "All events",
+    "registrations": "Registrations",
+    "applications": "Applications"
+  },
+  "layout": {
+    "skipToContent": "Skip to content",
+    "language": "Language",
+    "search": "Search",
+    "searchPlaceholder": "Search...",
+    "toggleDarkMode": "Toggle dark mode",
+    "toggleTheme": "Toggle theme",
+    "toggleSidebar": "Toggle sidebar",
+    "signOut": "Sign out",
+    "signOutFailed": "Couldn't sign out. Try again."
+  },
+  "command": {
+    "navigation": "Navigation",
+    "goTo": "Go to {title}",
+    "theme": "Theme",
+    "toggleMode": "Toggle Dark/Light Mode",
+    "lightTheme": "Set Light Theme",
+    "darkTheme": "Set Dark Theme",
+    "noResults": "No results found.",
+    "navigate": "navigate",
+    "open": "open",
+    "close": "close"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "saveChanges": "Save changes",
+    "delete": "Delete",
+    "update": "Update",
+    "actions": "Actions",
+    "openMenu": "Open menu",
+    "editItem": "Edit {name}",
+    "deleteItem": "Delete {name}",
+    "confirmDelete": "Delete \"{name}\"?",
+    "areYouSure": "Are you sure?",
+    "irreversible": "This action cannot be undone.",
+    "continue": "Continue",
+    "loading": "Loading…",
+    "loadingPage": "Loading page",
+    "loadingTable": "Loading table…",
+    "noAccess": "You do not have access to this page.",
+    "none": "None",
+    "order": "Order",
+    "displayOrder": "Display order",
+    "displayOrderHint": "Lower numbers come first.",
+    "name": "Name",
+    "slug": "URL path",
+    "slugLabel": "URL path (slug)",
+    "description": "Description",
+    "status": "Status",
+    "content": "Content"
+  },
+  "info": {
+    "show": "Show information",
+    "learnMore": "Learn more",
+    "empty": "No content available",
+    "fallback": {
+      "title": "Documentation",
+      "sections": [
+        {
+          "title": "Getting Started",
+          "description": "Learn how to get started with this application.",
+          "links": [
+            {
+              "title": "Installation Guide",
+              "url": "#"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "table": {
+    "asc": "Asc",
+    "desc": "Desc",
+    "hide": "Hide",
+    "selectDate": "Select date",
+    "selectDateRange": "Select date range",
+    "filterLabel": "{title} filter",
+    "clearFilter": "Clear {title} filter",
+    "clear": "Clear",
+    "selected": "{count} selected",
+    "noResults": "No results found.",
+    "noRows": "No results.",
+    "clearFilters": "Clear filters",
+    "selectedRows": "Selected rows: {count}",
+    "hiddenRows": " ({count} not shown)",
+    "rowsPerPage": "Rows per page",
+    "page": "Page {page} of {total}",
+    "firstPage": "Go to first page",
+    "previousPage": "Go to previous page",
+    "nextPage": "Go to next page",
+    "lastPage": "Go to last page",
+    "from": "From",
+    "to": "to",
+    "slider": "{title} slider",
+    "resetFilters": "Reset filters",
+    "reset": "Reset",
+    "viewColumns": "View columns",
+    "view": "View",
+    "columns": "Columns",
+    "searchColumns": "Search columns...",
+    "noColumns": "No columns found."
+  },
+  "form": {
+    "selectOption": "Select an option",
+    "search": "Search...",
+    "noResults": "No results found.",
+    "typeAndEnter": "Type and press Enter...",
+    "add": "Add",
+    "addTo": "Add to {label}",
+    "removeItem": "Remove {name}",
+    "editingLanguage": "Editing language",
+    "fieldsToCheck": ", {count} fields to check",
+    "languages": {
+      "vi": "Vietnamese",
+      "en": "English"
+    }
+  },
+  "upload": {
+    "oneAtATime": "Cannot upload more than 1 file at a time",
+    "tooMany": "Cannot upload more than {count} files",
+    "rejected": "File {name} was rejected",
+    "uploading": "Uploading files: {count}...",
+    "uploaded": "Files uploaded: {count}",
+    "failed": "Failed to upload files: {count}",
+    "label": "Upload files",
+    "drop": "Drop the files here",
+    "dragOrClick": "Drag 'n' drop files here, or click to select files",
+    "limitOne": "You can upload a file with {size}",
+    "limitMany": "You can upload {count} files (up to {size} each)",
+    "multiple": "multiple",
+    "dragImage": "Drag and drop an image or",
+    "choose": "Upload",
+    "replace": "Click or drop another image to replace it",
+    "view": "View larger image",
+    "remove": "Remove file"
+  },
+  "editor": {
+    "undo": "Undo",
+    "redo": "Redo",
+    "bulletList": "Bulleted list",
+    "numberedList": "Numbered list",
+    "table": "Insert table",
+    "divider": "Insert divider",
+    "image": "Insert image",
+    "video": "Insert video",
+    "uploading": "Uploading \"{name}\"…",
+    "uploadFailed": "Could not upload \"{name}\"",
+    "unsupported": "\"{name}\" is not supported. Use JPG, PNG, WEBP or GIF images and MP4 or WEBM videos.",
+    "tooLarge": "\"{name}\" is larger than 5MB."
+  },
+  "overview": {
+    "welcome": "Hi, Welcome back 👋",
+    "revenue": {
+      "label": "Total Revenue",
+      "trend": "Trending up this month",
+      "note": "Visitors for the last 6 months"
+    },
+    "customers": {
+      "label": "New Customers",
+      "trend": "Down 20% this period",
+      "note": "Acquisition needs attention"
+    },
+    "accounts": {
+      "label": "Active Accounts",
+      "trend": "Strong user retention",
+      "note": "Engagement exceed targets"
+    },
+    "growth": {
+      "label": "Growth Rate",
+      "trend": "Steady performance increase",
+      "note": "Meets growth projections"
+    },
+    "areaTitle": "Dotted Area Chart",
+    "areaDescription": "Showing total visitors for the last 6 months",
+    "barTitle": "Bar Chart - Multiple",
+    "barDescription": "January - June 2025",
+    "pieTitle": "Pie Chart",
+    "pieDescription": "January - June 2024",
+    "desktop": "Desktop",
+    "mobile": "Mobile",
+    "visitors": "Visitors",
+    "other": "Other",
+    "months": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
+    "shortMonths": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ],
+    "recentSales": "Recent Sales",
+    "salesThisMonth": "You made 265 sales this month.",
+    "errorTitle": "Error",
+    "statsError": "Failed to load statistics: {message}",
+    "salesError": "Failed to load sales data: {message}",
+    "areaError": "Failed to load area statistics: {message}",
+    "barError": "Failed to load bar statistics: {message}",
+    "pieError": "Failed to load pie statistics: {message}",
+    "tryAgain": "Try again",
+    "retrying": "Retrying..."
+  },
+  "products": {
+    "title": "Products",
+    "description": "Manage products (React Query + nuqs table pattern.)",
+    "addNew": "Add New",
+    "createTitle": "Create New Product",
+    "editTitle": "Edit Product",
+    "created": "Product created",
+    "updated": "Product updated",
+    "deleted": "Product deleted successfully",
+    "createFailed": "Couldn't create product. Try again.",
+    "updateFailed": "Couldn't update product. Try again.",
+    "deleteFailed": "Failed to delete product",
+    "image": "Product Image",
+    "imageHint": "Upload a product image",
+    "name": "Product Name",
+    "namePlaceholder": "Enter product name",
+    "category": "Category",
+    "categoryPlaceholder": "Select category",
+    "price": "Price",
+    "pricePlaceholder": "Enter price",
+    "descriptionPlaceholder": "Enter product description",
+    "submitCreate": "Add Product",
+    "submitUpdate": "Update Product",
+    "searchPlaceholder": "Search products...",
+    "imageColumn": "IMAGE",
+    "priceColumn": "PRICE",
+    "descriptionColumn": "DESCRIPTION",
+    "categoriesFilter": "categories",
+    "formCategories": {
+      "beauty": "Beauty Products",
+      "electronics": "Electronics",
+      "home": "Home & Garden",
+      "sports": "Sports & Outdoors"
+    },
+    "tableCategories": {
+      "Electronics": "Electronics",
+      "Furniture": "Furniture",
+      "Clothing": "Clothing",
+      "Toys": "Toys",
+      "Groceries": "Groceries",
+      "Books": "Books",
+      "Jewelry": "Jewelry",
+      "Beauty Products": "Beauty Products"
+    },
+    "info": {
+      "title": "Product Management",
+      "sections": [
+        {
+          "title": "Overview",
+          "description": "The Products page allows you to manage your product catalog. You can view all products in a table format with server-side functionality including sorting, filtering, pagination, and search capabilities. Use the \"Add New\" button to create new products.",
+          "links": [
+            {
+              "title": "Product Management Guide",
+              "url": "#"
+            }
+          ]
+        },
+        {
+          "title": "Adding Products",
+          "description": "To add a new product, click the \"Add New\" button in the page header. You will be taken to a form where you can enter product details including name, description, price, category, and upload product images.",
+          "links": [
+            {
+              "title": "Adding Products Documentation",
+              "url": "#"
+            }
+          ]
+        },
+        {
+          "title": "Editing Products",
+          "description": "You can edit existing products by clicking on a product row in the table. This will open the product edit form where you can modify any product information. Changes are saved automatically when you submit the form.",
+          "links": [
+            {
+              "title": "Editing Products Guide",
+              "url": "#"
+            }
+          ]
+        },
+        {
+          "title": "Deleting Products",
+          "description": "Products can be deleted from the product listing table. Click the delete action for the product you want to remove. You will be asked to confirm the deletion before the product is permanently removed from your catalog.",
+          "links": [
+            {
+              "title": "Product Deletion Policy",
+              "url": "#"
+            }
+          ]
+        },
+        {
+          "title": "Table Features",
+          "description": "The product table includes several powerful features to help you manage large product catalogs efficiently. You can sort columns by clicking on column headers, filter products using the filter controls, navigate through pages using pagination, and quickly find products using the search functionality.",
+          "links": [
+            {
+              "title": "Table Features Documentation",
+              "url": "#"
+            },
+            {
+              "title": "Sorting and Filtering Guide",
+              "url": "#"
+            }
+          ]
+        },
+        {
+          "title": "Product Fields",
+          "description": "Each product can have the following fields: Name (required), Description (optional text), Price (numeric value), Category (for organizing products), and Image Upload (for product photos). All fields can be edited when creating or updating a product.",
+          "links": [
+            {
+              "title": "Product Fields Specification",
+              "url": "#"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "users": {
+    "title": "Users",
+    "description": "Manage accounts and their roles.",
+    "add": "Add User",
+    "newTitle": "New User",
+    "editTitle": "Edit User",
+    "newDescription": "Fill in the details to create a new user.",
+    "editDescription": "Update the user details below.",
+    "created": "User created",
+    "updated": "User updated",
+    "deleted": "User deleted successfully",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "keepPassword": "Leave empty to keep the current password.",
+    "passwordHint": "At least 12 characters.",
+    "roles": "Roles",
+    "disabled": "Disabled",
+    "disabledHint": "A disabled user cannot sign in.",
+    "active": "Active",
+    "createSubmit": "Create User",
+    "updateSubmit": "Update User",
+    "you": "You",
+    "assigned": "{count} assigned"
+  },
+  "roles": {
+    "title": "Roles",
+    "description": "Manage roles and their permissions.",
+    "add": "Add Role",
+    "newTitle": "New Role",
+    "editTitle": "Edit Role",
+    "sheetDescription": "Choose what users with this role can do.",
+    "created": "Role created",
+    "updated": "Role updated",
+    "deleted": "Role deleted",
+    "slug": "Slug",
+    "slugHint": "Cannot be changed later.",
+    "permissions": "Permissions",
+    "createSubmit": "Create Role",
+    "updateSubmit": "Update Role",
+    "system": "System"
+  },
+  "contacts": {
+    "title": "Contacts",
+    "description": "Manage contact requests from the website.",
+    "name": "Full name",
+    "email": "Email",
+    "subject": "Subject",
+    "company": "Organisation",
+    "createdAt": "Sent on",
+    "statuses": {
+      "new": "New",
+      "in_progress": "In progress",
+      "resolved": "Resolved"
+    }
+  },
+  "banners": {
+    "title": "Banners",
+    "description": "Manage banner images and their order.",
+    "add": "Add banner",
+    "editTitle": "Edit banner",
+    "sheetDescription": "The image is served from its saved URL.",
+    "created": "Banner added",
+    "updated": "Banner updated",
+    "deleted": "Banner deleted",
+    "reordered": "Banner order updated",
+    "uploadFailed": "Couldn't upload the image",
+    "upload": "Upload banner image",
+    "uploadHint": "Drag and drop or choose a JPG, PNG or WEBP image (5MB max).",
+    "image": "Image",
+    "imageUrl": "Image URL",
+    "empty": "No banners yet.",
+    "dragToReorder": "Drag to reorder",
+    "imageAlt": "Banner number {order}",
+    "editLabel": "Edit banner number {order}",
+    "deleteLabel": "Delete banner number {order}",
+    "confirmDelete": "Delete this banner?"
+  },
+  "categories": {
+    "add": "Add category",
+    "editTitle": "Edit category",
+    "created": "Category added",
+    "updated": "Category updated",
+    "deleted": "Category deleted",
+    "name": "Category name",
+    "empty": "No categories yet."
+  },
+  "introduction": {
+    "title": "Content pages",
+    "description": "Manage the content of the pages in the website menu.",
+    "dialogDescription": "A page under the About menu.",
+    "reordered": "Category order updated",
+    "reorderLabel": "Reorder {name}: drag and drop, or use the up and down arrow keys",
+    "noDescription": "No description",
+    "shortDescription": "Short description",
+    "shortDescriptionHint": "Shown in bold under the title, on the overview page and in search results.",
+    "coverCaption": "Cover caption",
+    "cover": "Cover image",
+    "coverHint": "Optional. JPG, PNG or WEBP up to 5MB, shared by both languages."
+  },
+  "pageContent": {
+    "sections": {
+      "about": "About",
+      "members": "Members"
+    },
+    "names": {
+      "members.benefits": "Member benefits"
+    },
+    "page": "Page",
+    "notWritten": "No content yet",
+    "dialogDescription": "The content shown on the website. The name and address of the page are fixed.",
+    "saved": "Page content saved"
+  },
+  "events": {
+    "listTitle": "Events",
+    "listDescription": "Manage the event calendar of the website.",
+    "addEvent": "Add event",
+    "editEvent": "Edit event",
+    "categoriesTitle": "Event categories",
+    "categoriesDescription": "Manage the types of event, such as seminars, meetings and fairs.",
+    "categoryDialogDescription": "Categories group the events.",
+    "categoryDeleteHint": "Only a category without events can be deleted.",
+    "categoryInUse": "This category still has events, so it cannot be deleted.",
+    "event": "Event",
+    "category": "Category",
+    "time": "Time",
+    "status": {
+      "draft": "Draft",
+      "published": "Published"
+    },
+    "allStatuses": "All statuses",
+    "allCategories": "All categories",
+    "filterByStatus": "Filter by status",
+    "filterByCategory": "Filter by category",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "published": "Event published",
+    "unpublished": "Event moved back to draft",
+    "created": "Event created",
+    "updated": "Event updated",
+    "deleted": "Event deleted",
+    "deleteHint": "Only an event without registrations can be deleted. Unpublish it to hide it.",
+    "hasRegistrations": "This event still has registrations, so it cannot be deleted. Unpublish it to hide it.",
+    "registrationOpen": "Registration open",
+    "registrations": "Registrations",
+    "viewRegistrations": "Registrations: {name}",
+    "createSubmit": "Create event",
+    "checkFields": "Please check the fields marked in red, in both languages.",
+    "general": "General",
+    "cover": "Cover image",
+    "imageHint": "Use a landscape image of at least 1200 × 560 px. PNG, JPG or WebP, up to 5MB.",
+    "selectCategory": "Select a category",
+    "searchCategory": "Search categories…",
+    "noCategory": "No category yet. Create one on the Event categories page.",
+    "statusHint": "Visitors only see published events.",
+    "searchStatus": "Search statuses…",
+    "startAt": "Starts",
+    "endAt": "Ends",
+    "timeHint": "In Vietnam time.",
+    "registration": "Registration",
+    "registrationEnabled": "Accept registrations",
+    "registrationEnabledHint": "Shows the registration form on the event page.",
+    "deadline": "Registration deadline",
+    "deadlineHint": "Closes at the end of this day. Empty: open until the event starts.",
+    "capacity": "Seats",
+    "capacityHint": "Counted in attendees. Empty: no limit.",
+    "registrationNote": "Note on the form",
+    "registrationNotePlaceholder": "For example: Free for members.",
+    "contentIn": "Content ({language})",
+    "eventTitle": "Event name",
+    "eventTitlePlaceholder": "Enter the name of the event",
+    "slugHint": "Used in the page address. Filled from the name when empty.",
+    "summary": "Summary",
+    "venue": "Venue",
+    "venuePlaceholder": "Can Tho Convention Center",
+    "city": "City",
+    "cityPlaceholder": "Can Tho",
+    "organizer": "Organiser",
+    "fee": "Fee",
+    "feePlaceholder": "Free",
+    "intro": "Overview",
+    "agenda": "Programme",
+    "agendaEmpty": "No item yet.",
+    "agendaItem": "Item {index}",
+    "agendaTime": "Time",
+    "agendaTitle": "Item ({language})",
+    "addAgenda": "Add programme item",
+    "speakers": "Speakers",
+    "speakersHint": "Picked among the approved members. The shown name and organisation can be adjusted.",
+    "speakersEmpty": "No speaker yet.",
+    "speakerItem": "Speaker {index}",
+    "addSpeaker": "Add speaker",
+    "searchSpeakers": "Member or representative name…",
+    "noSpeakers": "No approved member found. The search distinguishes accents.",
+    "speakerAdded": "Added",
+    "speakerName": "Shown name",
+    "speakerOrganization": "Organisation ({language})",
+    "moveUp": "Move {name} up",
+    "moveDown": "Move {name} down"
+  },
+  "registrations": {
+    "title": "Registrations",
+    "description": "The people who registered for the event.",
+    "back": "Events",
+    "name": "Name",
+    "email": "Email",
+    "attendees": "Attendees",
+    "createdAt": "Registered on",
+    "statuses": {
+      "registered": "Registered",
+      "cancelled": "Cancelled"
+    },
+    "all": "All",
+    "total": "{count} registration(s)",
+    "cancel": "Cancel",
+    "restore": "Restore",
+    "cancelled": "Registration cancelled",
+    "restored": "Registration restored",
+    "deleted": "Registration deleted",
+    "restoreFailed": "Cannot restore: no seat is left, or this email has another active registration.",
+    "confirmCancel": "Cancel the registration of {name}?",
+    "confirmCancelHint": "The seats are freed. It can be restored later if seats remain."
+  },
+  "blog": {
+    "listTitle": "Posts",
+    "listDescription": "Manage the blog posts of the website.",
+    "addPost": "Add post",
+    "editPost": "Edit post",
+    "categoriesTitle": "Blog categories",
+    "categoriesDescription": "Manage the categories of posts.",
+    "categoryDialogDescription": "Categories group related posts.",
+    "categoryAddress": "Page address: {path}",
+    "categoryDeleteHint": "Only a category without posts can be deleted.",
+    "status": {
+      "draft": "Draft",
+      "published": "Published"
+    },
+    "post": "Post",
+    "category": "Category",
+    "updatedAt": "Updated",
+    "allStatuses": "All statuses",
+    "allCategories": "All categories",
+    "filterByStatus": "Filter by status",
+    "filterByCategory": "Filter by category",
+    "deleted": "Post deleted",
+    "created": "Post created",
+    "updated": "Post updated",
+    "imageHint": "Use a 16:9 image, at least 1200 × 675 px. PNG, JPG or WebP, 5MB max.",
+    "images": {
+      "cover": "Cover image",
+      "featured": "Featured image",
+      "seo": "SEO image"
+    },
+    "fillTabs": "Some information is missing in the {tabs} tab",
+    "and": " and ",
+    "checkFields": "Please check the fields marked in red",
+    "slugTaken": "The {language} slug is already used by a category",
+    "createSubmit": "Create post",
+    "general": "General",
+    "selectCategory": "Select a category",
+    "searchCategory": "Search categories…",
+    "noCategory": "No categories yet.",
+    "statusHint": "Visitors only see published posts.",
+    "searchStatus": "Search statuses…",
+    "related": "Related posts",
+    "contentIn": "Content ({language})",
+    "seoIn": "SEO ({language})",
+    "postTitle": "Post title",
+    "postTitlePlaceholder": "Enter the post title",
+    "descriptionPlaceholder": "Enter a description",
+    "tags": "Tags",
+    "tagsPlaceholder": "Type a tag and press Enter",
+    "editorTab": "Editor",
+    "htmlTab": "HTML",
+    "htmlLabel": "HTML source of the content",
+    "htmlHint": "If you continue in the editor, HTML tags it does not support are removed.",
+    "slug": "Slug",
+    "slugHint": "Filled from the title while empty.",
+    "seoTitle": "SEO title",
+    "seoDescription": "SEO description",
+    "seoKeywords": "SEO keywords",
+    "keywordsPlaceholder": "Type a keyword and press Enter",
+    "relatedFull": "Limit of {count} posts reached",
+    "searchPosts": "Search posts",
+    "enterTitle": "Type a title…",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "publishedCount": "Posts published: {count}",
+    "unpublishedCount": "Posts moved back to draft: {count}",
+    "statusFailed": "Could not update {count} post(s): {error}",
+    "selectedCount": "Selected: {count}",
+    "clearSelection": "Clear selection",
+    "selectAll": "Select all posts on this page",
+    "selectPost": "Select the post {name}",
+    "noPosts": "No posts."
+  },
+  "seo": {
+    "title": "SEO analysis",
+    "score": "Overall SEO score",
+    "addKeyword": "Add an SEO keyword for a full analysis. The first one is the main keyword.",
+    "statuses": {
+      "good": "good",
+      "warning": "to improve",
+      "error": "errors"
+    },
+    "seoTitle": "SEO title",
+    "seoDescription": "SEO description",
+    "missing": "Missing {label}.",
+    "badLength": "The {label} is {length} characters long; aim for {min} to {max}.",
+    "goodLength": "The {label} length is good ({length} characters).",
+    "keywordFound": "The main keyword is in the {place}.",
+    "keywordMissing": "The main keyword is not in the {place}.",
+    "places": {
+      "title": "title",
+      "description": "description",
+      "slug": "URL path",
+      "content": "content"
+    },
+    "hasSlug": "The URL path is set.",
+    "noSlug": "The URL path is missing.",
+    "goodWords": "The content has {words} words.",
+    "fewWords": "The content has {words} words; aim for at least {min}.",
+    "hasImage": "A sharing image is set.",
+    "noImage": "No SEO or featured image yet.",
+    "noKeyword": "No SEO keyword yet."
+  },
+  "validation": {
+    "max200": "Up to 200 characters",
+    "max500": "Up to 500 characters",
+    "slugTooLong": "The URL path is limited to 100 characters",
+    "slugFormat": "Use only unaccented lowercase letters, digits and hyphens",
+    "contentTooLong": "The content is too long",
+    "maxItems": "Up to 30 items",
+    "maxItemLength": "Each item is limited to 100 characters",
+    "categoryRequired": "Please select a category",
+    "titleRequired": "Please enter a title",
+    "nameRequired": "Please enter a name",
+    "nameTooLong": "The name is too long",
+    "maxRelated": "Up to 10 related posts",
+    "captionMax": "The caption is limited to 200 characters",
+    "descriptionMax": "The description is limited to 500 characters",
+    "orderRange": "Enter a whole number from 1 to 100001",
+    "bannerOrderRange": "Enter a whole number from 1 to 100000",
+    "urlTooLong": "The URL is too long",
+    "urlFormat": "Enter a URL starting with http:// or https://",
+    "email": "Please enter a valid email",
+    "passwordLength": "Password must be 12 to 72 characters",
+    "roleSlug": "2-50 characters: lowercase letters, digits, - or _, starting with a letter",
+    "imageRequired": "Image is required.",
+    "imageSize": "Max file size is 5MB.",
+    "imageType": ".jpg, .jpeg, .png and .webp files are accepted.",
+    "productName": "Product name must be at least 2 characters.",
+    "priceRequired": "Price is required",
+    "productDescription": "Description must be at least 10 characters.",
+    "dateTimeRequired": "Please choose a date and time",
+    "endBeforeStart": "The end cannot be before the start",
+    "timeRequired": "Please enter a time",
+    "capacityRange": "Enter a whole number from 1 to 100000",
+    "maxEventItems": "At most 50 items"
+  },
+  "noAccess": {
+    "title": "This account has no admin access",
+    "description": "You are signed in, but this account cannot use the dashboard."
+  },
+  "members": {
+    "title": "Members",
+    "description": "Manage the approved members.",
+    "view": "View",
+    "detail": "Application details",
+    "contact": "Contact",
+    "createdAt": "Submitted",
+    "approvedAt": "Approved",
+    "types": {
+      "organization": "Organisation / business",
+      "individual": "Individual"
+    },
+    "statuses": {
+      "pending": "Pending",
+      "reviewing": "Pending",
+      "needs_info": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "fields": {
+      "breeding": "Seed research and breeding",
+      "production": "Seed production",
+      "trading": "Seed trading",
+      "trade": "Seed import and export",
+      "other": "Other"
+    },
+    "taxCode": "Tax code",
+    "representative": "Representative",
+    "position": "Position",
+    "email": "Email",
+    "phone": "Phone number",
+    "province": "Province/city",
+    "field": "Main field",
+    "introduction": "Introduction",
+    "attachments": "Attachments",
+    "note": "Internal note",
+    "notePlaceholder": "Only the Association Office can read this.",
+    "saveNote": "Save note",
+    "account": "Member account",
+    "accountExists": "This email already had an account. It was left as it was and no new password was sent.",
+    "invitationSent": "The account was sent to {email}.",
+    "invitationSentAt": "A temporary password was sent on {date}.",
+    "invitationFailed": "The account was created but the email failed. Use \"Send account again\".",
+    "mailNotConfigured": "The account was created but not sent: the server has no email settings.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "revoke": "Withdraw approval",
+    "resend": "Send account again",
+    "saved": "Updated.",
+    "deleted": "Record deleted.",
+    "confirm": {
+      "approve": {
+        "title": "Approve this application?",
+        "description": "An account and a temporary password will be sent to {email}.",
+        "action": "Approve"
+      },
+      "reject": {
+        "title": "Reject this application?",
+        "description": "It moves to Rejected and can still be approved later.",
+        "action": "Reject"
+      },
+      "resend": {
+        "title": "Send the account again?",
+        "description": "A new password will be sent to {email}. The old one stops working.",
+        "action": "Send"
+      },
+      "delete": {
+        "title": "Delete this application?",
+        "description": "Its attachments and the member account are deleted too. This cannot be undone.",
+        "action": "Delete"
+      },
+      "revoke": {
+        "title": "Withdraw the approval?",
+        "description": "The member account is disabled. The record moves to Rejected.",
+        "action": "Withdraw"
+      },
+      "deleteMember": {
+        "title": "Delete this member?",
+        "description": "The attachments, account and data of the member are deleted too. This cannot be undone.",
+        "action": "Delete"
+      }
+    },
+    "branch": "Branch",
+    "joinedYear": "Year joined",
+    "applicationsTitle": "Membership applications",
+    "applicationsDescription": "Approve or reject applications to join the Association.",
+    "approved": "Approved. Manage it on the Members page.",
+    "rejected": "The application was moved to Rejected."
+  },
+  "settings": {
+    "title": "System settings",
+    "description": "What the website shows and the server that sends email.",
+    "tabs": {
+      "site": "Website",
+      "contact": "Contact",
+      "mail": "Email"
+    },
+    "saved": "Settings saved.",
+    "emptyHint": "Leave a field empty to show the default content.",
+    "errors": {
+      "invalidEmail": "Invalid email address.",
+      "invalidUrl": "The address must start with http:// or https://.",
+      "invalidPort": "The port must be a number from 1 to 65535."
+    },
+    "site": {
+      "logo": "Logo",
+      "logoHint": "Image up to 2 MB.",
+      "nameLine1": "Name, line 1",
+      "nameLine2": "Name, line 2",
+      "tagline": "English name under the logo",
+      "slogan": "Slogan",
+      "copyright": "Copyright",
+      "about": "Short introduction in the footer",
+      "description": "Description for search engines"
+    },
+    "contact": {
+      "address": "Address",
+      "phone": "Phone",
+      "fax": "Fax",
+      "email": "Email",
+      "website": "Website"
+    },
+    "mail": {
+      "sources": {
+        "database": "Using the server set here",
+        "environment": "Using the server of the .env file",
+        "none": "No mail server is configured"
+      },
+      "hint": "Used to send members their account. Leave the server empty to use the .env file.",
+      "host": "SMTP server",
+      "port": "Port",
+      "user": "Username",
+      "password": "Password",
+      "passwordSaved": "A password is saved. Leave empty to keep it; changing the server, port or username requires entering it again.",
+      "passwordHint": "For Gmail, use an app password.",
+      "from": "Sender address",
+      "fromHint": "Defaults to the username.",
+      "loginUrl": "Sign-in page",
+      "loginUrlHint": "The address written in the email to members.",
+      "test": "Send a test email",
+      "testHint": "Uses the saved settings: save before testing.",
+      "send": "Send test",
+      "testSent": "A test email was sent to {email}."
+    }
+  },
+  "portal": {
+    "title": "Member area",
+    "website": "Back to website",
+    "tabs": {
+      "profile": "Profile",
+      "varieties": "Crop varieties"
+    },
+    "accountTitle": "Membership details",
+    "accountHint": "Managed by the Association Office. Contact the Office to change them.",
+    "viewPage": "View my page on the website",
+    "profileTitle": "Shown on the website",
+    "profileHint": "This content is public as soon as you save it.",
+    "activityPlaceholder": "Production and trade of rice, maize and vegetable seed",
+    "saved": "Profile saved.",
+    "fields": {
+      "activity": "Activity",
+      "about": "Introduction",
+      "circulatingCount": "Varieties in circulation",
+      "protectedCount": "Protected varieties",
+      "agentProvinceCount": "Provinces with agents",
+      "address": "Head office",
+      "publicPhone": "Public phone",
+      "publicEmail": "Public email",
+      "representative": "Representative",
+      "representativeTitle": "Title of the representative",
+      "website": "Website"
+    },
+    "errors": {
+      "invalidEmail": "Invalid email address.",
+      "invalidUrl": "The address must start with http:// or https://.",
+      "invalidNumber": "Enter a whole number from 0 to 100000."
+    }
+  },
+  "varieties": {
+    "title": "Crop varieties",
+    "description": "Review the varieties of members before they appear on the website.",
+    "all": "All",
+    "view": "View",
+    "owner": "Owner",
+    "updatedAt": "Updated",
+    "add": "Add a variety",
+    "edit": "Edit variety",
+    "empty": "You have not added any variety.",
+    "reviewHint": "A variety appears on the website only after approval. Every change is reviewed again.",
+    "submit": "Submit for review",
+    "submitted": "Submitted, waiting for review.",
+    "deleted": "Deleted.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "unpublish": "Remove from website",
+    "approved": "Approved, the variety is on the website.",
+    "rejected": "Rejected.",
+    "rejectReason": "Reason for rejection",
+    "rejectPlaceholder": "Tell the member what to change (required to reject).",
+    "download": "Download decision",
+    "currentFile": "Current file",
+    "fileHint": "PDF file, up to 5 MB.",
+    "removeFile": "Remove the current file",
+    "statuses": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "fields": {
+      "name": "Variety name",
+      "code": "Code",
+      "cropGroup": "Crop group",
+      "species": "Crop species",
+      "form": "Form of circulation",
+      "validity": "Validity",
+      "author": "Author",
+      "decisionNumber": "Decision number",
+      "issuedOn": "Issue date",
+      "growthDuration": "Growth duration",
+      "averageYield": "Average yield",
+      "region": "Recommended region",
+      "document": "Recognition decision (PDF)"
+    },
+    "cropGroups": {
+      "rice": "Rice",
+      "maize": "Maize",
+      "vegetable": "Vegetables",
+      "fruit": "Fruit trees",
+      "legume": "Legumes",
+      "other": "Other"
+    },
+    "forms": {
+      "recognised": "Recognised",
+      "self_declared": "Self-declared",
+      "protected": "Protected"
+    },
+    "validities": {
+      "valid": "Valid",
+      "expired": "Expired"
+    },
+    "errors": {
+      "required": "Please fill in this field.",
+      "invalidFile": "Only PDF files up to 5 MB."
+    }
+  }
+}

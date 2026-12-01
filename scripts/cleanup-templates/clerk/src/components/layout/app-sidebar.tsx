@@ -25,7 +25,8 @@ import {
   SidebarRail,
   useSidebar
 } from '@/components/ui/sidebar';
-import { navGroups } from '@/config/nav-config';
+import { getNavGroups } from '@/config/nav-config';
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
 import type { NavItem } from '@/types';
 import Link from 'next/link';
@@ -35,7 +36,8 @@ import { Icons } from '@/components/icons';
 export default function AppSidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const filteredGroups = useFilteredNavGroups(navGroups);
+  const { t } = useDashboardI18n();
+  const filteredGroups = useFilteredNavGroups(getNavGroups(t.nav));
 
   return (
     <Sidebar collapsible='icon'>

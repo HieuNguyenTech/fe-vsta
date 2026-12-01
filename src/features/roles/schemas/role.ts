@@ -1,15 +1,13 @@
+import type { DashboardDictionary } from '@/i18n/dashboard/config';
 import * as z from 'zod';
 
 // Same limits as the backend's role DTO.
-export const roleSchema = z.object({
-  name: z.string().trim().min(1, 'Name is required').max(100, 'Name is too long'),
-  slug: z
-    .string()
-    .regex(
-      /^[a-z][a-z0-9_-]{1,49}$/,
-      '2-50 characters: lowercase letters, digits, - or _, starting with a letter'
-    ),
-  permissions: z.array(z.string())
-});
+export function getRoleSchema(t: DashboardDictionary['validation']) {
+  return z.object({
+    name: z.string().trim().min(1, t.nameRequired).max(100, t.nameTooLong),
+    slug: z.string().regex(/^[a-z][a-z0-9_-]{1,49}$/, t.roleSlug),
+    permissions: z.array(z.string())
+  });
+}
 
-export type RoleFormValues = z.infer<typeof roleSchema>;
+export type RoleFormValues = z.infer<ReturnType<typeof getRoleSchema>>;

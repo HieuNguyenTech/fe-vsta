@@ -1,0 +1,85 @@
+{
+  "stepsTitle": "4-step process",
+  "steps": [
+    {
+      "title": "Submit the application",
+      "description": "Fill in the online form below or send a paper copy to the Office."
+    },
+    {
+      "title": "Office review",
+      "description": "The file is checked; if anything is missing, we email you a link to add it online."
+    },
+    {
+      "title": "Standing Committee approval",
+      "description": "Admission is considered under the Association Charter."
+    },
+    {
+      "title": "Receive the admission decision",
+      "description": "You receive an admission email with a username and temporary password for the website."
+    }
+  ],
+  "documentsTitle": "Documents to prepare (assumed)",
+  "documents": [
+    "Membership application form (template)",
+    "Copy of the Business Registration Certificate",
+    "Capability profile and key seed varieties",
+    "Details of the representative to the Association"
+  ],
+  "supportTitle": "Need help?",
+  "supportOffice": "Association Office",
+  "form": {
+    "title": "Membership application",
+    "applicantType": "Applying as",
+    "organization": "Organisation / business",
+    "individual": "Individual",
+    "companyName": "Business name",
+    "companyNamePlaceholder": "Company...",
+    "fullName": "Full name",
+    "fullNamePlaceholder": "Full name",
+    "taxCode": "Tax code",
+    "taxCodePlaceholder": "0101234567",
+    "representative": "Representative",
+    "position": "Position",
+    "positionPlaceholder": "Director",
+    "email": "Email",
+    "emailPlaceholder": "email@company.vn",
+    "phone": "Phone number",
+    "phonePlaceholder": "09xx xxx xxx",
+    "province": "Province/city",
+    "provincePlaceholder": "Select a province/city",
+    "field": "Main field",
+    "fieldPlaceholder": "Select a field",
+    "fields": {
+      "breeding": "Seed research and breeding",
+      "production": "Seed production",
+      "trading": "Seed trading",
+      "trade": "Seed import and export",
+      "other": "Other"
+    },
+    "companyIntro": "Short introduction to the business",
+    "companyIntroPlaceholder": "Main products, size, markets...",
+    "personalIntro": "Short introduction about yourself",
+    "personalIntroPlaceholder": "Workplace, expertise, experience...",
+    "attachments": "Attachments",
+    "companyAttachmentsHint": "Drag and drop or choose files: signed application, Business Registration Certificate, capability profile (PDF, up to 5 files, 5 MB in total)",
+    "personalAttachmentsHint": "Drag and drop or choose files: signed application, personal profile (PDF, up to 5 files, 5 MB in total)",
+    "removeFile": "Remove file",
+    "pdfOnly": "Only PDF files are accepted.",
+    "agree": "I agree to the Association Charter",
+    "submit": "Submit application",
+    "note": "Submitting does not create an account. We email you to verify the application, request further documents if needed and send account details once approved.",
+    "required": "Please fill in this field.",
+    "invalidEmail": "Invalid email address.",
+    "attachmentsRequired": "Please attach your documents.",
+    "agreeRequired": "You need to agree to the Association Charter.",
+    "submitting": "Sending...",
+    "error": "Please check your details and try again.",
+    "tooManyRequests": "Too many attempts. Please try again in a minute.",
+    "tooManyFiles": "You can attach up to 5 files.",
+    "filesTooLarge": "The files must not exceed 5 MB in total.",
+    "successTitle": "Application sent!",
+    "successMessage": "Thank you. The Association Office has received your application.",
+    "sendAnother": "Send another application",
+    "errorTitle": "Your application was not sent"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "title": "Contact the Vietnam Seed Trade Association",
+  "description": "Send questions, partnership proposals or feedback to the Association Office. We reply within 2 working days.",
+  "infoTitle": "Contact information",
+  "address": "Address",
+  "phone": "Phone",
+  "fax": "Fax",
+  "email": "Email",
+  "website": "Website",
+  "formTitle": "Send a message to the Office",
+  "requiredNote": "Fields marked * are required.",
+  "form": {
+    "name": "Full name",
+    "namePlaceholder": "Nguyen Van A",
+    "email": "Email",
+    "emailPlaceholder": "email@company.com",
+    "phone": "Phone number",
+    "phonePlaceholder": "09xx xxx xxx",
+    "company": "Organisation",
+    "companyPlaceholder": "Company or organisation name",
+    "subject": "Subject",
+    "subjectPlaceholder": "Choose a subject",
+    "subjects": {
+      "partnership": "Partnership",
+      "membership": "Membership",
+      "lookup": "Information lookup",
+      "other": "Other"
+    },
+    "message": "Message",
+    "messagePlaceholder": "Enter your message...",
+    "success": "Your message has been sent. Thank you!",
+    "error": "Your message could not be sent. Please try again.",
+    "submit": "Send message",
+    "submitting": "Sending..."
+  }
+}

@@ -1,12 +1,13 @@
 'use client';
 
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { Button } from '@/components/ui/button';
 import { LoadingButton } from '@/components/ui/loading-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldGroup } from '@/components/ui/field';
 import { useAppForm } from '@/lib/form';
 import { categoryOptions } from '@/features/products/constants/product-options';
-import { productSchema, type ProductFormValues } from '@/features/products/schemas/product';
+import { getProductSchema, type ProductFormValues } from '@/features/products/schemas/product';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
@@ -23,15 +24,16 @@ export default function ProductForm({
   const router = useRouter();
   const queryClient = useQueryClient();
   const isEdit = !!initialData;
+  const { t } = useDashboardI18n();
 
   const createMutation = useMutation({
     ...productMutations.create(),
     onSuccess: () => {
-      toast.success('Product created');
+      toast.success(t.products.created);
       router.push('/dashboard/product');
     },
     onError: () => {
-      toast.error("Couldn't create product. Try again.");
+      toast.error(t.products.createFailed);
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: productQueries.all() })
   });
@@ -39,11 +41,11 @@ export default function ProductForm({
   const updateMutation = useMutation({
     ...productMutations.update(),
     onSuccess: () => {
-      toast.success('Product updated');
+      toast.success(t.products.updated);
       router.push('/dashboard/product');
     },
     onError: () => {
-      toast.error("Couldn't update product. Try again.");
+      toast.error(t.products.updateFailed);
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: productQueries.all() })
   });
@@ -57,7 +59,7 @@ export default function ProductForm({
       description: initialData?.description ?? ''
     } as ProductFormValues,
     validators: {
-      onSubmit: productSchema
+      onSubmit: getProductSchema(t.validation)
     },
     onSubmit: ({ value }) => {
       const payload = {
@@ -95,8 +97,8 @@ export default function ProductForm({
               name='image'
               children={(field) => (
                 <field.FileUploadField
-                  label='Product Image'
-                  description='Upload a product image'
+                  label={t.products.image}
+                  description={t.products.imageHint}
                   maxSize={5 * 1024 * 1024}
                   maxFiles={4}
                 />
@@ -107,7 +109,11 @@ export default function ProductForm({
               <form.AppField
                 name='name'
                 children={(field) => (
-                  <field.TextField label='Product Name' required placeholder='Enter product name' />
+                  <field.TextField
+                    label={t.products.name}
+                    required
+                    placeholder={t.products.namePlaceholder}
+                  />
                 )}
               />
 
@@ -115,10 +121,13 @@ export default function ProductForm({
                 name='category'
                 children={(field) => (
                   <field.SelectField
-                    label='Category'
+                    label={t.products.category}
                     required
-                    options={categoryOptions}
-                    placeholder='Select category'
+                    options={categoryOptions.map(({ value }) => ({
+                      value,
+                      label: t.products.formCategories[value]
+                    }))}
+                    placeholder={t.products.categoryPlaceholder}
                   />
                 )}
               />
@@ -127,12 +136,12 @@ export default function ProductForm({
                 name='price'
                 children={(field) => (
                   <field.TextField
-                    label='Price'
+                    label={t.products.price}
                     required
                     type='number'
                     min={0}
                     step={0.01}
-                    placeholder='Enter price'
+                    placeholder={t.products.pricePlaceholder}
                   />
                 )}
               />
@@ -142,9 +151,9 @@ export default function ProductForm({
               name='description'
               children={(field) => (
                 <field.TextareaField
-                  label='Description'
+                  label={t.common.description}
                   required
-                  placeholder='Enter product description'
+                  placeholder={t.products.descriptionPlaceholder}
                   maxLength={500}
                   rows={4}
                 />
@@ -154,10 +163,10 @@ export default function ProductForm({
 
           <div className='flex justify-end gap-2'>
             <Button type='button' variant='outline' onClick={() => router.back()}>
-              Cancel
+              {t.common.cancel}
             </Button>
             <LoadingButton loading={isPending} type='submit'>
-              {isEdit ? 'Update Product' : 'Add Product'}
+              {isEdit ? t.products.submitUpdate : t.products.submitCreate}
             </LoadingButton>
           </div>
         </form>

@@ -7,6 +7,8 @@ import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui
 import { Input } from '@/components/ui/input';
 import { Icons } from '@/components/icons';
 import { useFieldContext, useFieldInvalid, type BaseFieldProps } from '@/lib/form-context';
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
+import { interpolate } from '@/i18n/format';
 
 /**
  * Free-text tag list over a `string[]` value. Use with `mode='array'` on the
@@ -16,8 +18,10 @@ export function TagsField({
   label,
   description,
   required,
-  placeholder = 'Type and press Enter...'
-}: BaseFieldProps & { placeholder?: string }) {
+  placeholder,
+  addLabel
+}: BaseFieldProps & { placeholder?: string; addLabel?: string }) {
+  const { t } = useDashboardI18n();
   const field = useFieldContext<string[]>();
   const isInvalid = useFieldInvalid();
   const [tagInput, setTagInput] = React.useState('');
@@ -47,13 +51,13 @@ export function TagsField({
               addTag();
             }
           }}
-          placeholder={placeholder}
-          aria-label={`Add a ${label.toLowerCase().replace(/ \*$/, '')}`}
+          placeholder={placeholder ?? t.form.typeAndEnter}
+          aria-label={interpolate(t.form.addTo, { label: label.replace(/ \*$/, '') })}
           aria-invalid={isInvalid}
           aria-describedby={isInvalid ? `${field.name}-error` : undefined}
         />
         <Button type='button' variant='secondary' onClick={addTag}>
-          Add
+          {addLabel ?? t.form.add}
         </Button>
       </div>
       {values.length > 0 && (
@@ -64,7 +68,7 @@ export function TagsField({
               <button
                 type='button'
                 onClick={() => field.removeValue(idx)}
-                aria-label={`Remove ${tag}`}
+                aria-label={interpolate(t.form.removeItem, { name: tag })}
                 className='hover:text-destructive ml-0.5'
               >
                 <Icons.close className='h-3 w-3' />

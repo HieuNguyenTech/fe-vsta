@@ -1,5 +1,6 @@
 'use client';
 
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { type ReactTable, type RowData, Subscribe } from '@tanstack/react-table';
 import { cn } from '@/lib/utils';
 import * as React from 'react';
@@ -35,6 +36,7 @@ export function DataTableViewOptions<TData extends RowData>({
   ...props
 }: DataTableViewOptionsProps<TData>) {
   const dir = useDirection();
+  const { t } = useDashboardI18n();
   const columns = React.useMemo(
     () =>
       table
@@ -55,7 +57,7 @@ export function DataTableViewOptions<TData extends RowData>({
           <FacetedTrigger
             render={
               <Button
-                aria-label='View columns'
+                aria-label={t.table.viewColumns}
                 variant='outline'
                 className='ms-auto hidden lg:flex'
                 disabled={disabled}
@@ -63,18 +65,18 @@ export function DataTableViewOptions<TData extends RowData>({
             }
           >
             <IconSettings className='text-muted-foreground' />
-            View
+            {t.table.view}
           </FacetedTrigger>
           <FacetedContent
-            aria-label='Columns'
+            aria-label={t.table.columns}
             dir={dir}
             align='center'
             className={cn('w-44', className)}
             {...props}
           >
-            <FacetedInput placeholder='Search columns...' />
+            <FacetedInput placeholder={t.table.searchColumns} />
             <FacetedList>
-              <FacetedEmpty>No columns found.</FacetedEmpty>
+              <FacetedEmpty>{t.table.noColumns}</FacetedEmpty>
               <FacetedGroup>
                 {columns.map((column) => (
                   <FacetedItem

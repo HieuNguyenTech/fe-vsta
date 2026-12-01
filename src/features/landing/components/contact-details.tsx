@@ -1,5 +1,5 @@
 import { Icons } from '@/components/icons';
-import { getDictionary } from '@/i18n/server';
+import { getSiteInfo } from '@/features/settings/server';
 import { cn } from '@/lib/utils';
 import { focusRing } from './primitives';
 
@@ -11,7 +11,7 @@ export async function ContactDetails({
   className?: string;
   iconClassName?: string;
 }) {
-  const { contact: t } = (await getDictionary()).common;
+  const { contact } = await getSiteInfo();
   const iconClass = cn('mt-0.5 size-4 shrink-0', iconClassName);
   const linkClass = cn('rounded-[4px] hover:underline', focusRing);
 
@@ -19,21 +19,21 @@ export async function ContactDetails({
     <address className={cn('flex flex-col gap-3 not-italic', className)}>
       <p className='flex items-start gap-2'>
         <Icons.mapPin className={iconClass} />
-        {t.address}
+        {contact.address}
       </p>
       <p className='flex items-start gap-2'>
         <Icons.phone className={iconClass} />
-        {t.phone}
+        {contact.phoneLine}
       </p>
       <p className='flex items-start gap-2'>
         <Icons.mail className={iconClass} />
         <span className='min-w-0 break-words'>
-          <a href='mailto:vietnamseed@yahoo.com.vn' className={linkClass}>
-            vietnamseed@yahoo.com.vn
+          <a href={`mailto:${contact.email}`} className={linkClass}>
+            {contact.email}
           </a>
           {' · '}
-          <a href='https://www.vietnamseed.com.vn' className={linkClass}>
-            www.vietnamseed.com.vn
+          <a href={contact.website} className={linkClass}>
+            {contact.websiteLabel}
           </a>
         </span>
       </p>

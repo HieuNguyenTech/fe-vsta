@@ -24,34 +24,24 @@ import {
   SidebarRail,
   useSidebar
 } from '@/components/ui/sidebar';
-import { navGroups } from '@/config/nav-config';
+import { getNavGroups } from '@/config/nav-config';
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
 import type { NavItem } from '@/types';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { useAuth } from '@/features/auth/components/auth-provider';
-import { apiClient } from '@/lib/api-client';
+import { signOut } from '@/features/auth/sign-out';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
-import { useState } from 'react';
-
-async function signOut() {
-  try {
-    await apiClient('/auth/logout', { method: 'POST' });
-    document.cookie = 'cms_access=; path=/; max-age=0';
-    document.cookie = 'cms_refresh=; path=/; max-age=0';
-    // A full load drops all cached data of this user.
-    window.location.assign('/login');
-  } catch {
-    toast.error("Couldn't sign out. Try again.");
-  }
-}
+import { useMemo, useState } from 'react';
 
 export default function AppSidebar() {
   const pathname = usePathname();
   const { user } = useAuth();
+  const { t } = useDashboardI18n();
+  const navGroups = useMemo(() => getNavGroups(t.nav), [t]);
   const filteredGroups = useFilteredNavGroups(navGroups);
 
   return (
@@ -78,7 +68,7 @@ export default function AppSidebar() {
       </SidebarHeader>
       <SidebarContent className='overflow-x-hidden'>
         {filteredGroups.map((group) => (
-          <SidebarGroup key={group.label || 'ungrouped'} className='py-0'>
+          <SidebarGroup key={group.label || 'ungrouped'} className='py-1'>
             {group.label && <SidebarGroupLabel>{group.label}</SidebarGroupLabel>}
             <SidebarMenu>
               {group.items.map((item) => (
@@ -118,9 +108,9 @@ export default function AppSidebar() {
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                  <DropdownMenuItem onClick={signOut}>
+                  <DropdownMenuItem onClick={() => signOut(t.layout.signOutFailed)}>
                     <Icons.logout className='mr-2 h-4 w-4' />
-                    Sign out
+                    {t.layout.signOut}
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
               </DropdownMenuContent>
@@ -137,12 +127,30 @@ function isActivePath(pathname: string, url: string) {
   return pathname === url || (url !== '/' && pathname.startsWith(`${url}/`));
 }
 
+// Children can nest (`/blog` and `/blog/categories`), so the longest matching url wins
+function getActiveChildUrl(pathname: string, children: NavItem[]) {
+  return children
+    .filter((child) => isActivePath(pathname, child.url))
+    .reduce<string | null>(
+      (best, child) => (!best || child.url.length > best.length ? child.url : best),
+      null
+    );
+}
+
 function NavMainItem({ item, pathname }: { item: NavItem; pathname: string }) {
   const { state, isMobile } = useSidebar();
   const Icon = item.icon ? Icons[item.icon] : Icons.logo;
   const children = item.items ?? [];
-  const hasActiveChild = children.some((child) => isActivePath(pathname, child.url));
+  const activeChildUrl = getActiveChildUrl(pathname, children);
+  const hasActiveChild = activeChildUrl !== null;
   const [isOpen, setIsOpen] = useState(item.isActive || hasActiveChild);
+  const [wasActive, setWasActive] = useState(hasActiveChild);
+
+  // Open the group when navigation lands on one of its pages, without forcing it to stay open
+  if (hasActiveChild !== wasActive) {
+    setWasActive(hasActiveChild);
+    if (hasActiveChild) setIsOpen(true);
+  }
 
   if (children.length === 0) {
     return (
@@ -150,7 +158,7 @@ function NavMainItem({ item, pathname }: { item: NavItem; pathname: string }) {
         <SidebarMenuButton
           render={<Link href={item.url} aria-label={item.title} />}
           tooltip={item.title}
-          isActive={pathname === item.url}
+          isActive={isActivePath(pathname, item.url)}
         >
           <Icon />
           <span>{item.title}</span>
@@ -189,7 +197,7 @@ function NavMainItem({ item, pathname }: { item: NavItem; pathname: string }) {
             <DropdownMenuGroup>
               {children.map((child) => {
                 const ChildIcon = child.icon ? Icons[child.icon] : null;
-                const active = isActivePath(pathname, child.url);
+                const active = child.url === activeChildUrl;
                 return (
                   <DropdownMenuItem
                     key={child.title}
@@ -219,7 +227,7 @@ function NavMainItem({ item, pathname }: { item: NavItem; pathname: string }) {
       <SidebarMenuButton
         type='button'
         tooltip={item.title}
-        isActive={hasActiveChild || isActivePath(pathname, item.url)}
+        isActive={hasActiveChild && !isOpen}
         className='group/collapsible'
         aria-expanded={isOpen}
         onClick={() => setIsOpen((open) => !open)}
@@ -236,7 +244,7 @@ function NavMainItem({ item, pathname }: { item: NavItem; pathname: string }) {
             <SidebarMenuSubItem key={child.title}>
               <SidebarMenuSubButton
                 render={<Link href={child.url} aria-label={child.title} />}
-                isActive={pathname === child.url}
+                isActive={child.url === activeChildUrl}
               >
                 <span>{child.title}</span>
               </SidebarMenuSubButton>

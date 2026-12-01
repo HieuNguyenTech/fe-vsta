@@ -1,14 +1,11 @@
 import React from 'react';
 import { Heading } from '../ui/heading';
 import type { InfobarContent } from '@/components/ui/infobar';
+import { getDashboardDictionary } from '@/i18n/dashboard/server';
 
-function PageSkeleton() {
+function PageSkeleton({ label }: { label: string }) {
   return (
-    <div
-      role='status'
-      aria-label='Loading page'
-      className='flex flex-1 animate-pulse flex-col gap-4'
-    >
+    <div role='status' aria-label={label} className='flex flex-1 animate-pulse flex-col gap-4'>
       <div className='flex flex-col gap-2'>
         <div className='bg-muted h-8 w-64 rounded-md' />
         <div className='bg-muted h-4 w-96 max-w-full rounded-md' />
@@ -18,7 +15,7 @@ function PageSkeleton() {
   );
 }
 
-export default function PageContainer({
+export default async function PageContainer({
   children,
   isLoading = false,
   access = true,
@@ -37,19 +34,19 @@ export default function PageContainer({
   infoContent?: InfobarContent;
   pageHeaderAction?: React.ReactNode;
 }) {
+  const { common } = await getDashboardDictionary();
+
   if (!access) {
     return (
       <div role='status' className='flex flex-1 items-center justify-center p-4 md:px-6'>
         {accessFallback ?? (
-          <div className='text-muted-foreground text-center text-lg'>
-            You do not have access to this page.
-          </div>
+          <div className='text-muted-foreground text-center text-lg'>{common.noAccess}</div>
         )}
       </div>
     );
   }
 
-  const content = isLoading ? <PageSkeleton /> : children;
+  const content = isLoading ? <PageSkeleton label={common.loadingPage} /> : children;
 
   const hasHeader = pageTitle || pageHeaderAction;
 

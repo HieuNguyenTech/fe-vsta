@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Icons } from '@/components/icons';
-import { getDictionary } from '@/i18n/server';
+import { localePath } from '@/i18n/routes';
+import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
 import { NO_PAGE } from '../constants/navigation';
 import { Badge, buttonStyles, containerClass, SectionHeading } from './primitives';
@@ -14,7 +15,7 @@ const DOCUMENTS = [
 ] as const;
 
 export async function LookupLegal() {
-  const t = await getDictionary();
+  const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
 
   return (
     <section id='phap-luat' className='scroll-mt-16 bg-vsta-bg-200 py-14'>
@@ -24,13 +25,13 @@ export async function LookupLegal() {
           title={t.home.legal.title}
           description={t.home.legal.description}
           linkLabel={t.common.viewAll}
-          linkHref='/phap-luat'
+          linkHref={localePath(locale, 'legal')}
         />
         <div className='overflow-hidden rounded-[8px] border border-vsta-bg-300 bg-vsta-bg-50'>
           <div className='flex items-center justify-between gap-2 bg-vsta-secondary-50 px-4 py-3 lg:px-6 lg:py-4'>
             <h3 className='text-base/[1.4] font-bold text-vsta-fg-950'>{t.home.legal.current}</h3>
             <Link
-              href='/phap-luat/kho-van-ban'
+              href={localePath(locale, 'legal.library')}
               className={cn(buttonStyles({ variant: 'link' }), 'max-lg:hidden')}
             >
               {t.home.legal.library}

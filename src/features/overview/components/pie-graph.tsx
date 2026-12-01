@@ -1,5 +1,7 @@
 'use client';
 
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
+import type { DashboardDictionary } from '@/i18n/dashboard/config';
 import { LabelList, Pie, PieChart } from 'recharts';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,44 +22,50 @@ const chartData = [
   { browser: 'other', visitors: 90, fill: 'var(--color-other)' }
 ];
 
-const chartConfig = {
-  visitors: {
-    label: 'Visitors'
-  },
-  chrome: {
-    label: 'Chrome',
-    color: 'var(--chart-1)'
-  },
-  safari: {
-    label: 'Safari',
-    color: 'var(--chart-2)'
-  },
-  firefox: {
-    label: 'Firefox',
-    color: 'var(--chart-3)'
-  },
-  edge: {
-    label: 'Edge',
-    color: 'var(--chart-4)'
-  },
-  other: {
-    label: 'Other',
-    color: 'var(--chart-5)'
-  }
-} satisfies ChartConfig;
+const getChartConfig = (t: DashboardDictionary['overview']) =>
+  ({
+    visitors: {
+      label: t.visitors
+    },
+    chrome: {
+      label: 'Chrome',
+      color: 'var(--chart-1)'
+    },
+    safari: {
+      label: 'Safari',
+      color: 'var(--chart-2)'
+    },
+    firefox: {
+      label: 'Firefox',
+      color: 'var(--chart-3)'
+    },
+    edge: {
+      label: 'Edge',
+      color: 'var(--chart-4)'
+    },
+    other: {
+      label: t.other,
+      color: 'var(--chart-5)'
+    }
+  }) satisfies ChartConfig;
 
 export function PieGraph() {
+  const {
+    t: { overview: t }
+  } = useDashboardI18n();
+  const chartConfig = getChartConfig(t);
+
   return (
     <Card className='flex h-full flex-col'>
       <CardHeader className='items-center pb-0'>
         <CardTitle>
-          Pie Chart
+          {t.pieTitle}
           <Badge variant='outline'>
             <Icons.trendingUp />
             +5.2%
           </Badge>
         </CardTitle>
-        <CardDescription>January - June 2024</CardDescription>
+        <CardDescription>{t.pieDescription}</CardDescription>
       </CardHeader>
       <CardContent className='flex flex-1 items-center justify-center pb-0'>
         <ChartContainer

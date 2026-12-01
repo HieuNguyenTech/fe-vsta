@@ -1,0 +1,16 @@
+{
+  "metaTitle": "Đăng nhập",
+  "headline": "Kết nối và phát triển ngành giống Việt Nam.",
+  "intro": "Đăng nhập để quản lý thông tin, hoạt động và dữ liệu của hệ thống Vietnam Seed.",
+  "backHome": "Về trang chủ",
+  "title": "Chào mừng trở lại",
+  "description": "Đăng nhập để tiếp tục vào hệ thống quản trị.",
+  "email": "Email",
+  "password": "Mật khẩu",
+  "submit": "Đăng nhập",
+  "errors": {
+    "email": "Vui lòng nhập email hợp lệ",
+    "passwordRequired": "Vui lòng nhập mật khẩu",
+    "passwordTooLong": "Mật khẩu quá dài"
+  }
+}

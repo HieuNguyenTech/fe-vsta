@@ -1,4 +1,71 @@
 {
   "breadcrumb": "Đường dẫn",
-  "placeholder": "Nội dung trang đang được cập nhật."
+  "placeholder": "Nội dung trang đang được cập nhật.",
+  "heading": "Khám phá chuyên mục",
+  "explore": "Xem chi tiết",
+  "byline": "Văn phòng Hiệp hội",
+  "updated": "Cập nhật",
+  "pager": "Chuyển trang",
+  "previous": "Trang trước",
+  "next": "Trang tiếp theo",
+  "help": {
+    "title": "Bạn chưa tìm thấy thông tin cần thiết?",
+    "description": "Liên hệ văn phòng Hiệp hội để được hướng dẫn, hoặc đăng ký trở thành hội viên.",
+    "contact": "Liên hệ Hiệp hội"
+  },
+  "sections": {
+    "about": {
+      "description": "Tìm hiểu về Hiệp hội Thương mại Giống cây trồng Việt Nam: tổ chức, hoạt động và định hướng phát triển."
+    },
+    "members": {
+      "description": "Cộng đồng doanh nghiệp sản xuất, kinh doanh giống cây trồng: danh bạ, mạng lưới chi hội, quyền lợi và cách gia nhập.",
+      "pages": {
+        "directory": "Tra cứu các doanh nghiệp đang là hội viên của Hiệp hội.",
+        "branches": "Các chi hội theo vùng và đầu mối liên hệ tại địa phương.",
+        "benefits": "Những hỗ trợ và quyền lợi dành cho doanh nghiệp hội viên.",
+        "join": "Điều kiện, hồ sơ và các bước đăng ký trở thành hội viên.",
+        "featured": "Giới thiệu những doanh nghiệp hội viên nổi bật trong ngành giống."
+      }
+    },
+    "news": {
+      "description": "Hoạt động của Hiệp hội và hội viên, diễn biến ngành giống trong nước, quốc tế và lịch sự kiện."
+    },
+    "science": {
+      "description": "Nghiên cứu, chọn tạo và chuyển giao giống cây trồng cùng đội ngũ chuyên gia của ngành.",
+      "pages": {
+        "focusAreas": "Những hướng nghiên cứu được ngành giống ưu tiên.",
+        "projects": "Các đề tài đang triển khai và đã nghiệm thu.",
+        "articles": "Bài viết chuyên môn về chọn tạo, sản xuất và kiểm định giống.",
+        "council": "Thành viên Hội đồng khoa học và mạng lưới chuyên gia."
+      }
+    },
+    "varieties": {
+      "description": "Tra cứu giống cây trồng theo tên hoặc theo tình trạng lưu hành và bảo hộ.",
+      "pages": {
+        "byName": "Tìm nhanh thông tin của một giống theo tên gọi.",
+        "recognised": "Danh sách giống đã được công nhận lưu hành.",
+        "selfDeclared": "Danh sách giống do tổ chức, cá nhân tự công bố lưu hành.",
+        "protected": "Giống đã được cấp bằng bảo hộ quyền đối với giống cây trồng.",
+        "expired": "Giống bị hủy bỏ hoặc đã hết hiệu lực lưu hành."
+      }
+    },
+    "legal": {
+      "description": "Văn bản pháp luật và hướng dẫn thủ tục liên quan đến giống cây trồng.",
+      "pages": {
+        "library": "Luật, nghị định, thông tư về giống cây trồng.",
+        "newDocuments": "Những văn bản mới ban hành cần lưu ý.",
+        "selfDeclaration": "Hướng dẫn hồ sơ và các bước tự công bố lưu hành giống.",
+        "protection": "Hướng dẫn đăng ký bảo hộ quyền đối với giống cây trồng."
+      }
+    },
+    "library": {
+      "description": "Kho ảnh, video, kỷ yếu và ấn phẩm của Hiệp hội và ngành trồng trọt.",
+      "pages": {
+        "photos": "Hình ảnh hoạt động, sự kiện và giống cây trồng.",
+        "videos": "Video và phóng sự về ngành giống.",
+        "publications": "Kỷ yếu, báo cáo và các ấn phẩm đã phát hành.",
+        "book": "Sách kỷ niệm 75 năm ngành trồng trọt Việt Nam."
+      }
+    }
+  }
 }

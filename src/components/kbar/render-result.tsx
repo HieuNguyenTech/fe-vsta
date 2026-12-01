@@ -1,13 +1,17 @@
+'use client';
+
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { KBarResults, useMatches } from 'kbar';
 import ResultItem from './result-item';
 
 export default function RenderResults() {
+  const { t } = useDashboardI18n();
   const { results, rootActionId } = useMatches();
 
   if (!results.length) {
     return (
       <div className='text-muted-foreground flex h-full items-center justify-center px-4 text-center text-sm'>
-        No results found.
+        {t.command.noResults}
       </div>
     );
   }

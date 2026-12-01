@@ -1,5 +1,7 @@
 'use client';
 
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
+import { interpolate } from '@/i18n/format';
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
 import { StatsErrorAlert } from '@/features/overview/components/stats-error';
@@ -9,6 +11,9 @@ import * as Sentry from '@sentry/nextjs';
 
 export default function OverviewError({ error, reset }: { error: Error; reset: () => void }) {
   const router = useRouter();
+  const {
+    t: { overview: t }
+  } = useDashboardI18n();
   const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
@@ -25,21 +30,21 @@ export default function OverviewError({ error, reset }: { error: Error; reset: (
 
   return (
     <StatsErrorAlert
-      message={`Failed to load statistics: ${error.message}`}
+      message={interpolate(t.statsError, { message: error.message })}
       action={
         <>
           <Button variant='outline' size='sm' onClick={retry} disabled={isPending}>
             {isPending ? (
               <>
                 <Icons.spinner className='mr-2 h-4 w-4 animate-spin' aria-hidden='true' />
-                Retrying...
+                {t.retrying}
               </>
             ) : (
-              'Try again'
+              t.tryAgain
             )}
           </Button>
           <span role='status' aria-live='polite' className='sr-only'>
-            {isPending ? 'Retrying' : ''}
+            {isPending ? t.retrying : ''}
           </span>
         </>
       }

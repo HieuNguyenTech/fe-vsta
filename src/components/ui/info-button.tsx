@@ -5,6 +5,7 @@ import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { useInfobar, type InfobarContent } from '@/components/ui/infobar';
 import { cn } from '@/lib/utils';
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
 
 interface InfoButtonProps extends Omit<React.ComponentProps<typeof Button>, 'content'> {
   content: InfobarContent;
@@ -20,6 +21,7 @@ export function InfoButton({
   ...props
 }: InfoButtonProps) {
   const { setContent, setOpen } = useInfobar();
+  const { t } = useDashboardI18n();
 
   // Set content on mount so the infobar has it ready, but don't force it open
   const onMount = React.useEffectEvent(() => setContent(content));
@@ -40,11 +42,11 @@ export function InfoButton({
       size={size}
       className={cn('shrink-0', className)}
       onClick={handleClick}
-      aria-label='Show information'
+      aria-label={t.info.show}
       {...props}
     >
       <Icons.info className='h-4 w-4' />
-      <span className='sr-only'>Show information</span>
+      <span className='sr-only'>{t.info.show}</span>
     </Button>
   );
 }

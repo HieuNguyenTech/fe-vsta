@@ -6,9 +6,11 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Icons } from '@/components/icons';
 import { useI18n } from '@/i18n/provider';
+import { localePath } from '@/i18n/routes';
 import { cn } from '@/lib/utils';
 import { getMenu } from '../constants/navigation';
 import { beVietnamPro } from '../font';
+import { useMenuPages } from './menu-pages-provider';
 import { LanguageSwitcher } from './language-switcher';
 import { Logo } from './logo';
 import { buttonStyles, focusRing } from './primitives';
@@ -26,6 +28,7 @@ export function MobileNav() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const { locale, t } = useI18n();
+  const menuPages = useMenuPages();
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -33,7 +36,7 @@ export function MobileNav() {
         <Logo />
         <div className='flex shrink-0 gap-2'>
           <Link
-            href='/tra-cuu-giong'
+            href={localePath(locale, 'varieties')}
             aria-label={t.common.search}
             className={cn(
               'flex size-10 items-center justify-center rounded-full bg-vsta-bg-100 text-vsta-fg-700',
@@ -68,7 +71,7 @@ export function MobileNav() {
           </div>
           <div className='min-h-0 flex-1 overflow-y-auto pb-2'>
             <Accordion.Root>
-              {getMenu(t.common.menu).map((group) =>
+              {getMenu(t.common.menu, locale, menuPages).map((group) =>
                 group.items ? (
                   <Accordion.Item key={group.href} value={group.href}>
                     <Accordion.Header>
@@ -116,14 +119,17 @@ export function MobileNav() {
             </div>
             <div className='flex flex-wrap gap-3 p-4'>
               <Link
-                href='/hoi-vien/dang-ky-gia-nhap'
+                href={localePath(locale, 'members.join')}
                 onClick={close}
                 className={cn(buttonStyles({ variant: 'accent' }), 'flex-1')}
               >
                 {t.common.joinMember}
                 <Icons.arrowRight className='size-4' />
               </Link>
-              <Link href='/login' className={buttonStyles({ variant: 'outlineLight' })}>
+              <Link
+                href={localePath(locale, 'login')}
+                className={buttonStyles({ variant: 'outlineLight' })}
+              >
                 {t.common.signIn}
                 <Icons.arrowRight className='size-4' />
               </Link>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
@@ -21,7 +22,7 @@ import { PERMISSIONS } from '@/features/auth/permissions';
 import { useAppForm } from '@/lib/form';
 import { roleMutations, roleQueries } from '../api/queries';
 import type { Role } from '../api/types';
-import { roleSchema, type RoleFormValues } from '../schemas/role';
+import { getRoleSchema, type RoleFormValues } from '../schemas/role';
 
 interface RoleFormSheetProps {
   role?: Role;
@@ -34,11 +35,12 @@ export function RoleFormSheet({ role, open, onOpenChange }: RoleFormSheetProps) 
   const queryClient = useQueryClient();
   const router = useRouter();
   const { can } = useAuth();
+  const { t } = useDashboardI18n();
   const permissions = useQuery({ ...roleQueries.permissions(), enabled: open });
 
   const handlers = {
     onSuccess: () => {
-      toast.success(isEdit ? 'Role updated' : 'Role created');
+      toast.success(isEdit ? t.roles.updated : t.roles.created);
       close();
       // The change may affect the signed-in user's own permissions.
       router.refresh();
@@ -55,7 +57,7 @@ export function RoleFormSheet({ role, open, onOpenChange }: RoleFormSheetProps) 
       slug: role?.slug ?? '',
       permissions: role?.permissions ?? []
     } as RoleFormValues,
-    validators: { onSubmit: roleSchema },
+    validators: { onSubmit: getRoleSchema(t.validation) },
     onSubmit: ({ value }) => {
       const { name, slug, permissions: granted } = value;
       if (role) {
@@ -78,8 +80,8 @@ export function RoleFormSheet({ role, open, onOpenChange }: RoleFormSheetProps) 
     <Sheet open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <SheetContent className='flex flex-col'>
         <SheetHeader>
-          <SheetTitle>{isEdit ? 'Edit Role' : 'New Role'}</SheetTitle>
-          <SheetDescription>Choose what users with this role can do.</SheetDescription>
+          <SheetTitle>{isEdit ? t.roles.editTitle : t.roles.newTitle}</SheetTitle>
+          <SheetDescription>{t.roles.sheetDescription}</SheetDescription>
         </SheetHeader>
 
         <div className='flex-1 overflow-auto'>
@@ -94,17 +96,17 @@ export function RoleFormSheet({ role, open, onOpenChange }: RoleFormSheetProps) 
             <FieldGroup>
               <form.AppField
                 name='name'
-                children={(field) => <field.TextField label='Name' required />}
+                children={(field) => <field.TextField label={t.common.name} required />}
               />
               <form.AppField
                 name='slug'
                 children={(field) => (
                   <field.TextField
-                    label='Slug'
+                    label={t.roles.slug}
                     required
                     disabled={isEdit}
                     placeholder='content-editor'
-                    description='Cannot be changed later.'
+                    description={t.roles.slugHint}
                   />
                 )}
               />
@@ -113,7 +115,7 @@ export function RoleFormSheet({ role, open, onOpenChange }: RoleFormSheetProps) 
                 mode='array'
                 children={(field) => (
                   <field.CheckboxGroupField
-                    label='Permissions'
+                    label={t.roles.permissions}
                     options={(permissions.data ?? []).map((permission) => ({
                       value: permission,
                       label: permission,
@@ -129,10 +131,10 @@ export function RoleFormSheet({ role, open, onOpenChange }: RoleFormSheetProps) 
 
         <SheetFooter>
           <Button type='button' variant='outline' onClick={close}>
-            Cancel
+            {t.common.cancel}
           </Button>
           <LoadingButton loading={isPending} type='submit' form={formId}>
-            {isEdit ? 'Update Role' : 'Create Role'}
+            {isEdit ? t.roles.updateSubmit : t.roles.createSubmit}
           </LoadingButton>
         </SheetFooter>
       </SheetContent>
@@ -143,12 +145,13 @@ export function RoleFormSheet({ role, open, onOpenChange }: RoleFormSheetProps) 
 export function RoleFormSheetTrigger() {
   const [open, setOpen] = useState(false);
   const { can } = useAuth();
+  const { t } = useDashboardI18n();
   if (!can(PERMISSIONS.roleManage)) return null;
 
   return (
     <>
       <Button onClick={() => setOpen(true)}>
-        <Icons.add className='mr-2 h-4 w-4' /> Add Role
+        <Icons.add className='mr-2 h-4 w-4' /> {t.roles.add}
       </Button>
       <RoleFormSheet open={open} onOpenChange={setOpen} />
     </>

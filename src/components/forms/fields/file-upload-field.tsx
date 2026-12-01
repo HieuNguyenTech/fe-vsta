@@ -9,10 +9,15 @@ export function FileUploadField({
   description,
   required,
   maxSize = 5 * 1024 * 1024,
-  maxFiles = 1
+  maxFiles = 1,
+  currentUrl,
+  onRemoveCurrent
 }: BaseFieldProps & {
   maxSize?: number;
   maxFiles?: number;
+  /** The saved image, see `FileUploader`. */
+  currentUrl?: string;
+  onRemoveCurrent?: () => void;
 }) {
   const field = useFieldContext<File[] | undefined>();
   const isInvalid = useFieldInvalid();
@@ -30,6 +35,9 @@ export function FileUploadField({
         }
         maxSize={maxSize}
         maxFiles={maxFiles}
+        currentUrl={currentUrl}
+        onRemoveCurrent={onRemoveCurrent}
+        previewAlt={label}
       />
       {description && <FieldDescription>{description}</FieldDescription>}
       {isInvalid && <FieldError id={`${field.name}-error`} errors={field.state.meta.errors} />}

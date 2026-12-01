@@ -1,5 +1,7 @@
 'use client';
-import { navGroups } from '@/config/nav-config';
+import { getNavGroups } from '@/config/nav-config';
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
+import { interpolate } from '@/i18n/format';
 import { KBarAnimator, KBarPortal, KBarPositioner, KBarProvider, KBarSearch } from 'kbar';
 import { Kbd } from '@/components/ui/kbd';
 import { useRouter } from 'next/navigation';
@@ -10,6 +12,8 @@ import { useFilteredNavGroups } from '@/hooks/use-nav';
 
 export default function KBar({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const { t } = useDashboardI18n();
+  const navGroups = useMemo(() => getNavGroups(t.nav), [t]);
   const filteredGroups = useFilteredNavGroups(navGroups);
 
   // These action are for the navigation
@@ -21,17 +25,18 @@ export default function KBar({ children }: { children: React.ReactNode }) {
 
     const allItems = filteredGroups.flatMap((group) => group.items);
 
+    // Ids come from urls: child titles such as "Categories" repeat across parents
     return allItems.flatMap((navItem) => {
-      // Only include base action if the navItem has a real URL and is not just a container
+      // A parent with children is only a container; its pages are listed as children
       const baseAction =
-        navItem.url !== '#'
+        navItem.url !== '#' && !navItem.items?.length
           ? {
-              id: `${navItem.title.toLowerCase()}Action`,
+              id: `nav:${navItem.url}`,
               name: navItem.title,
               shortcut: navItem.shortcut,
               keywords: navItem.title.toLowerCase(),
-              section: 'Navigation',
-              subtitle: `Go to ${navItem.title}`,
+              section: t.command.navigation,
+              subtitle: interpolate(t.command.goTo, { title: navItem.title }),
               perform: () => navigateTo(navItem.url)
             }
           : null;
@@ -39,19 +44,19 @@ export default function KBar({ children }: { children: React.ReactNode }) {
       // Map child items into actions
       const childActions =
         navItem.items?.map((childItem) => ({
-          id: `${childItem.title.toLowerCase()}Action`,
+          id: `nav:${childItem.url}`,
           name: childItem.title,
           shortcut: childItem.shortcut,
-          keywords: childItem.title.toLowerCase(),
+          keywords: `${navItem.title} ${childItem.title}`.toLowerCase(),
           section: navItem.title,
-          subtitle: `Go to ${childItem.title}`,
+          subtitle: interpolate(t.command.goTo, { title: childItem.title }),
           perform: () => navigateTo(childItem.url)
         })) ?? [];
 
       // Return only valid actions (ignoring null base actions for containers)
       return baseAction ? [baseAction, ...childActions] : childActions;
     });
-  }, [router, filteredGroups]);
+  }, [router, filteredGroups, t]);
 
   return (
     <KBarProvider actions={actions}>
@@ -61,6 +66,7 @@ export default function KBar({ children }: { children: React.ReactNode }) {
 }
 const KBarComponent = ({ children }: { children: React.ReactNode }) => {
   useThemeSwitching();
+  const { t } = useDashboardI18n();
 
   return (
     <>
@@ -76,13 +82,13 @@ const KBarComponent = ({ children }: { children: React.ReactNode }) => {
             <div className='text-muted-foreground bg-muted/50 flex h-10 items-center gap-4 border-t px-3 text-xs'>
               <span className='flex items-center gap-1'>
                 <Kbd>↑</Kbd>
-                <Kbd>↓</Kbd> navigate
+                <Kbd>↓</Kbd> {t.command.navigate}
               </span>
               <span className='flex items-center gap-1'>
-                <Kbd>↵</Kbd> open
+                <Kbd>↵</Kbd> {t.command.open}
               </span>
               <span className='flex items-center gap-1'>
-                <Kbd>esc</Kbd> close
+                <Kbd>esc</Kbd> {t.command.close}
               </span>
             </div>
           </KBarAnimator>

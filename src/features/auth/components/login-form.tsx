@@ -3,32 +3,30 @@
 import { useMutation } from '@tanstack/react-query';
 import { FieldError, FieldGroup } from '@/components/ui/field';
 import { LoadingButton } from '@/components/ui/loading-button';
+import { useI18n } from '@/i18n/provider';
 import { apiClient } from '@/lib/api-client';
 import { useAppForm } from '@/lib/form';
-import { loginSchema, type LoginValues } from '../schemas/login';
+import { createLoginSchema, type LoginValues } from '../schemas/login';
 
 export function LoginForm() {
+  const {
+    t: { login: t }
+  } = useI18n();
   const login = useMutation({
     mutationFn: (values: LoginValues) =>
-      apiClient<{ data: { accessToken: string; refreshToken: string; expiresIn: number } }>(
-        '/auth/login',
-        {
-          method: 'POST',
-          body: JSON.stringify(values)
-        }
-      ),
-    // A full load starts the dashboard with an empty query cache.
-    onSuccess: ({ data: tokens }) => {
-      const maxAge = tokens.expiresIn || 900;
-      document.cookie = `cms_access=${encodeURIComponent(tokens.accessToken)}; path=/; max-age=${maxAge}; samesite=lax`;
-      document.cookie = `cms_refresh=${encodeURIComponent(tokens.refreshToken)}; path=/; max-age=2592000; samesite=lax`;
+      apiClient<{ data: null }>('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify(values)
+      }),
+    // The server stores the tokens in httpOnly cookies.
+    onSuccess: () => {
       window.location.assign('/dashboard/overview');
     }
   });
 
   const form = useAppForm({
     defaultValues: { email: '', password: '' } as LoginValues,
-    validators: { onSubmit: loginSchema },
+    validators: { onSubmit: createLoginSchema(t.errors) },
     onSubmit: ({ value }) => login.mutate(value)
   });
 
@@ -47,7 +45,7 @@ export function LoginForm() {
           name='email'
           children={(field) => (
             <field.TextField
-              label='Email'
+              label={t.email}
               type='email'
               autoComplete='username'
               required
@@ -59,7 +57,7 @@ export function LoginForm() {
           name='password'
           children={(field) => (
             <field.TextField
-              label='Password'
+              label={t.password}
               type='password'
               autoComplete='current-password'
               required
@@ -74,7 +72,7 @@ export function LoginForm() {
         loading={login.isPending || login.isSuccess}
         className='bg-vsta-primary-700 text-white hover:bg-vsta-primary-800'
       >
-        Sign in
+        {t.submit}
       </LoadingButton>
     </form>
   );

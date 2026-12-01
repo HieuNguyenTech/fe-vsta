@@ -1,52 +1,38 @@
 import { useRegisterActions } from 'kbar';
 import { useTheme } from 'next-themes';
-import { useThemeConfig } from '@/components/themes/active-theme';
-import { THEMES } from '@/components/themes/theme.config';
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
 
 const useThemeSwitching = () => {
   const { theme, setTheme } = useTheme();
-  const { activeTheme, setActiveTheme } = useThemeConfig();
+  const { t } = useDashboardI18n();
 
   const toggleDarkLight = () => {
     setTheme(theme === 'light' ? 'dark' : 'light');
   };
 
-  const cycleTheme = () => {
-    const currentIndex = THEMES.findIndex((t) => t.value === activeTheme);
-    const nextIndex = (currentIndex + 1) % THEMES.length;
-    setActiveTheme(THEMES[nextIndex].value);
-  };
-
   const themeActions = [
     {
-      id: 'cycleTheme',
-      name: 'Switch Theme',
-      shortcut: ['t', 't'],
-      section: 'Theme',
-      perform: cycleTheme
-    },
-    {
       id: 'toggleDarkLight',
-      name: 'Toggle Dark/Light Mode',
+      name: t.command.toggleMode,
       shortcut: ['d', 'd'],
-      section: 'Theme',
+      section: t.command.theme,
       perform: toggleDarkLight
     },
     {
       id: 'setLightTheme',
-      name: 'Set Light Theme',
-      section: 'Theme',
+      name: t.command.lightTheme,
+      section: t.command.theme,
       perform: () => setTheme('light')
     },
     {
       id: 'setDarkTheme',
-      name: 'Set Dark Theme',
-      section: 'Theme',
+      name: t.command.darkTheme,
+      section: t.command.theme,
       perform: () => setTheme('dark')
     }
   ];
 
-  useRegisterActions(themeActions, [theme, activeTheme]);
+  useRegisterActions(themeActions, [theme]);
 };
 
 export default useThemeSwitching;

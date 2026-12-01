@@ -231,43 +231,7 @@
   },
   "events": {
     "eyebrow": "Lịch sự kiện",
-    "title": "Sự kiện sắp tới",
-    "register": "Đăng ký tham dự",
-    "items": {
-      "riceSeminar": {
-        "month": "TH12",
-        "title": "Hội thảo Giải pháp nâng cao chất lượng hạt giống lúa xác nhận",
-        "shortTitle": "Hội thảo nâng cao chất lượng hạt giống lúa xác nhận",
-        "time": "08:30 – 11:30",
-        "shortTime": "08:30",
-        "place": "Cần Thơ",
-        "shortPlace": "Cần Thơ",
-        "description": "Chia sẻ kinh nghiệm kiểm soát chất lượng từ khâu sản xuất đến chế biến hạt giống.",
-        "shortDescription": "Chia sẻ kinh nghiệm kiểm soát chất lượng hạt giống."
-      },
-      "boardMeeting": {
-        "month": "TH12",
-        "title": "Hội nghị Ban Chấp hành VSTA mở rộng cuối năm 2026",
-        "shortTitle": "Hội nghị Ban Chấp hành VSTA mở rộng cuối năm",
-        "time": "13:30 – 17:00",
-        "shortTime": "13:30",
-        "place": "Hà Nội",
-        "shortPlace": "Hà Nội",
-        "description": "Đánh giá hoạt động năm 2026, thông qua kế hoạch công tác năm 2027.",
-        "shortDescription": "Đánh giá hoạt động năm 2026, kế hoạch 2027."
-      },
-      "seedFair": {
-        "month": "TH01",
-        "title": "Hội chợ Giống cây trồng và Vật tư nông nghiệp 2027",
-        "shortTitle": "Hội chợ Giống cây trồng 2027",
-        "time": "Cả ngày",
-        "shortTime": "Cả ngày",
-        "place": "TP. Hồ Chí Minh",
-        "shortPlace": "TP. HCM",
-        "description": "Gian hàng trưng bày, giới thiệu giống mới và kết nối giao thương.",
-        "shortDescription": "Trưng bày, giới thiệu giống mới, kết nối giao thương."
-      }
-    }
+    "title": "Sự kiện sắp tới"
   },
   "members": {
     "eyebrow": "Hội viên",
@@ -277,7 +241,14 @@
     "sampleName": "Hội viên mẫu {initials}",
     "summary": "doanh nghiệp hội viên trên 12 chi hội",
     "shortSummary": "doanh nghiệp hội viên · 12 chi hội",
-    "updated": "Cập nhật 01/11/2026"
+    "updated": "Cập nhật 01/11/2026",
+    "provinces": {
+      "dakLak": "Đắk Lắk",
+      "socTrang": "Sóc Trăng",
+      "haNoi": "Hà Nội",
+      "canTho": "Cần Thơ",
+      "kienGiang": "Kiên Giang"
+    }
   },
   "knowledge": {
     "eyebrow": "Tri thức ngành giống",

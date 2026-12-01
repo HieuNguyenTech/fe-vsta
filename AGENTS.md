@@ -86,7 +86,7 @@ The project follows a feature-based folder structure designed for scalability in
 │   ├── ui/                # shadcn/ui components (50+ components)
 │   ├── layout/            # Layout components (sidebar, header, etc.)
 │   ├── forms/             # Field components (shadcn TanStack Form anatomy) + demos
-│   ├── themes/            # Theme system components
+│   ├── themes/            # Font config
 │   ├── kbar/              # Command+K search bar
 │   ├── icons.tsx          # Icon registry
 │   └── ...
@@ -123,12 +123,12 @@ The project follows a feature-based folder structure designed for scalability in
 │   └── index.ts           # Core types (NavItem, etc.)
 │
 └── styles/                # Global styles
-    ├── globals.css        # Tailwind imports + view transitions
-    ├── theme.css          # Theme imports
-    └── themes/            # Individual theme files
+    ├── globals.css        # Tailwind imports
+    ├── theme.css          # UI tokens of the single theme
+    └── vsta.css           # Brand tokens
 
 /docs                      # Documentation
-│   └── themes.md          # Theme customization guide
+│   └── themes.md          # Theme guide
 
 /scripts                   # Dev tooling
     ├── cleanup.js         # Feature removal, run via `bun run cleanup` (templates in cleanup-templates/, typechecked)
@@ -233,35 +233,13 @@ NEXT_PUBLIC_SENTRY_DISABLED="false"  # Set to "true" to disable in dev
 
 ## Theming System
 
-The project uses a sophisticated multi-theme system with 10 built-in themes:
+A single theme that matches the landing page, with a light and a dark mode (light by default). There is no palette switcher.
 
-- `vercel` (default)
-- `claude`
-- `discord`
-- `supabase`
-- `mono`
-- `notebook`
-- `light-green`
-- `zen`
-- `astro-vista`
-- `whatsapp`
-
-### Theme Files
-
-- CSS files: `src/styles/themes/{theme-name}.css`
-- Theme registry: `src/components/themes/theme.config.ts`
+- Brand tokens: `src/styles/vsta.css`
+- UI tokens: `src/styles/theme.css`
 - Font config: `src/components/themes/font.config.ts`
-- Active theme provider: `src/components/themes/active-theme.tsx`
 
-### Adding a New Theme
-
-1. Create `src/styles/themes/your-theme.css` with `[data-theme='your-theme']` selector
-2. Import in `src/styles/theme.css`
-3. Add to `THEMES` array in `src/components/themes/theme.config.ts`
-4. (Optional) Add fonts in `font.config.ts`
-5. (Optional) Set as default in `theme.config.ts`
-
-See `docs/themes.md` for detailed theming guide.
+See `docs/themes.md`.
 
 ---
 
@@ -534,7 +512,6 @@ A single `scripts/cleanup.js` file handles removal of optional features:
 node scripts/cleanup.js --interactive
 
 # Remove specific features
-node scripts/cleanup.js themes          # Keep one theme, remove rest
 node scripts/cleanup.js sentry          # Remove error tracking
 
 # Remove multiple at once
@@ -639,10 +616,6 @@ export const Icons = {
 npx shadcn add component-name
 ```
 
-### Adding a New Theme
-
-See "Theming System" section above or `docs/themes.md`.
-
 ---
 
 ## Troubleshooting
@@ -655,10 +628,6 @@ See "Theming System" section above or `docs/themes.md`.
 - Check `postcss.config.js` uses `@tailwindcss/postcss`
 
 
-**Theme not applying**
-
-- Check theme name matches in CSS `[data-theme]` and `theme.config.ts`
-- Verify theme CSS is imported in `theme.css`
 
 
 ---
@@ -687,3 +656,13 @@ See "Theming System" section above or `docs/themes.md`.
 10. **Forms** - Use `useAppForm` from `@/lib/form` with `form.AppField` rendering the shared field components (`field.TextField`, `field.SelectField`, …) from `@/components/forms/fields`. Each component follows the official shadcn TanStack Form anatomy; drop down to raw `form.Field` render props for one-off custom fields. Never use `useState` inside a render prop — extract stateful controls into components.
 11. **Button loading** - Use `<Button isLoading={isPending}>` for loading states. Uses CSS Grid overlap trick for zero layout shift. When `isLoading` is not passed, button behaves as default shadcn. `SubmitButton` in forms handles this automatically via form `isSubmitting` state.
 12. **Data layer** - Always go through the service layer: `types.ts` → `service.ts` → `queries.ts`. Components import types from `types.ts` and query/mutation options from `queries.ts`; mutation components own invalidation in `onSettled`. Never import from `@/constants/mock-api*` directly in components.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

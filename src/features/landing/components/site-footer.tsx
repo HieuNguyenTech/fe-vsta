@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { Icons } from '@/components/icons';
-import { getDictionary } from '@/i18n/server';
+import { getAboutPages } from '@/features/introduction/server';
+import { getSiteInfo } from '@/features/settings/server';
+import { localePath } from '@/i18n/routes';
+import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
 import { NO_PAGE } from '../constants/navigation';
 import { ContactDetails } from './contact-details';
@@ -11,31 +14,27 @@ const COLUMNS = [
   {
     id: 'association',
     links: [
-      { id: 'intro', href: '/gioi-thieu/ve-vsta' },
-      { id: 'history', href: '/gioi-thieu/lich-su-hinh-thanh' },
-      { id: 'leadership', href: '/gioi-thieu/co-cau-to-chuc-lanh-dao' },
-      { id: 'charter', href: '/gioi-thieu/dieu-le-va-quy-che' },
-      { id: 'contact', href: '/lien-he' }
+      // The "about" pages are listed before these.
+      { id: 'contact', route: 'contact' }
     ]
   },
   {
     id: 'data',
     links: [
-      { id: 'lookup', href: '/tra-cuu-giong' },
-      { id: 'legal', href: '/phap-luat/kho-van-ban' },
-      { id: 'science', href: '/khoa-hoc-cong-nghe' },
-      { id: 'media', href: '/tu-lieu/thu-vien-anh' },
-      { id: 'book', href: '/tu-lieu/sach-75-nam' }
+      { id: 'lookup', route: 'varieties' },
+      { id: 'legal', route: 'legal.library' },
+      { id: 'science', route: 'science' },
+      { id: 'media', route: 'library.photos' },
+      { id: 'book', route: 'library.book' }
     ]
   },
   {
     id: 'members',
     links: [
-      { id: 'directory', href: '/hoi-vien/danh-ba-hoi-vien' },
-      { id: 'branches', href: '/hoi-vien/mang-luoi-chi-hoi' },
-      { id: 'benefits', href: '/hoi-vien/quyen-loi-hoi-vien' },
-      { id: 'join', href: '/hoi-vien/dang-ky-gia-nhap' },
-      { id: 'news', href: '/tin-tuc/tin-hoi-vien' }
+      { id: 'directory', route: 'members.directory' },
+      { id: 'branches', route: 'members.branches' },
+      { id: 'benefits', route: 'members.benefits' },
+      { id: 'join', route: 'members.join' }
     ]
   }
 ] as const;
@@ -43,13 +42,22 @@ const COLUMNS = [
 const linkClass = cn('rounded-[4px] hover:text-vsta-accent-400 hover:underline', focusRing);
 
 export async function SiteFooter() {
-  const { footer: t } = (await getDictionary()).common;
+  const [locale, { common }, aboutPages, info] = await Promise.all([
+    getLocale(),
+    getDictionary(),
+    getAboutPages(),
+    getSiteInfo()
+  ]);
+  const t = common.footer;
+  const aboutLinks = aboutPages.map((page) => ({
+    label: page.name[locale],
+    href: `${localePath(locale, 'about')}/${page.slug[locale]}`
+  }));
   const socials = [
-    { label: 'Facebook', icon: Icons.brandFacebook, href: NO_PAGE },
-    { label: 'YouTube', icon: Icons.brandYoutube, href: NO_PAGE },
-    { label: 'Email', icon: Icons.mail, href: 'mailto:vietnamseed@yahoo.com.vn' },
-    // Number as printed in the design: (84.4) 7345549.
-    { label: t.phoneLabel, icon: Icons.phone, href: 'tel:+8447345549' }
+    { label: 'Facebook', icon: Icons.brandFacebook, href: info.facebookUrl || NO_PAGE },
+    { label: 'YouTube', icon: Icons.brandYoutube, href: info.youtubeUrl || NO_PAGE },
+    { label: 'Email', icon: Icons.mail, href: `mailto:${info.contact.email}` },
+    { label: t.phoneLabel, icon: Icons.phone, href: info.contact.phoneHref }
   ];
 
   return (
@@ -60,8 +68,8 @@ export async function SiteFooter() {
         <div className='flex flex-col gap-8 lg:flex-row lg:gap-12'>
           <div className='flex flex-col gap-4 lg:w-[376px] lg:shrink-0'>
             <Logo theme='dark' />
-            <p className='text-base/[1.4] font-bold text-vsta-accent-200'>{t.slogan}</p>
-            <p className='text-vsta-bg-200'>{t.about}</p>
+            <p className='text-base/[1.4] font-bold text-vsta-accent-200'>{info.slogan}</p>
+            <p className='text-vsta-bg-200'>{info.about}</p>
             <div className='flex gap-2'>
               {socials.map((social) => (
                 <a
@@ -89,10 +97,16 @@ export async function SiteFooter() {
                   {t.columns[column.id].title}
                 </h2>
                 <ul className='flex flex-col gap-3 text-vsta-bg-200'>
-                  {column.links.map((link) => (
+                  {[
+                    ...(column.id === 'association' ? aboutLinks : []),
+                    ...column.links.map((link) => ({
+                      label: (t.columns[column.id].links as Record<string, string>)[link.id],
+                      href: localePath(locale, link.route)
+                    }))
+                  ].map((link) => (
                     <li key={link.href}>
                       <Link href={link.href} className={linkClass}>
-                        {(t.columns[column.id].links as Record<string, string>)[link.id]}
+                        {link.label}
                       </Link>
                     </li>
                   ))}
@@ -108,7 +122,7 @@ export async function SiteFooter() {
         />
 
         <div className='flex flex-col gap-2 border-t border-vsta-primary-700 pt-4 text-[13px]/[1.5] text-vsta-bg-400 lg:flex-row lg:justify-between'>
-          <p>{t.copyright}</p>
+          <p>{info.copyright}</p>
           <p>
             <a href={NO_PAGE} className={linkClass}>
               {t.terms}

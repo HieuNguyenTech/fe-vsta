@@ -1,3 +1,4 @@
+import { getDashboardDictionary } from '@/i18n/dashboard/server';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardHeader, CardContent, CardTitle, CardDescription } from '@/components/ui/card';
 
@@ -39,12 +40,14 @@ const salesData = [
   }
 ];
 
-export function RecentSales() {
+export async function RecentSales() {
+  const { overview: t } = await getDashboardDictionary();
+
   return (
     <Card className='h-full'>
       <CardHeader>
-        <CardTitle>Recent Sales</CardTitle>
-        <CardDescription>You made 265 sales this month.</CardDescription>
+        <CardTitle>{t.recentSales}</CardTitle>
+        <CardDescription>{t.salesThisMonth}</CardDescription>
       </CardHeader>
       <CardContent>
         <div className='space-y-8'>

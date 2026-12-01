@@ -26,78 +26,64 @@
     "home": {
       "label": "Home"
     },
-    "gioi-thieu": {
-      "label": "About",
-      "pages": {
-        "ve-vsta": "About VSTA",
-        "lich-su-hinh-thanh": "History",
-        "bon-tru-cot-hoat-dong": "Four pillars of activity",
-        "co-cau-to-chuc-lanh-dao": "Organisation and leadership",
-        "dieu-le-va-quy-che": "Charter and regulations"
-      }
+    "about": {
+      "label": "About"
     },
-    "hoi-vien": {
+    "members": {
       "label": "Members",
       "pages": {
-        "danh-ba-hoi-vien": "Member directory",
-        "mang-luoi-chi-hoi": "Branch network",
-        "quyen-loi-hoi-vien": "Member benefits",
-        "dang-ky-gia-nhap": "Apply to join",
-        "ho-so-hoi-vien-tieu-bieu": "Featured members"
+        "directory": "Member directory",
+        "branches": "Branch network",
+        "benefits": "Member benefits",
+        "join": "Apply to join",
+        "featured": "Featured members"
       }
     },
-    "tin-tuc": {
+    "news": {
       "label": "News",
-      "mobileLabel": "News & events",
-      "pages": {
-        "tin-hiep-hoi": "Association news",
-        "tin-hoi-vien": "Member news",
-        "tin-nganh-giong": "Seed industry news",
-        "tin-quoc-te": "International news",
-        "lich-su-kien": "Event calendar"
-      }
+      "mobileLabel": "News & events"
     },
-    "khoa-hoc-cong-nghe": {
+    "science": {
       "label": "Science",
       "mobileLabel": "Science & technology",
       "pages": {
-        "linh-vuc-trong-tam": "Focus areas",
-        "danh-muc-de-tai": "Research projects",
-        "bai-viet": "Science & technology articles",
-        "hoi-dong-khoa-hoc-chuyen-gia": "Scientific council & experts"
+        "focusAreas": "Focus areas",
+        "projects": "Research projects",
+        "articles": "Science & technology articles",
+        "council": "Scientific council & experts"
       }
     },
-    "tra-cuu-giong": {
+    "varieties": {
       "label": "Varieties",
       "mobileLabel": "Variety lookup",
       "pages": {
-        "theo-ten-giong": "Search by variety name",
-        "cong-nhan-luu-hanh": "Recognised for circulation",
-        "tu-cong-bo-luu-hanh": "Self-declared for circulation",
-        "duoc-bao-ho": "Protected varieties",
-        "het-hieu-luc": "Expired varieties"
+        "byName": "Search by variety name",
+        "recognised": "Recognised for circulation",
+        "selfDeclared": "Self-declared for circulation",
+        "protected": "Protected varieties",
+        "expired": "Expired varieties"
       }
     },
-    "phap-luat": {
+    "legal": {
       "label": "Legal",
       "mobileLabel": "Law & policy",
       "pages": {
-        "kho-van-ban": "Legal document library",
-        "van-ban-moi-ban-hanh": "Newly issued documents",
-        "thu-tuc-tu-cong-bo-luu-hanh": "Self-declaration procedure",
-        "thu-tuc-bao-ho-giong": "Variety protection procedure"
+        "library": "Legal document library",
+        "newDocuments": "Newly issued documents",
+        "selfDeclaration": "Self-declaration procedure",
+        "protection": "Variety protection procedure"
       }
     },
-    "tu-lieu": {
+    "library": {
       "label": "Library",
       "pages": {
-        "thu-vien-anh": "Photo gallery",
-        "video-phong-su": "Videos and reports",
-        "ky-yeu-bao-cao-an-pham": "Proceedings, reports, publications",
-        "sach-75-nam": "Book: 75 years of crop production"
+        "photos": "Photo gallery",
+        "videos": "Videos and reports",
+        "publications": "Proceedings, reports, publications",
+        "book": "Book: 75 years of crop production"
       }
     },
-    "lien-he": {
+    "contact": {
       "label": "Contact"
     }
   },
@@ -113,10 +99,6 @@
       "association": {
         "title": "The Association",
         "links": {
-          "intro": "Introduction",
-          "history": "History",
-          "leadership": "Leadership",
-          "charter": "Charter & regulations",
           "contact": "Contact"
         }
       },
@@ -136,8 +118,7 @@
           "directory": "Member directory",
           "branches": "Branch network",
           "benefits": "Member benefits",
-          "join": "Apply to join",
-          "news": "Member news"
+          "join": "Apply to join"
         }
       }
     },

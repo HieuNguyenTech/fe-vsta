@@ -1,8 +1,3 @@
-const BASE_URL = (process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8000').replace(
-  /\/$/,
-  ''
-);
-
 export type ApiResponse<T> = { data: T };
 
 export type PaginatedResponse<T> = {
@@ -25,16 +20,17 @@ export class ApiError extends Error {
 
 /** Browser-side calls to this app's own `/api` routes. */
 export async function apiClient<T>(endpoint: string, options?: RequestInit): Promise<T> {
-  const path = endpoint.startsWith('/backend/') ? endpoint.slice('/backend'.length) : endpoint;
-  const accessToken =
-    typeof document !== 'undefined'
-      ? document.cookie.match(/(?:^|; )cms_access=([^;]*)/)?.[1]
-      : undefined;
+  const path = endpoint.startsWith('/backend/')
+    ? `/api${endpoint}`
+    : endpoint === '/auth/login'
+      ? '/api/auth/login'
+      : `/api/backend${endpoint}`;
   const headers = new Headers(options?.headers);
-  if (options?.body) headers.set('Content-Type', 'application/json');
-  if (accessToken) headers.set('Authorization', `Bearer ${decodeURIComponent(accessToken)}`);
+  if (options?.body && !headers.has('Content-Type'))
+    headers.set('Content-Type', 'application/json');
 
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const res = await fetch(path, {
+    credentials: 'include',
     headers,
     ...options
   });

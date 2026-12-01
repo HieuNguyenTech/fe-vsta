@@ -1,5 +1,6 @@
 'use client';
 
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -37,12 +38,13 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
   const isEdit = !!user;
   const queryClient = useQueryClient();
   const { user: actor, can } = useAuth();
+  const { t } = useDashboardI18n();
   const canReadRoles = can(PERMISSIONS.roleRead);
   const roles = useQuery({ ...roleQueries.list(), enabled: open && canReadRoles });
 
   const handlers = {
     onSuccess: () => {
-      toast.success(isEdit ? 'User updated' : 'User created');
+      toast.success(isEdit ? t.users.updated : t.users.created);
       close();
     },
     onError: (error: Error) => toast.error(error.message),
@@ -60,7 +62,7 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
       disabled: user?.disabled ?? false
     } as UserFormValues,
     validators: {
-      onSubmit: getUserSchema(isEdit)
+      onSubmit: getUserSchema(isEdit, t.validation)
     },
     onSubmit: ({ value }) => {
       const { email, password, roleIds, disabled } = value;
@@ -98,11 +100,9 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
     <Sheet open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <SheetContent className='flex flex-col'>
         <SheetHeader>
-          <SheetTitle>{isEdit ? 'Edit User' : 'New User'}</SheetTitle>
+          <SheetTitle>{isEdit ? t.users.editTitle : t.users.newTitle}</SheetTitle>
           <SheetDescription>
-            {isEdit
-              ? 'Update the user details below.'
-              : 'Fill in the details to create a new user.'}
+            {isEdit ? t.users.editDescription : t.users.newDescription}
           </SheetDescription>
         </SheetHeader>
 
@@ -118,27 +118,23 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
             <FieldGroup>
               <form.AppField
                 name='name'
-                children={(field) => <field.TextField label='Name' required />}
+                children={(field) => <field.TextField label={t.common.name} required />}
               />
               <form.AppField
                 name='email'
                 children={(field) => (
-                  <field.TextField label='Email' type='email' required disabled={isEdit} />
+                  <field.TextField label={t.users.email} type='email' required disabled={isEdit} />
                 )}
               />
               <form.AppField
                 name='password'
                 children={(field) => (
                   <field.TextField
-                    label={isEdit ? 'New password' : 'Password'}
+                    label={isEdit ? t.users.newPassword : t.users.password}
                     type='password'
                     autoComplete='new-password'
                     required={!isEdit}
-                    description={
-                      isEdit
-                        ? 'Leave empty to keep the current password.'
-                        : 'At least 12 characters.'
-                    }
+                    description={isEdit ? t.users.keepPassword : t.users.passwordHint}
                   />
                 )}
               />
@@ -149,7 +145,7 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
                   mode='array'
                   children={(field) => (
                     <field.CheckboxGroupField
-                      label='Roles'
+                      label={t.users.roles}
                       options={(roles.data ?? []).map((role) => ({
                         value: role.id,
                         label: role.name,
@@ -166,8 +162,8 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
                   name='disabled'
                   children={(field) => (
                     <field.SwitchField
-                      label='Disabled'
-                      description='A disabled user cannot sign in.'
+                      label={t.users.disabled}
+                      description={t.users.disabledHint}
                     />
                   )}
                 />
@@ -178,10 +174,10 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
 
         <SheetFooter>
           <Button type='button' variant='outline' onClick={close}>
-            Cancel
+            {t.common.cancel}
           </Button>
           <LoadingButton loading={isPending} type='submit' form={formId}>
-            {isEdit ? 'Update User' : 'Create User'}
+            {isEdit ? t.users.updateSubmit : t.users.createSubmit}
           </LoadingButton>
         </SheetFooter>
       </SheetContent>
@@ -192,12 +188,13 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
 export function UserFormSheetTrigger() {
   const [open, setOpen] = useState(false);
   const { can } = useAuth();
+  const { t } = useDashboardI18n();
   if (!can(PERMISSIONS.userManage)) return null;
 
   return (
     <>
       <Button onClick={() => setOpen(true)}>
-        <Icons.add className='mr-2 h-4 w-4' /> Add User
+        <Icons.add className='mr-2 h-4 w-4' /> {t.users.add}
       </Button>
       <UserFormSheet open={open} onOpenChange={setOpen} />
     </>

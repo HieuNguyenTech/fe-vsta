@@ -1,3 +1,6 @@
+'use client';
+
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import type * as React from 'react';
 
 import { cn } from '@/lib/utils';
@@ -33,6 +36,7 @@ export function DataTableSkeleton({
   className,
   ...props
 }: DataTableSkeletonProps) {
+  const { t } = useDashboardI18n();
   const cozyCellWidths = Array.from(
     { length: columnCount },
     (_, index) => cellWidths[index % cellWidths.length] ?? 'auto'
@@ -45,7 +49,7 @@ export function DataTableSkeleton({
       className={cn('flex flex-1 flex-col space-y-4', className)}
       {...props}
     >
-      <span className='sr-only'>Loading table…</span>
+      <span className='sr-only'>{t.common.loadingTable}</span>
       <div
         aria-hidden='true'
         className='flex w-full items-center justify-between gap-2 overflow-auto p-1'

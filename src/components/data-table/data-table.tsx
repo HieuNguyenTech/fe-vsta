@@ -1,5 +1,6 @@
 'use client';
 
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import {
   type Cell,
   type ColumnPinningPosition,
@@ -175,6 +176,7 @@ interface DataTableBodyProps<TData extends RowData> {
 }
 
 function DataTableBody<TData extends RowData>({ table }: DataTableBodyProps<TData>) {
+  const { t } = useDashboardI18n();
   const rows = table.getRowModel().rows;
 
   if (!rows.length) {
@@ -187,7 +189,7 @@ function DataTableBody<TData extends RowData>({ table }: DataTableBodyProps<TDat
                 colSpan={table.getVisibleLeafColumns().length || 1}
                 className='h-24 text-center'
               >
-                No results.
+                {t.table.noRows}
               </TableCell>
             </TableRow>
           </TableBody>

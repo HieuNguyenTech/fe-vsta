@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { Icons } from '@/components/icons';
 import type { Dictionary } from '@/i18n/config';
 import { useI18n } from '@/i18n/provider';
+import { localePath } from '@/i18n/routes';
 import { cn } from '@/lib/utils';
 import { NO_PAGE } from '../constants/navigation';
 import {
@@ -145,7 +146,7 @@ function NewsPanel({ tab }: { tab: NewsTab }) {
 }
 
 export function NewsBoard() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
 
   return (
     <section
@@ -158,7 +159,7 @@ export function NewsBoard() {
           title={t.home.news.title}
           description={t.home.news.description}
           linkLabel={t.common.viewAll}
-          linkHref='/tin-tuc'
+          linkHref={localePath(locale, 'news')}
         />
         <div className='grid gap-6 lg:grid-cols-[minmax(0,822fr)_minmax(0,354fr)]'>
           <Tabs.Root
@@ -212,7 +213,10 @@ export function NewsBoard() {
             </ul>
           </aside>
         </div>
-        <Link href='/tin-tuc' className={cn(buttonStyles({ variant: 'link' }), 'w-fit lg:hidden')}>
+        <Link
+          href={localePath(locale, 'news')}
+          className={cn(buttonStyles({ variant: 'link' }), 'w-fit lg:hidden')}
+        >
           {t.home.news.viewAllNews}
           <Icons.arrowRight className='size-4' />
         </Link>

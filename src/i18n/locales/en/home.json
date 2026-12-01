@@ -231,43 +231,7 @@
   },
   "events": {
     "eyebrow": "Event calendar",
-    "title": "Upcoming events",
-    "register": "Register to attend",
-    "items": {
-      "riceSeminar": {
-        "month": "DEC",
-        "title": "Seminar on improving the quality of certified rice seed",
-        "shortTitle": "Seminar on certified rice seed quality",
-        "time": "08:30 – 11:30",
-        "shortTime": "08:30",
-        "place": "Can Tho",
-        "shortPlace": "Can Tho",
-        "description": "Sharing experience in quality control from seed production to processing.",
-        "shortDescription": "Sharing experience in seed quality control."
-      },
-      "boardMeeting": {
-        "month": "DEC",
-        "title": "VSTA extended Executive Board meeting, year-end 2026",
-        "shortTitle": "VSTA year-end Executive Board meeting",
-        "time": "13:30 – 17:00",
-        "shortTime": "13:30",
-        "place": "Hanoi",
-        "shortPlace": "Hanoi",
-        "description": "Review of 2026 activities and approval of the 2027 work plan.",
-        "shortDescription": "2026 review and 2027 plan."
-      },
-      "seedFair": {
-        "month": "JAN",
-        "title": "Plant Variety and Agricultural Supplies Fair 2027",
-        "shortTitle": "Seed Fair 2027",
-        "time": "All day",
-        "shortTime": "All day",
-        "place": "Ho Chi Minh City",
-        "shortPlace": "HCMC",
-        "description": "Exhibition booths, new variety showcases and business matching.",
-        "shortDescription": "Showcases of new varieties and business matching."
-      }
-    }
+    "title": "Upcoming events"
   },
   "members": {
     "eyebrow": "Members",
@@ -277,7 +241,14 @@
     "sampleName": "Sample member {initials}",
     "summary": "member companies across 12 branches",
     "shortSummary": "member companies · 12 branches",
-    "updated": "Updated 01/11/2026"
+    "updated": "Updated 01/11/2026",
+    "provinces": {
+      "dakLak": "Dak Lak",
+      "socTrang": "Soc Trang",
+      "haNoi": "Hanoi",
+      "canTho": "Can Tho",
+      "kienGiang": "Kien Giang"
+    }
   },
   "knowledge": {
     "eyebrow": "Seed industry knowledge",

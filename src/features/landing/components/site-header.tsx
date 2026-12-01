@@ -6,9 +6,11 @@ import { usePathname } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { Icons } from '@/components/icons';
 import { useI18n } from '@/i18n/provider';
+import { localePath } from '@/i18n/routes';
 import { cn } from '@/lib/utils';
 import { getMenu, isActivePath, type MenuGroup, type MenuPage } from '../constants/navigation';
 import { beVietnamPro } from '../font';
+import { useMenuPages } from './menu-pages-provider';
 import { LanguageSwitcher } from './language-switcher';
 import { Logo } from './logo';
 import { MobileNav } from './mobile-nav';
@@ -89,8 +91,8 @@ export function SiteHeader() {
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const menuRef = useRef<HTMLUListElement>(null);
   const pathname = usePathname();
-  const { t } = useI18n();
-  const menu = getMenu(t.common.menu);
+  const { locale, t } = useI18n();
+  const menu = getMenu(t.common.menu, locale, useMenuPages());
   // While a submenu is open, only that item is highlighted.
   const isCurrent = (href: string) => openGroup === null && isActivePath(pathname, href);
 
@@ -124,7 +126,7 @@ export function SiteHeader() {
               inactiveClassName='text-vsta-fg-800 hover:bg-vsta-bg-200'
             />
             <Link
-              href='/login'
+              href={localePath(locale, 'login')}
               className={cn(
                 'flex items-center gap-1.5 rounded-[6px] py-2 text-sm/[1.4] font-medium text-vsta-fg-900 hover:text-vsta-primary-600',
                 focusRing
@@ -133,7 +135,10 @@ export function SiteHeader() {
               <Icons.user className='size-4 text-vsta-fg-800' />
               {t.common.signIn}
             </Link>
-            <Link href='/hoi-vien/dang-ky-gia-nhap' className={buttonStyles({ variant: 'pill' })}>
+            <Link
+              href={localePath(locale, 'members.join')}
+              className={buttonStyles({ variant: 'pill' })}
+            >
               <Icons.userPlus className='size-4' />
               {t.common.joinMember}
             </Link>

@@ -1,4 +1,6 @@
 'use client';
+
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { AlertModal } from '@/components/modal/alert-modal';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,15 +27,16 @@ export function CellAction({ data }: CellActionProps) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { t } = useDashboardI18n();
 
   const deleteMutation = useMutation({
     ...productMutations.delete(),
     onSuccess: () => {
-      toast.success('Product deleted successfully');
+      toast.success(t.products.deleted);
       setOpen(false);
     },
     onError: () => {
-      toast.error('Failed to delete product');
+      toast.error(t.products.deleteFailed);
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: productQueries.all() })
   });
@@ -48,19 +51,19 @@ export function CellAction({ data }: CellActionProps) {
       />
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger render={<Button variant='ghost' className='h-8 w-8 p-0' />}>
-          <span className='sr-only'>Open menu</span>
+          <span className='sr-only'>{t.common.openMenu}</span>
           <Icons.ellipsis className='h-4 w-4' />
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end'>
           <DropdownMenuGroup>
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuLabel>{t.common.actions}</DropdownMenuLabel>
           </DropdownMenuGroup>
           <DropdownMenuGroup>
             <DropdownMenuItem onClick={() => router.push(`/dashboard/product/${data.id}`)}>
-              <Icons.edit className='mr-2 h-4 w-4' /> Update
+              <Icons.edit className='mr-2 h-4 w-4' /> {t.common.update}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => setOpen(true)}>
-              <Icons.trash className='mr-2 h-4 w-4' /> Delete
+              <Icons.trash className='mr-2 h-4 w-4' /> {t.common.delete}
             </DropdownMenuItem>
           </DropdownMenuGroup>
         </DropdownMenuContent>
