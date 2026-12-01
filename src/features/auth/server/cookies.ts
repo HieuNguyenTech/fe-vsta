@@ -17,7 +17,11 @@ export type Tokens = {
 const baseOptions = {
   httpOnly: true,
   sameSite: 'lax',
-  secure: process.env.NODE_ENV === 'production',
+  // Browsers drop Secure cookies on plain HTTP (except localhost): `COOKIE_SECURE=false` while
+  // the site has no HTTPS, or the login never sticks.
+  secure: process.env.COOKIE_SECURE
+    ? process.env.COOKIE_SECURE === 'true'
+    : process.env.NODE_ENV === 'production',
   path: '/'
 } as const;
 
