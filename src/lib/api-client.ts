@@ -20,10 +20,10 @@ export class ApiError extends Error {
 
 /** Browser-side calls to this app's own `/api` routes. */
 export async function apiClient<T>(endpoint: string, options?: RequestInit): Promise<T> {
-  const path = endpoint.startsWith('/backend/')
-    ? `/api${endpoint}`
-    : endpoint === '/auth/login'
-      ? '/api/auth/login'
+  // `/auth/*` are this app's own routes (`app/api/auth`): they set and clear the token cookies.
+  const path =
+    endpoint.startsWith('/backend/') || endpoint.startsWith('/auth/')
+      ? `/api${endpoint}`
       : `/api/backend${endpoint}`;
   const headers = new Headers(options?.headers);
   if (options?.body && !headers.has('Content-Type'))
