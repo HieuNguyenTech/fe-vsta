@@ -1,18 +1,29 @@
 import { keepPreviousData, mutationOptions, queryOptions } from '@tanstack/react-query';
 import {
   deleteOwnVariety,
+  createProductCategory,
   deleteVariety,
+  getProductCategories,
   getManagedVarieties,
   getOwnVarieties,
   reviewVariety,
-  saveOwnVariety
+  saveOwnVariety,
+  submitOwnVariety
 } from './service';
 import type { VarietyFilters } from './types';
 
 export const varietyQueries = {
   all: () => ['varieties'] as const,
+  categories: () =>
+    queryOptions({
+      queryKey: ['product-categories'] as const,
+      queryFn: getProductCategories
+    }),
   own: () =>
-    queryOptions({ queryKey: [...varietyQueries.all(), 'own'] as const, queryFn: getOwnVarieties }),
+    queryOptions({
+      queryKey: [...varietyQueries.all(), 'own'] as const,
+      queryFn: getOwnVarieties
+    }),
   managed: (filters: VarietyFilters) =>
     queryOptions({
       queryKey: [...varietyQueries.all(), 'managed', filters] as const,
@@ -22,7 +33,9 @@ export const varietyQueries = {
 };
 
 export const varietyMutations = {
+  createCategory: () => mutationOptions({ mutationFn: createProductCategory }),
   saveOwn: () => mutationOptions({ mutationFn: saveOwnVariety }),
+  submitOwn: () => mutationOptions({ mutationFn: submitOwnVariety }),
   deleteOwn: () => mutationOptions({ mutationFn: deleteOwnVariety }),
   review: () => mutationOptions({ mutationFn: reviewVariety }),
   delete: () => mutationOptions({ mutationFn: deleteVariety })

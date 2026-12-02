@@ -61,7 +61,7 @@ export async function SiteFooter() {
   ];
 
   return (
-    <footer className='bg-vsta-primary-900 text-sm/[1.6]'>
+    <footer className='bg-vsta-primary-700 text-sm/[1.6]'>
       <div className='h-1 bg-vsta-accent-500' />
       <div className='h-1 bg-vsta-primary-500' />
       <div className={cn(containerClass, 'flex flex-col gap-8 pt-10 pb-6 lg:gap-10 lg:pt-14')}>
@@ -77,7 +77,7 @@ export async function SiteFooter() {
                   href={social.href}
                   aria-label={social.label}
                   className={cn(
-                    'flex size-9 items-center justify-center rounded-full border border-vsta-primary-700 text-vsta-bg-100 transition-colors hover:bg-vsta-primary-700',
+                    'flex size-9 items-center justify-center rounded-full border border-vsta-primary-500 text-vsta-bg-100 transition-colors hover:bg-vsta-primary-600',
                     focusRing
                   )}
                 >
@@ -117,11 +117,11 @@ export async function SiteFooter() {
         </div>
 
         <ContactDetails
-          className='border-t border-vsta-primary-700 pt-6 text-vsta-bg-100'
+          className='border-t border-vsta-primary-500 pt-6 text-vsta-bg-100'
           iconClassName='text-vsta-accent-400'
         />
 
-        <div className='flex flex-col gap-2 border-t border-vsta-primary-700 pt-4 text-[13px]/[1.5] text-vsta-bg-400 lg:flex-row lg:justify-between'>
+        <div className='flex flex-col gap-2 border-t border-vsta-primary-500 pt-4 text-[13px]/[1.5] text-vsta-bg-300 lg:flex-row lg:justify-between'>
           <p>{info.copyright}</p>
           <p>
             <a href={NO_PAGE} className={linkClass}>

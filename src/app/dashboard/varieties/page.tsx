@@ -11,7 +11,7 @@ export async function generateMetadata() {
 }
 
 export default async function VarietiesPage() {
-  const access = await canAccess(PERMISSIONS.varietyRead);
+  const access = await canAccess(PERMISSIONS.productRead);
   const t = await getDashboardDictionary();
 
   return (

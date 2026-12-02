@@ -5,6 +5,9 @@ import { withSentryConfig } from '@sentry/nextjs/config';
 const baseConfig: NextConfig = {
   output: process.env.BUILD_STANDALONE === 'true' ? 'standalone' : undefined,
   images: {
+    // Next 16 refuses to optimize images that resolve to localhost/private IPs,
+    // which is where the backend media lives in dev and in the Docker network.
+    dangerouslyAllowLocalIP: true,
     remotePatterns: [
       {
         protocol: 'https',
@@ -20,7 +23,7 @@ const baseConfig: NextConfig = {
   },
   experimental: {
     agentUpgrade: 'security',
-    proxyClientMaxBodySize: '10mb'
+    proxyClientMaxBodySize: '50mb'
   },
   transpilePackages: ['geist'],
   compiler: {

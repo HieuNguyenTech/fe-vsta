@@ -1,4 +1,6 @@
 // Server only: talks to the CMS backend. Never import this from a client component.
+import { NextResponse } from 'next/server';
+
 const BACKEND_URL = (process.env.BACKEND_URL ?? 'http://localhost:8000').replace(/\/$/, '');
 
 type BackendRequest = {
@@ -27,7 +29,7 @@ export function backendFetch(path: string, request: BackendRequest = {}) {
 }
 
 export function unavailableResponse() {
-  return Response.json(
+  return NextResponse.json(
     { statusCode: 502, message: 'Cannot reach the server. Try again.' },
     { status: 502 }
   );

@@ -1,14 +1,22 @@
 import type { Metadata } from 'next';
+import { pickText } from '@/features/members/localized';
 import { notFound, redirect } from 'next/navigation';
+import { PublicationDetailPage } from '@/features/publications/components/public/publication-detail';
+import { findBookPublication } from '@/features/publications/book';
+import { getPublicPublication, getPublicPublications } from '@/features/publications/server';
 import { EventDetailPage } from '@/features/events/components/public/event-detail';
+import { BranchDetail } from '@/features/branches/components/public/branch-detail';
+import { getPublicBranch } from '@/features/branches/server';
 import { getPublicEvent } from '@/features/events/server';
 import { MemberProfilePage } from '@/features/members/components/public/member-profile';
 import { getMemberVarieties, getPublicProfile } from '@/features/members/server';
 import { LOCALE_TAGS, LOCALES } from '@/i18n/config';
-import { EVENTS_PAGE_SLUG, eventsPath, getSectionRoute } from '@/i18n/routes';
+import { EVENTS_PAGE_SLUG, eventsPath, getSectionRoute, localePath } from '@/i18n/routes';
 import { getLocale } from '@/i18n/server';
 
 type Props = PageProps<'/[locale]/[section]/[page]/[item]'>;
+
+export const dynamicParams = true;
 
 /** The pages this deep are those of the members, under the directory, and of the events. */
 async function findMember(params: Props['params']) {
@@ -16,6 +24,30 @@ async function findMember(params: Props['params']) {
   const members = getSectionRoute('members');
   if (section !== members.slug[locale] || page !== members.pages.directory[locale]) return null;
   return getPublicProfile(item);
+}
+
+/** The publication of the address, under the list of the library's publications. */
+async function findPublication(params: Props['params']) {
+  const [{ section, page, item }, locale] = await Promise.all([params, getLocale()]);
+  const library = getSectionRoute('library');
+  if (section !== library.slug[locale] || page !== library.pages.publications[locale]) return null;
+  const publication = await getPublicPublication(item);
+  // The special publication is read on its own page.
+  if (publication && publication.id === (await findBook())?.id) {
+    redirect(localePath(locale, 'library.book'));
+  }
+  return publication;
+}
+
+async function findBook() {
+  return findBookPublication(await getPublicPublications());
+}
+
+async function findBranch(params: Props['params']) {
+  const [{ section, page, item }, locale] = await Promise.all([params, getLocale()]);
+  const members = getSectionRoute('members');
+  if (section !== members.slug[locale] || page !== members.pages.branches[locale]) return null;
+  return getPublicBranch(item);
 }
 
 /**
@@ -69,24 +101,55 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const member = await findMember(params);
-  if (!member) return {};
+  const publication = await findPublication(params);
+  if (publication) {
+    return {
+      title: { absolute: `${publication.title} | VSTA` },
+      description: publication.description || undefined,
+      openGraph: {
+        title: publication.title,
+        description: publication.description || undefined,
+        images: publication.coverUrl ? [publication.coverUrl] : undefined
+      }
+    };
+  }
+
+  const [member, locale] = await Promise.all([findMember(params), getLocale()]);
+  if (!member) {
+    const branch = await findBranch(params);
+    return branch ? { title: { absolute: `${branch.branch.name} | VSTA` } } : {};
+  }
 
   return {
     title: { absolute: `${member.name} | VSTA` },
-    description: member.profile.activity || undefined
+    description: pickText(member.profile.activity, locale) || undefined
   };
 }
 
-export default async function ItemPage({ params }: Props) {
+export default async function ItemPage({ params, searchParams }: Props) {
   const found = await findEvent(params);
   if (found) {
     if (found.moved) redirect(found.moved);
     return <EventDetailPage event={found.event} />;
   }
 
+  const publication = await findPublication(params);
+  if (publication) {
+    const page = Number((await searchParams).page);
+    return (
+      <PublicationDetailPage
+        publication={publication}
+        startPage={Number.isInteger(page) && page > 0 && page < 100000 ? page : undefined}
+      />
+    );
+  }
+
   const member = await findMember(params);
-  if (!member) notFound();
+  if (!member) {
+    const branch = await findBranch(params);
+    if (!branch) notFound();
+    return <BranchDetail id={(await params).item} />;
+  }
 
   return <MemberProfilePage member={member} varieties={await getMemberVarieties(member.id)} />;
 }

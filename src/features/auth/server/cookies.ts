@@ -1,6 +1,8 @@
 // Server only: where the tokens are kept. httpOnly, so page scripts cannot read them.
 export const ACCESS_COOKIE = 'cms_access';
 export const REFRESH_COOKIE = 'cms_refresh';
+/** Set by the proxy on pages behind the login: where to return after renewing the session. */
+export const PATH_HEADER = 'x-request-path';
 
 /** Matches the backend's default REFRESH_TOKEN_TTL. */
 const REFRESH_MAX_AGE = 30 * 24 * 60 * 60;

@@ -27,7 +27,7 @@ import {
 import { getNavGroups } from '@/config/nav-config';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
-import type { NavItem } from '@/types';
+import type { NavGroup, NavItem } from '@/types';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icons } from '@/components/icons';
@@ -37,12 +37,30 @@ import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import { useMemo, useState } from 'react';
 
-export default function AppSidebar() {
+export default function AppSidebar({
+  navGroups,
+  logoHref = '/dashboard/overview'
+}: {
+  navGroups?: NavGroup[];
+  logoHref?: string;
+}) {
   const pathname = usePathname();
   const { user } = useAuth();
   const { t } = useDashboardI18n();
-  const navGroups = useMemo(() => getNavGroups(t.nav), [t]);
-  const filteredGroups = useFilteredNavGroups(navGroups);
+  const configuredGroups = useMemo(() => navGroups ?? getNavGroups(t.nav), [navGroups, t]);
+  const filteredGroups = useFilteredNavGroups(configuredGroups);
+  // `/portal` is a prefix of `/portal/varieties`: only the longest matching link is active
+  const activeLeafUrl = useMemo(
+    () =>
+      filteredGroups
+        .flatMap((group) => group.items)
+        .filter((item) => (item.items ?? []).length === 0 && isActivePath(pathname, item.url))
+        .reduce<string | null>(
+          (best, item) => (!best || item.url.length > best.length ? item.url : best),
+          null
+        ),
+    [filteredGroups, pathname]
+  );
 
   return (
     <Sidebar collapsible='icon'>
@@ -50,7 +68,7 @@ export default function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              render={<Link href='/dashboard/overview' aria-label='Vietnam Seed Dashboard' />}
+              render={<Link href={logoHref} aria-label='Vietnam Seed Dashboard' />}
               size='lg'
               tooltip='Vietnam Seed'
             >
@@ -72,7 +90,12 @@ export default function AppSidebar() {
             {group.label && <SidebarGroupLabel>{group.label}</SidebarGroupLabel>}
             <SidebarMenu>
               {group.items.map((item) => (
-                <NavMainItem key={item.title} item={item} pathname={pathname} />
+                <NavMainItem
+                  key={item.title}
+                  item={item}
+                  pathname={pathname}
+                  activeLeafUrl={activeLeafUrl}
+                />
               ))}
             </SidebarMenu>
           </SidebarGroup>
@@ -137,7 +160,15 @@ function getActiveChildUrl(pathname: string, children: NavItem[]) {
     );
 }
 
-function NavMainItem({ item, pathname }: { item: NavItem; pathname: string }) {
+function NavMainItem({
+  item,
+  pathname,
+  activeLeafUrl
+}: {
+  item: NavItem;
+  pathname: string;
+  activeLeafUrl: string | null;
+}) {
   const { state, isMobile } = useSidebar();
   const Icon = item.icon ? Icons[item.icon] : Icons.logo;
   const children = item.items ?? [];
@@ -158,7 +189,7 @@ function NavMainItem({ item, pathname }: { item: NavItem; pathname: string }) {
         <SidebarMenuButton
           render={<Link href={item.url} aria-label={item.title} />}
           tooltip={item.title}
-          isActive={isActivePath(pathname, item.url)}
+          isActive={item.url === activeLeafUrl}
         >
           <Icon />
           <span>{item.title}</span>

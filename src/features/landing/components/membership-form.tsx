@@ -26,8 +26,6 @@ const FIELD_IDS = ['breeding', 'production', 'trading', 'trade', 'other'] as con
 const MAX_LENGTHS = {
   name: 200,
   taxCode: 20,
-  representative: 150,
-  position: 150,
   email: 254,
   phone: 30
 };
@@ -36,8 +34,6 @@ const defaultValues: MembershipValues = {
   applicantType: 'organization',
   name: '',
   taxCode: '',
-  representative: '',
-  position: '',
   email: '',
   phone: '',
   province: '',
@@ -59,11 +55,11 @@ export function MembershipForm() {
     defaultValues,
     validators: { onSubmit: createMembershipSchema(t) },
     onSubmit: async ({ value }) => {
-      const { agree, taxCode, representative, ...details } = value;
+      const { agree, taxCode, ...details } = value;
       try {
         await application.mutateAsync({
           ...details,
-          ...(details.applicantType === 'organization' && { taxCode, representative }),
+          ...(details.applicantType === 'organization' && { taxCode }),
           agreeToCharter: agree
         });
         form.reset();
@@ -74,7 +70,7 @@ export function MembershipForm() {
   });
 
   function textField(
-    name: 'name' | 'taxCode' | 'representative' | 'position' | 'email' | 'phone',
+    name: 'name' | 'taxCode' | 'email' | 'phone',
     label: string,
     placeholder: string,
     options: { required?: boolean; type?: string; autoComplete?: string } = {}
@@ -223,10 +219,6 @@ export function MembershipForm() {
                   {textField('taxCode', t.taxCode, t.taxCodePlaceholder, {
                     required: true
                   })}
-                  {textField('representative', t.representative, t.fullNamePlaceholder, {
-                    required: true,
-                    autoComplete: 'name'
-                  })}
                 </>
               ) : (
                 textField('name', t.fullName, t.fullNamePlaceholder, {
@@ -234,9 +226,6 @@ export function MembershipForm() {
                   autoComplete: 'name'
                 })
               )}
-              {textField('position', t.position, t.positionPlaceholder, {
-                autoComplete: 'organization-title'
-              })}
             </>
           )}
         />

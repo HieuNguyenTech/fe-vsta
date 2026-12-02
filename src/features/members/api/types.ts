@@ -38,27 +38,35 @@ export type MemberAttachment = {
   url: string;
 };
 
+/** One text per website language. */
+export type LocalizedText = { vi: string; en: string };
+
 /** What a member adds for the website. */
 export type MemberProfile = {
-  about?: string;
-  activity?: string;
-  address?: string;
+  about?: LocalizedText;
+  activity?: LocalizedText;
+  address?: LocalizedText;
   website?: string;
   publicEmail?: string;
   publicPhone?: string;
-  representative?: string;
-  representativeTitle?: string;
-  circulatingCount?: number;
-  protectedCount?: number;
-  agentProvinceCount?: number;
+  representatives?: { name: string; title: LocalizedText; image?: string }[];
+  profileImage?: string;
+  logo?: string;
 };
 
 export type DirectoryMember = {
   id: string;
   name: string;
   province?: string;
-  activity?: string;
+  activity?: LocalizedText;
   branch?: string;
+  /** The fields below are shown when the backend sends them. */
+  joinedYear?: number;
+  taxCode?: string;
+  logo?: string;
+  publicPhone?: string;
+  publicEmail?: string;
+  website?: string;
 };
 
 export type PublicProfile = {
@@ -103,7 +111,12 @@ export type Member = {
 };
 
 /** A member is listed when it has one of the statuses. */
-export type MemberFilters = { page: number; limit: number; status: readonly MemberStatus[] };
+export type MemberFilters = {
+  page: number;
+  limit: number;
+  status: readonly MemberStatus[];
+  search?: string;
+};
 
 export type MemberChanges = {
   status?: MemberStatus;
@@ -119,8 +132,6 @@ export type MemberApplicationPayload = {
   name: string;
   /** Required for organisations only, like `representative`. */
   taxCode?: string;
-  representative?: string;
-  position: string;
   email: string;
   phone: string;
   province: string;

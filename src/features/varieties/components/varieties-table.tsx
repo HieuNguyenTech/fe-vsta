@@ -13,7 +13,7 @@ import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import type { DataTableFeatures } from '@/lib/data-table-features';
 import { varietyQueries } from '../api/queries';
 import { REVIEW_STATUSES, type ReviewedVariety } from '../api/types';
-import { VarietyReviewSheet } from './variety-review-sheet';
+import { VarietyReviewDialog } from './variety-review-dialog';
 import { VarietyStatusBadge } from './variety-status-badge';
 
 /** The backend rejects larger pages. */
@@ -41,12 +41,44 @@ export function VarietiesTable() {
           </div>
         )
       },
-      { accessorKey: 'ownerName', header: t.varieties.owner, enableSorting: false },
       {
-        accessorKey: 'cropGroup',
-        header: t.varieties.fields.cropGroup,
+        accessorKey: 'ownerName',
+        header: t.varieties.owner,
+        enableSorting: false
+      },
+      {
+        accessorKey: 'categoryName',
+        header: t.varieties.fields.category,
+        enableSorting: false
+      },
+      {
+        accessorKey: 'species',
+        header: t.varieties.fields.species,
+        enableSorting: false
+      },
+      {
+        accessorKey: 'form',
+        header: t.varieties.fields.form,
         enableSorting: false,
-        cell: ({ row }) => t.varieties.cropGroups[row.original.cropGroup]
+        cell: ({ row }) => t.varieties.forms[row.original.form]
+      },
+      {
+        accessorKey: 'validity',
+        header: t.varieties.fields.validity,
+        enableSorting: false,
+        cell: ({ row }) => t.varieties.validities[row.original.validity]
+      },
+      {
+        accessorKey: 'decisionNumber',
+        header: t.varieties.fields.decisionNumber,
+        enableSorting: false,
+        cell: ({ row }) => row.original.decisionNumber ?? t.common.none
+      },
+      {
+        accessorKey: 'issuedOn',
+        header: t.varieties.fields.issuedOn,
+        enableSorting: false,
+        cell: ({ row }) => row.original.issuedOn ?? t.common.none
       },
       {
         accessorKey: 'status',
@@ -64,7 +96,7 @@ export function VarietiesTable() {
         id: 'actions',
         cell: ({ row }) => (
           <Button variant='outline' size='sm' onClick={() => setSelectedId(row.original.id)}>
-            {t.varieties.view}
+            {t.varieties.viewDetails}
           </Button>
         )
       }
@@ -110,10 +142,10 @@ export function VarietiesTable() {
       {data ? (
         <DataTable table={table} />
       ) : (
-        <DataTableSkeleton columnCount={6} rowCount={10} filterCount={0} />
+        <DataTableSkeleton columnCount={11} rowCount={10} filterCount={0} />
       )}
       {selected && (
-        <VarietyReviewSheet
+        <VarietyReviewDialog
           key={`${selected.id}-${selected.revision}`}
           variety={selected}
           onClose={() => setSelectedId(null)}

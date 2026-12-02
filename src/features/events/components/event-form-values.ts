@@ -9,7 +9,6 @@ const emptyText = () => ({ vi: '', en: '' });
 
 export function eventFormDefaults(event?: EventDetail): EventFormState {
   return {
-    categoryId: event?.categoryId ?? '',
     status: event?.status ?? 'draft',
     title: event?.title ?? emptyText(),
     slug: event?.slug ?? emptyText(),

@@ -5,9 +5,23 @@ import type { Variety } from '@/features/varieties/api/types';
 import type { ApiResponse, PaginatedResponse } from '@/lib/api-client';
 import type { DirectoryMember, PublicProfile } from './api/types';
 
+/** How many members a page of the directory can list; the first is the default. */
+export const DIRECTORY_PAGE_SIZES = [12, 24, 48] as const;
+
 /** Throws when the backend cannot answer: that is an error, not an empty directory. */
-export async function getMemberDirectory(page: number) {
-  const response = await backendFetch(`/members/directory?page=${page}&limit=20`);
+export async function getMemberDirectory(
+  page: number,
+  search?: string,
+  limit = 12,
+  branch?: string
+) {
+  const query = new URLSearchParams({
+    page: String(page),
+    limit: String(limit)
+  });
+  if (search) query.set('search', search);
+  if (branch) query.set('branch', branch);
+  const response = await backendFetch(`/members/directory?${query}`);
   if (!response.ok) throw new Error(`Cannot load the member directory (${response.status})`);
   return (await response.json()) as PaginatedResponse<DirectoryMember>;
 }
@@ -23,7 +37,7 @@ export const getPublicProfile = cache(async (id: string): Promise<PublicProfile 
 });
 
 export async function getMemberVarieties(id: string) {
-  const response = await backendFetch(`/varieties?memberId=${id}`);
+  const response = await backendFetch(`/products?memberId=${id}&limit=100`);
   if (!response.ok) throw new Error(`Cannot load the varieties (${response.status})`);
   return ((await response.json()) as ApiResponse<Variety[]>).data;
 }

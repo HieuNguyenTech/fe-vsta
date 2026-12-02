@@ -18,10 +18,7 @@ export function createMembershipSchema(messages: Messages) {
       applicantType: z.enum(['organization', 'individual']),
       /** The business name, or the full name of an individual. */
       name: required,
-      /** Required for organisations only, like `representative`. */
       taxCode: z.string(),
-      representative: z.string(),
-      position: z.string(),
       email: z.email(messages.invalidEmail),
       phone: required,
       province: z.string(),
@@ -39,7 +36,7 @@ export function createMembershipSchema(messages: Messages) {
     })
     .superRefine((values, context) => {
       if (values.applicantType !== 'organization') return;
-      for (const path of ['taxCode', 'representative'] as const) {
+      for (const path of ['taxCode'] as const) {
         if (!values[path].trim()) {
           context.addIssue({
             code: 'custom',

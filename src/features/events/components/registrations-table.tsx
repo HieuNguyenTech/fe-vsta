@@ -1,30 +1,30 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import type { ColumnDef } from '@tanstack/react-table';
-import { parseAsInteger, parseAsStringLiteral, useQueryStates } from 'nuqs';
-import { toast } from 'sonner';
+import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { DataTable } from '@/components/data-table/data-table';
 import { DataTableSkeleton } from '@/components/data-table/data-table-skeleton';
-import { Icons } from '@/components/icons';
-import { AlertModal } from '@/components/modal/alert-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { LoadingButton } from '@/components/ui/loading-button';
+import { Input } from '@/components/ui/input';
 import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
 import { useDataTable } from '@/hooks/use-data-table';
+import { useDebounce } from '@/hooks/use-debounce';
 import { LOCALE_TAGS } from '@/i18n/config';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
-import { ApiError } from '@/lib/api-client';
 import type { DataTableFeatures } from '@/lib/data-table-features';
-import { eventMutations, eventQueries } from '../api/queries';
+import { eventQueries } from '../api/queries';
 import { REGISTRATION_STATUSES, type EventRegistration } from '../api/types';
+import { RegistrationActions } from './registration-actions';
 
 /** The backend rejects larger pages. */
 const MAX_PAGE_SIZE = 100;
+/** The backend rejects a longer search. */
+const MAX_SEARCH_LENGTH = 100;
 
 export function RegistrationsTable({ eventId }: { eventId: string }) {
   const { locale, t } = useDashboardI18n();
@@ -33,13 +33,16 @@ export function RegistrationsTable({ eventId }: { eventId: string }) {
   const [params, setParams] = useQueryStates({
     page: parseAsInteger.withDefault(1),
     perPage: parseAsInteger.withDefault(10),
-    status: parseAsStringLiteral(REGISTRATION_STATUSES)
+    status: parseAsStringLiteral(REGISTRATION_STATUSES),
+    search: parseAsString.withDefault('')
   });
+  const search = useDebounce(params.search, 300);
   const registrations = useQuery(
     eventQueries.registrations(eventId, {
       page: Math.max(params.page, 1),
       limit: Math.min(Math.max(params.perPage, 1), MAX_PAGE_SIZE),
-      status: params.status ?? undefined
+      status: params.status ?? undefined,
+      search: search.trim().slice(0, MAX_SEARCH_LENGTH) || undefined
     })
   );
 
@@ -111,10 +114,17 @@ export function RegistrationsTable({ eventId }: { eventId: string }) {
     if (isPastEnd) void setParams({ page: totalPages });
   }, [isPastEnd, totalPages, setParams]);
 
-  if (registrations.error) return <p role='alert'>{registrations.error.message}</p>;
-
   return (
     <div className='flex flex-1 flex-col gap-4'>
+      <Input
+        type='search'
+        aria-label={t.registrations.search}
+        placeholder={t.registrations.search}
+        maxLength={MAX_SEARCH_LENGTH}
+        className='w-full sm:max-w-xs'
+        value={params.search}
+        onChange={(e) => void setParams({ search: e.target.value || null, page: 1 })}
+      />
       <div className='flex flex-wrap items-center justify-between gap-2'>
         <div role='group' aria-label={t.common.status} className='flex flex-wrap gap-2'>
           {[null, ...REGISTRATION_STATUSES].map((status) => (
@@ -136,88 +146,13 @@ export function RegistrationsTable({ eventId }: { eventId: string }) {
           </span>
         )}
       </div>
-      {registrations.data ? (
+      {registrations.error ? (
+        <p role='alert'>{registrations.error.message}</p>
+      ) : registrations.data ? (
         <DataTable table={table} />
       ) : (
         <DataTableSkeleton columnCount={6} rowCount={10} filterCount={0} />
       )}
-    </div>
-  );
-}
-
-function RegistrationActions({ registration }: { registration: EventRegistration }) {
-  const [confirm, setConfirm] = useState<'cancel' | 'delete' | null>(null);
-  const queryClient = useQueryClient();
-  const { t } = useDashboardI18n();
-  const { id, eventId, name } = registration;
-  const isRegistered = registration.status === 'registered';
-  // The seats left of the event change too.
-  const refresh = () => {
-    setConfirm(null);
-    return queryClient.invalidateQueries({ queryKey: eventQueries.all() });
-  };
-  const statusMutation = useMutation({
-    ...eventMutations.setRegistrationStatus(),
-    onSuccess: (_, { status }) =>
-      toast.success(status === 'cancelled' ? t.registrations.cancelled : t.registrations.restored),
-    // A restored registration needs seats, and the only one of its email.
-    onError: (error) =>
-      toast.error(
-        error instanceof ApiError && error.status === 409
-          ? t.registrations.restoreFailed
-          : error.message
-      ),
-    onSettled: refresh
-  });
-  const deleteMutation = useMutation({
-    ...eventMutations.deleteRegistration(),
-    onSuccess: () => toast.success(t.registrations.deleted),
-    onError: (error) => toast.error(error.message),
-    onSettled: refresh
-  });
-
-  return (
-    <div className='flex items-center justify-end gap-1'>
-      <LoadingButton
-        variant='outline'
-        size='sm'
-        className='min-w-32'
-        aria-label={`${isRegistered ? t.registrations.cancel : t.registrations.restore}: ${name}`}
-        loading={statusMutation.isPending}
-        onClick={() =>
-          isRegistered
-            ? setConfirm('cancel')
-            : statusMutation.mutate({ eventId, id, status: 'registered' })
-        }
-      >
-        {isRegistered ? t.registrations.cancel : t.registrations.restore}
-      </LoadingButton>
-      <Button
-        variant='ghost'
-        size='icon'
-        aria-label={interpolate(t.common.deleteItem, { name })}
-        onClick={() => setConfirm('delete')}
-      >
-        <Icons.trash className='h-4 w-4' />
-      </Button>
-      <AlertModal
-        isOpen={confirm === 'cancel'}
-        onClose={() => setConfirm(null)}
-        onConfirm={() => statusMutation.mutate({ eventId, id, status: 'cancelled' })}
-        loading={statusMutation.isPending}
-        title={interpolate(t.registrations.confirmCancel, { name })}
-        description={t.registrations.confirmCancelHint}
-        confirmLabel={t.registrations.cancel}
-      />
-      <AlertModal
-        isOpen={confirm === 'delete'}
-        onClose={() => setConfirm(null)}
-        onConfirm={() => deleteMutation.mutate({ eventId, id })}
-        loading={deleteMutation.isPending}
-        title={interpolate(t.common.confirmDelete, { name })}
-        description={t.common.irreversible}
-        confirmLabel={t.common.delete}
-      />
     </div>
   );
 }

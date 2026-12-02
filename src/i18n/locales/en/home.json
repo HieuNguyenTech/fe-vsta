@@ -280,6 +280,10 @@
       "secondary": "Watch videos"
     }
   },
+  "partners": {
+    "title": "Businesses partnering with the association",
+    "description": "The businesses, research institutes and partners working with VSTA to build a sustainable seed industry."
+  },
   "newsletter": {
     "eyebrow": "VSTA newsletter",
     "title": "Get notified of new documents and newly declared varieties",

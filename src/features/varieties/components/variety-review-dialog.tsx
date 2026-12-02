@@ -7,13 +7,13 @@ import { Icons } from '@/components/icons';
 import { AlertModal } from '@/components/modal/alert-modal';
 import { Button } from '@/components/ui/button';
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle
-} from '@/components/ui/sheet';
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
@@ -21,9 +21,10 @@ import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
 import { varietyMutations, varietyQueries } from '../api/queries';
 import type { ReviewedVariety } from '../api/types';
+import { VarietyFileViewer } from './variety-file-viewer';
 import { VarietyStatusBadge } from './variety-status-badge';
 
-export function VarietyReviewSheet({
+export function VarietyReviewDialog({
   variety,
   onClose
 }: {
@@ -32,9 +33,10 @@ export function VarietyReviewSheet({
 }) {
   const { t } = useDashboardI18n();
   const { can } = useAuth();
-  const canManage = can(PERMISSIONS.varietyManage);
+  const canManage = can(PERMISSIONS.productManage);
   const queryClient = useQueryClient();
   const [reason, setReason] = useState(variety.rejectReason ?? '');
+  const [viewing, setViewing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const handlers = {
@@ -69,8 +71,8 @@ export function VarietyReviewSheet({
   const labels = t.varieties.fields;
   const details: [string, string | undefined][] = [
     [t.varieties.owner, variety.ownerName],
+    [labels.category, variety.categoryName],
     [labels.code, variety.code],
-    [labels.cropGroup, t.varieties.cropGroups[variety.cropGroup]],
     [labels.species, variety.species],
     [labels.form, t.varieties.forms[variety.form]],
     [labels.validity, t.varieties.validities[variety.validity]],
@@ -83,13 +85,13 @@ export function VarietyReviewSheet({
   ];
 
   return (
-    <Sheet open onOpenChange={(open) => !open && !busy && onClose()}>
-      <SheetContent className='flex w-full flex-col sm:max-w-xl'>
-        <SheetHeader>
-          <SheetTitle>{variety.name}</SheetTitle>
-          <SheetDescription>{variety.ownerName}</SheetDescription>
-        </SheetHeader>
-        <div className='flex flex-1 flex-col gap-6 overflow-y-auto px-4'>
+    <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
+      <DialogContent className='flex max-h-[90vh] flex-col gap-4 sm:max-w-xl'>
+        <DialogHeader>
+          <DialogTitle>{variety.name}</DialogTitle>
+          <DialogDescription>{variety.ownerName}</DialogDescription>
+        </DialogHeader>
+        <div className='flex flex-1 flex-col gap-6 overflow-y-auto'>
           <VarietyStatusBadge status={variety.status} />
           <dl className='grid gap-x-4 gap-y-3 text-sm sm:grid-cols-[180px_minmax(0,1fr)]'>
             {details.map(([label, value]) => (
@@ -100,13 +102,15 @@ export function VarietyReviewSheet({
             ))}
           </dl>
           {variety.documentName && (
-            <a
-              href={`/api/backend/varieties/manage/${variety.id}/document`}
-              className='hover:bg-muted flex items-center gap-2 rounded-md border px-3 py-2 text-sm'
+            <Button
+              type='button'
+              variant='outline'
+              className='justify-start'
+              onClick={() => setViewing(true)}
             >
               <Icons.post aria-hidden className='size-4 shrink-0' />
               <span className='min-w-0 truncate'>{variety.documentName}</span>
-            </a>
+            </Button>
           )}
           {canManage && (
             <div className='flex flex-col gap-2'>
@@ -124,7 +128,7 @@ export function VarietyReviewSheet({
           )}
         </div>
         {canManage && (
-          <SheetFooter className='flex-row flex-wrap border-t'>
+          <DialogFooter className='flex-row flex-wrap border-t pt-4'>
             {variety.status !== 'approved' && (
               <Button disabled={busy} onClick={() => decide('approved')}>
                 <Icons.check aria-hidden className='size-4' />
@@ -149,7 +153,14 @@ export function VarietyReviewSheet({
               <Icons.trash aria-hidden className='size-4' />
               {t.common.delete}
             </Button>
-          </SheetFooter>
+          </DialogFooter>
+        )}
+        {viewing && variety.documentName && (
+          <VarietyFileViewer
+            url={`/api/backend/products/manage/${variety.id}/document`}
+            name={variety.documentName}
+            onClose={() => setViewing(false)}
+          />
         )}
         <AlertModal
           isOpen={confirmDelete}
@@ -158,7 +169,7 @@ export function VarietyReviewSheet({
           loading={remove.isPending}
           title={interpolate(t.common.confirmDelete, { name: variety.name })}
         />
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -5,23 +5,25 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ColumnDef } from '@tanstack/react-table';
-import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
+import { parseAsInteger, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { toast } from 'sonner';
 import { DataTable } from '@/components/data-table/data-table';
 import { DataTableSkeleton } from '@/components/data-table/data-table-skeleton';
+import { DataTableViewOptions } from '@/components/data-table/data-table-view-options';
 import { Icons } from '@/components/icons';
 import { AlertModal } from '@/components/modal/alert-modal';
 import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { LoadingButton } from '@/components/ui/loading-button';
+import { Button } from '@/components/ui/button';
 import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '@/components/ui/select';
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu';
+import { Spinner } from '@/components/ui/spinner';
+import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
 import { useDataTable } from '@/hooks/use-data-table';
@@ -29,11 +31,12 @@ import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
 import { ApiError } from '@/lib/api-client';
 import type { DataTableFeatures } from '@/lib/data-table-features';
-import { eventCategoryQueries, eventMutations, eventQueries } from '../api/queries';
+import { cn } from '@/lib/utils';
+import { eventMutations, eventQueries } from '../api/queries';
 import type { EventStatus, EventSummary } from '../api/types';
-import { formatStart, formatTimeRange } from '../utils/format';
+import { formatStart } from '../utils/format';
+import { ALL, FilterSelect } from './filter-select';
 
-const ALL = 'all';
 const STATUSES = ['draft', 'published'] as const;
 /** The backend rejects larger pages. */
 const MAX_PAGE_SIZE = 100;
@@ -45,96 +48,120 @@ export function EventsTable() {
   const [params, setParams] = useQueryStates({
     page: parseAsInteger.withDefault(1),
     perPage: parseAsInteger.withDefault(10),
-    status: parseAsStringLiteral(STATUSES),
-    categoryId: parseAsString
+    status: parseAsStringLiteral(STATUSES)
   });
   const events = useQuery(
     eventQueries.list({
       page: Math.max(params.page, 1),
       limit: Math.min(Math.max(params.perPage, 1), MAX_PAGE_SIZE),
-      status: params.status ?? undefined,
-      categoryId: params.categoryId ?? undefined
+      status: params.status ?? undefined
     })
   );
-  const categories = useQuery(eventCategoryQueries.list());
 
-  const columns = useMemo<ColumnDef<DataTableFeatures, EventSummary>[]>(
-    () => [
+  const columns = useMemo<ColumnDef<DataTableFeatures, EventSummary>[]>(() => {
+    // One piece of information per column. `meta.label` names the column in the view options.
+    const textColumn = (
+      id: string,
+      label: string,
+      size: number,
+      value: (event: EventSummary) => string
+    ): ColumnDef<DataTableFeatures, EventSummary> => ({
+      id,
+      accessorFn: value,
+      header: label,
+      meta: { label },
+      size,
+      cell: ({ row }) => {
+        const text = value(row.original);
+        return (
+          <span className='line-clamp-2 whitespace-normal' title={text || undefined}>
+            {text || '—'}
+          </span>
+        );
+      }
+    });
+
+    return [
+      {
+        id: 'cover',
+        accessorFn: (event) => event.coverImageUrl,
+        header: t.events.cover,
+        meta: { label: t.events.cover },
+        size: 128,
+        cell: ({ row: { original: event } }) =>
+          event.coverImageUrl ? (
+            <Image
+              src={event.coverImageUrl}
+              alt=''
+              width={96}
+              height={54}
+              unoptimized
+              className='bg-muted aspect-video w-24 rounded-md object-cover'
+            />
+          ) : (
+            <span className='bg-muted flex aspect-video w-24 items-center justify-center rounded-md'>
+              <Icons.calendar className='text-muted-foreground size-5' />
+            </span>
+          )
+      },
       {
         id: 'title',
+        accessorFn: (event) => event.title[locale],
         header: t.events.event,
+        meta: { label: t.events.event },
+        size: 280,
+        enableHiding: false,
         cell: ({ row: { original: event } }) => (
-          <div className='flex min-w-72 items-center gap-3'>
-            {event.coverImageUrl ? (
-              <Image
-                src={event.coverImageUrl}
-                alt=''
-                width={96}
-                height={54}
-                unoptimized
-                className='bg-muted aspect-video w-24 shrink-0 rounded-md object-cover'
-              />
-            ) : (
-              <span className='bg-muted flex aspect-video w-24 shrink-0 items-center justify-center rounded-md'>
-                <Icons.calendar className='text-muted-foreground size-5' />
-              </span>
-            )}
-            <div className='flex flex-col whitespace-normal'>
-              <Link
-                href={`/dashboard/events/${event.id}`}
-                className='line-clamp-2 font-medium hover:underline'
-              >
-                {event.title[locale]}
-              </Link>
-              <span className='text-muted-foreground line-clamp-1 text-xs'>
-                {event.title[other]}
-              </span>
-            </div>
-          </div>
+          <Link
+            href={`/dashboard/events/${event.id}`}
+            className='line-clamp-2 font-medium whitespace-normal hover:underline'
+          >
+            {event.title[locale]}
+          </Link>
         )
-      },
-      {
-        id: 'time',
-        header: t.events.time,
-        cell: ({ row: { original: event } }) => (
-          <div className='flex flex-col'>
-            <span>{formatStart(event.startAt, locale)}</span>
-            <span className='text-muted-foreground text-xs'>
-              {formatTimeRange(event.startAt, event.endAt, locale)}
-            </span>
-          </div>
-        )
-      },
-      {
-        id: 'category',
-        header: t.events.category,
-        cell: ({ row }) =>
-          categories.data?.find((category) => category.id === row.original.categoryId)?.name[
-            locale
-          ] ?? '—'
       },
       {
         id: 'status',
+        accessorFn: (event) => event.status,
         header: t.common.status,
+        meta: { label: t.common.status },
+        size: 170,
+        cell: ({ row }) => <EventStatusSwitch event={row.original} />
+      },
+      textColumn('startAt', t.events.startAt, 180, (event) => formatStart(event.startAt, locale)),
+      textColumn('endAt', t.events.endAt, 180, (event) => formatStart(event.endAt, locale)),
+      textColumn('venue', t.events.venue, 240, (event) => event.venue[locale]),
+      textColumn('city', t.events.city, 150, (event) => event.city[locale]),
+      {
+        id: 'registration',
+        accessorFn: (event) => event.registrationOpen,
+        header: t.events.registration,
+        meta: { label: t.events.registration },
+        size: 150,
         cell: ({ row }) => (
-          <div className='flex flex-col items-start gap-1'>
-            <Badge variant={row.original.status === 'published' ? 'default' : 'secondary'}>
-              {t.events.status[row.original.status]}
-            </Badge>
-            {row.original.registrationOpen && (
-              <Badge variant='outline'>{t.events.registrationOpen}</Badge>
-            )}
-          </div>
+          <Badge variant={row.original.registrationOpen ? 'outline' : 'secondary'}>
+            {row.original.registrationOpen
+              ? t.events.registrationOpen
+              : t.events.registrationClosed}
+          </Badge>
         )
       },
+      textColumn('description', t.events.summary, 300, (event) => event.description[locale]),
+      textColumn('translatedTitle', t.events.translatedTitle, 260, (event) => event.title[other]),
+      textColumn('createdAt', t.events.createdAt, 180, (event) =>
+        formatStart(event.createdAt, locale)
+      ),
+      textColumn('updatedAt', t.events.updatedAt, 180, (event) =>
+        formatStart(event.updatedAt, locale)
+      ),
       {
         id: 'actions',
         header: () => <span className='sr-only'>{t.common.actions}</span>,
+        size: 64,
         cell: ({ row }) => <EventActions event={row.original} />
       }
-    ],
-    [categories.data, locale, other, t]
-  );
+    ];
+  }, [locale, other, t]);
 
   const { table } = useDataTable({
     data: events.data?.data ?? [],
@@ -156,14 +183,6 @@ export function EventsTable() {
     { value: ALL, label: t.events.allStatuses },
     ...Object.entries(t.events.status).map(([value, label]) => ({ value, label }))
   ];
-  const categoryItems = [
-    { value: ALL, label: t.events.allCategories },
-    ...(categories.data ?? []).map((category) => ({
-      value: category.id,
-      label: category.name[locale]
-    }))
-  ];
-
   return (
     <div className='flex flex-1 flex-col gap-4'>
       <div className='flex flex-wrap gap-2'>
@@ -175,19 +194,12 @@ export function EventsTable() {
             void setParams({ status: value === ALL ? null : (value as EventStatus), page: 1 })
           }
         />
-        <FilterSelect
-          label={t.events.filterByCategory}
-          items={categoryItems}
-          value={params.categoryId ?? ALL}
-          onChange={(value) =>
-            void setParams({ categoryId: value === ALL ? null : value, page: 1 })
-          }
-        />
+        <DataTableViewOptions table={table} />
       </div>
       {events.error ? (
         <p role='alert'>{events.error.message}</p>
       ) : !events.data ? (
-        <DataTableSkeleton columnCount={5} rowCount={10} filterCount={0} />
+        <DataTableSkeleton columnCount={8} rowCount={10} filterCount={0} />
       ) : (
         <DataTable table={table} />
       )}
@@ -195,32 +207,35 @@ export function EventsTable() {
   );
 }
 
-function FilterSelect({
-  label,
-  items,
-  value,
-  onChange
-}: {
-  label: string;
-  items: { value: string; label: string }[];
-  value: string;
-  onChange: (value: string) => void;
-}) {
+/** Publishes the event when switched on, and moves it back to draft when switched off. */
+function EventStatusSwitch({ event }: { event: EventSummary }) {
+  const queryClient = useQueryClient();
+  const { locale, t } = useDashboardI18n();
+  const statusMutation = useMutation({
+    ...eventMutations.setStatus(),
+    onSuccess: (_, { status }) =>
+      toast.success(status === 'published' ? t.events.published : t.events.unpublished),
+    onError: (error) => toast.error(error.message),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: eventQueries.all() })
+  });
+  // Shows the requested status while saving; a failure falls back to the saved one.
+  const status = statusMutation.isPending ? statusMutation.variables.status : event.status;
+
   return (
-    <Select items={items} value={value} onValueChange={(next) => onChange(next ?? ALL)}>
-      <SelectTrigger aria-label={label} className='min-w-44'>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectGroup>
-          {items.map((item) => (
-            <SelectItem key={item.value} value={item.value}>
-              {item.label}
-            </SelectItem>
-          ))}
-        </SelectGroup>
-      </SelectContent>
-    </Select>
+    <div className='flex items-center gap-2'>
+      <Switch
+        aria-label={`${t.events.publish}: ${event.title[locale]}`}
+        checked={status === 'published'}
+        disabled={statusMutation.isPending}
+        onCheckedChange={(checked) =>
+          statusMutation.mutate({ id: event.id, status: checked ? 'published' : 'draft' })
+        }
+      />
+      <span className={cn('text-sm', status === 'draft' && 'text-muted-foreground')}>
+        {t.events.status[status]}
+      </span>
+      {statusMutation.isPending && <Spinner />}
+    </div>
   );
 }
 
@@ -230,16 +245,6 @@ function EventActions({ event }: { event: EventSummary }) {
   const { can } = useAuth();
   const { locale, t } = useDashboardI18n();
   const title = event.title[locale];
-  const isPublished = event.status === 'published';
-  const statusLabel = isPublished ? t.events.unpublish : t.events.publish;
-  const refresh = () => queryClient.invalidateQueries({ queryKey: eventQueries.all() });
-  const statusMutation = useMutation({
-    ...eventMutations.setStatus(),
-    onSuccess: (_, { status }) =>
-      toast.success(status === 'published' ? t.events.published : t.events.unpublished),
-    onError: (error) => toast.error(error.message),
-    onSettled: refresh
-  });
   const deleteMutation = useMutation({
     ...eventMutations.delete(),
     onSuccess: () => toast.success(t.events.deleted),
@@ -252,55 +257,50 @@ function EventActions({ event }: { event: EventSummary }) {
       ),
     onSettled: () => {
       setDeleteOpen(false);
-      return refresh();
+      return queryClient.invalidateQueries({ queryKey: eventQueries.all() });
     }
   });
 
   return (
-    <div className='flex items-center justify-end gap-1'>
-      <LoadingButton
-        variant='outline'
-        size='sm'
-        // As wide for both labels, so the buttons line up down the column.
-        className='min-w-32'
-        aria-label={`${statusLabel}: ${title}`}
-        loading={statusMutation.isPending}
-        onClick={() =>
-          statusMutation.mutate({ id: event.id, status: isPublished ? 'draft' : 'published' })
-        }
-      >
-        {isPublished ? (
-          <Icons.undo className='mr-1 h-4 w-4' />
-        ) : (
-          <Icons.send className='mr-1 h-4 w-4' />
-        )}
-        {statusLabel}
-      </LoadingButton>
-      {can(PERMISSIONS.eventRegistrationRead) && (
-        <Link
-          href={`/dashboard/events/${event.id}/registrations`}
-          aria-label={interpolate(t.events.viewRegistrations, { name: title })}
-          title={t.events.registrations}
-          className={buttonVariants({ variant: 'ghost', size: 'icon' })}
+    <div className='flex justify-end'>
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger
+          render={
+            <Button variant='ghost' size='icon' aria-label={`${t.common.openMenu}: ${title}`} />
+          }
         >
-          <Icons.teams className='h-4 w-4' />
-        </Link>
-      )}
-      <Link
-        href={`/dashboard/events/${event.id}`}
-        aria-label={interpolate(t.common.editItem, { name: title })}
-        className={buttonVariants({ variant: 'ghost', size: 'icon' })}
-      >
-        <Icons.edit className='h-4 w-4' />
-      </Link>
-      <Button
-        variant='ghost'
-        size='icon'
-        aria-label={interpolate(t.common.deleteItem, { name: title })}
-        onClick={() => setDeleteOpen(true)}
-      >
-        <Icons.trash className='h-4 w-4' />
-      </Button>
+          <Icons.ellipsis className='h-4 w-4' />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align='end' className='w-52'>
+          <DropdownMenuGroup>
+            {can(PERMISSIONS.eventRegistrationRead) && (
+              <DropdownMenuItem
+                render={
+                  <Link
+                    href={`/dashboard/events/${event.id}/registrations`}
+                    aria-label={t.events.registrations}
+                  />
+                }
+              >
+                <Icons.teams className='mr-2 h-4 w-4' /> {t.events.registrations}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem
+              render={
+                <Link href={`/dashboard/events/${event.id}`} aria-label={t.events.editEvent} />
+              }
+            >
+              <Icons.edit className='mr-2 h-4 w-4' /> {t.events.editEvent}
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuGroup>
+            <DropdownMenuItem variant='destructive' onClick={() => setDeleteOpen(true)}>
+              <Icons.trash className='mr-2 h-4 w-4' /> {t.common.delete}
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <AlertModal
         isOpen={deleteOpen}
         onClose={() => setDeleteOpen(false)}

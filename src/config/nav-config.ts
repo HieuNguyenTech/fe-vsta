@@ -71,17 +71,19 @@ export const getNavGroups = (t: DashboardDictionary['nav']): NavGroup[] => [
         title: t.events,
         url: '/dashboard/events',
         icon: 'calendar',
-        access: { permission: PERMISSIONS.eventManage },
+        // No permission of its own: the group is shown when one of its pages is.
         items: [
           {
             title: t.allEvents,
             url: '/dashboard/events',
-            shortcut: ['s', 'k']
+            shortcut: ['s', 'k'],
+            access: { permission: PERMISSIONS.eventManage }
           },
           {
-            title: t.categories,
-            url: '/dashboard/events/categories',
-            shortcut: ['d', 's']
+            title: t.registrations,
+            url: '/dashboard/events/registrations',
+            shortcut: ['d', 's'],
+            access: { permission: PERMISSIONS.eventRegistrationRead }
           }
         ]
       }
@@ -107,6 +109,14 @@ export const getNavGroups = (t: DashboardDictionary['nav']): NavGroup[] => [
         access: { permission: PERMISSIONS.memberRead }
       },
       {
+        title: t.branches,
+        url: '/dashboard/branches',
+        icon: 'building',
+        shortcut: ['c', 'h'],
+        items: [],
+        access: { permission: PERMISSIONS.memberRead }
+      },
+      {
         title: t.contacts,
         url: '/dashboard/contacts',
         icon: 'mail',
@@ -125,7 +135,14 @@ export const getNavGroups = (t: DashboardDictionary['nav']): NavGroup[] => [
         icon: 'sprout',
         shortcut: ['g', 'c'],
         items: [],
-        access: { permission: PERMISSIONS.varietyRead }
+        access: { permission: PERMISSIONS.productRead }
+      },
+      {
+        title: t.productCategories,
+        url: '/dashboard/product-categories',
+        icon: 'list',
+        items: [],
+        access: { permission: PERMISSIONS.productRead }
       }
     ]
   },
@@ -155,6 +172,26 @@ export const getNavGroups = (t: DashboardDictionary['nav']): NavGroup[] => [
         shortcut: ['s', 's'],
         items: [],
         access: { permission: PERMISSIONS.settingsManage }
+      }
+    ]
+  }
+];
+
+export const getPortalNavGroups = (t: DashboardDictionary['portal']): NavGroup[] => [
+  {
+    label: '',
+    items: [
+      {
+        title: t.tabs.profile,
+        url: '/portal',
+        icon: 'user',
+        items: []
+      },
+      {
+        title: t.tabs.varieties,
+        url: '/portal/varieties',
+        icon: 'sprout',
+        items: []
       }
     ]
   }

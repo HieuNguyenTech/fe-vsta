@@ -28,11 +28,17 @@ export async function ContentPage({
   section,
   page,
   article,
+  intro,
+  standalone,
   children
 }: {
   section: MenuGroup;
   page?: MenuPage;
   article?: Article;
+  /** A line under the title, for pages built from code rather than from a CMS article. */
+  intro?: string;
+  /** Hides the section menu and the link to the next page, for a page that is a tool of its own. */
+  standalone?: boolean;
   children?: React.ReactNode;
 }) {
   const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
@@ -71,7 +77,7 @@ export async function ContentPage({
   }
 
   const items = section.items ?? [];
-  const hasSidebar = Boolean(page) && items.length > 0;
+  const hasSidebar = Boolean(page) && !standalone && items.length > 0;
   const currentIndex = items.findIndex((item) => item.href === page?.href);
 
   return (
@@ -101,6 +107,9 @@ export async function ContentPage({
               <h1 className='text-2xl/[1.3] font-bold break-words text-vsta-fg-950 lg:text-[32px]/[1.3]'>
                 {title}
               </h1>
+              {intro && !article?.description && (
+                <p className='text-[17px]/[1.65] break-words text-vsta-fg-800'>{intro}</p>
+              )}
               {article?.description && (
                 <p className='text-[17px]/[1.65] break-words text-vsta-fg-950'>
                   {article.description}
@@ -154,7 +163,7 @@ export async function ContentPage({
               ))}
           </article>
 
-          {currentIndex >= 0 && (
+          {currentIndex >= 0 && !standalone && (
             <PagePager
               previous={items[currentIndex - 1]}
               next={items[currentIndex + 1]}
@@ -167,13 +176,16 @@ export async function ContentPage({
   );
 }
 
-async function Breadcrumbs({
+export async function Breadcrumbs({
   section,
+  page,
   title,
   tone
 }: {
   /** Absent when the current page is the section itself. */
   section?: MenuGroup;
+  /** Optional page link between the section and the current item. */
+  page?: MenuPage;
   title: string;
   tone: 'dark' | 'light';
 }) {
@@ -208,6 +220,14 @@ async function Breadcrumbs({
             {separator}
             <Link href={section.href} className={linkClass}>
               {section.mobileLabel ?? section.label}
+            </Link>
+          </li>
+        )}
+        {page && (
+          <li className='flex items-center gap-2'>
+            {separator}
+            <Link href={page.href} className={linkClass}>
+              {page.label}
             </Link>
           </li>
         )}

@@ -5,7 +5,7 @@ import { backendFetch } from '@/features/auth/server/backend';
 import { ACCESS_COOKIE } from '@/features/auth/server/cookies';
 import type { Locale } from '@/i18n/config';
 import type { ApiResponse, PaginatedResponse } from '@/lib/api-client';
-import type { EventCategory, EventDetail, EventSummary } from './api/types';
+import type { EventDetail, EventSummary } from './api/types';
 
 export const EVENTS_PER_PAGE = 10;
 
@@ -29,28 +29,16 @@ export async function getManagedEventTitle(id: string) {
 }
 
 /** The events that have not ended, the earliest first. */
-export async function getUpcomingEvents(query: {
-  page?: number;
-  limit?: number;
-  categoryId?: string;
-}) {
+export async function getUpcomingEvents(query: { page?: number; limit?: number }) {
   const params = new URLSearchParams({
     page: String(query.page ?? 1),
     limit: String(query.limit ?? EVENTS_PER_PAGE),
     from: new Date().toISOString()
   });
-  if (query.categoryId) params.set('categoryId', query.categoryId);
   const response = await read(`/events?${params}`);
   if (!response.ok) throw new Error(`Cannot load the events (${response.status})`);
   return (await response.json()) as PaginatedResponse<EventSummary>;
 }
-
-/** Throws when the backend cannot answer. Fetched once per request. */
-export const getPublicEventCategories = cache(async (): Promise<EventCategory[]> => {
-  const response = await read('/event-categories');
-  if (!response.ok) throw new Error(`Cannot load the event categories (${response.status})`);
-  return ((await response.json()) as ApiResponse<EventCategory[]>).data;
-});
 
 /** `null` when no published event has this slug. */
 export const getPublicEvent = cache(

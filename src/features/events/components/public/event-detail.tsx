@@ -72,28 +72,16 @@ export async function EventDetailPage({ event }: { event: EventDetail }) {
               ))}
             </ol>
           </nav>
-          {(event.category || event.registrationOpen) && (
+          {event.registrationOpen && (
             <p className='flex flex-wrap gap-2'>
-              {event.category && (
-                <span
-                  className={cn(
-                    badgeClass,
-                    'border-vsta-accent-600 bg-vsta-accent-400/30 text-vsta-fg-950'
-                  )}
-                >
-                  {event.category.name[locale]}
-                </span>
-              )}
-              {event.registrationOpen && (
-                <span
-                  className={cn(
-                    badgeClass,
-                    'border-vsta-primary-400 bg-vsta-primary-100 text-vsta-primary-900'
-                  )}
-                >
-                  {text.open}
-                </span>
-              )}
+              <span
+                className={cn(
+                  badgeClass,
+                  'border-vsta-primary-400 bg-vsta-primary-100 text-vsta-primary-900'
+                )}
+              >
+                {text.open}
+              </span>
             </p>
           )}
           <h1 className='max-w-[720px] text-2xl/[1.3] font-bold break-words text-vsta-fg-950 lg:text-[32px]/[1.3]'>

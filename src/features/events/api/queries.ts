@@ -1,27 +1,24 @@
 import { keepPreviousData, mutationOptions, queryOptions } from '@tanstack/react-query';
 import {
   createEvent,
-  createEventCategory,
   deleteEvent,
-  deleteEventCategory,
   deleteRegistration,
   getEvent,
-  getEventCategories,
   getEvents,
+  getRegistrationEvents,
   getRegistrations,
   getSpeakerOptions,
   setEventStatus,
   setRegistrationStatus,
   submitRegistration,
   updateEvent,
-  updateEventCategory,
   uploadEventImage
 } from './service';
 import type {
-  EventCategoryPayload,
   EventFilters,
   EventPayload,
   EventStatus,
+  RegistrationEventFilters,
   RegistrationFilters,
   RegistrationPayload,
   RegistrationStatus
@@ -53,6 +50,12 @@ export const eventQueries = {
     queryOptions({
       queryKey: [...eventQueries.all(), 'registrations', eventId, filters] as const,
       queryFn: () => getRegistrations(eventId, filters),
+      placeholderData: keepPreviousData
+    }),
+  registrationEvents: (filters: RegistrationEventFilters) =>
+    queryOptions({
+      queryKey: [...eventQueries.all(), 'registration-events', filters] as const,
+      queryFn: () => getRegistrationEvents(filters),
       placeholderData: keepPreviousData
     })
 };
@@ -92,20 +95,4 @@ export const eventMutations = {
       mutationFn: ({ eventId, id }: { eventId: string; id: string }) =>
         deleteRegistration(eventId, id)
     })
-};
-
-export const eventCategoryQueries = {
-  all: () => ['event-categories'] as const,
-  list: () => queryOptions({ queryKey: eventCategoryQueries.all(), queryFn: getEventCategories })
-};
-
-export const eventCategoryMutations = {
-  create: () =>
-    mutationOptions({ mutationFn: (data: EventCategoryPayload) => createEventCategory(data) }),
-  update: () =>
-    mutationOptions({
-      mutationFn: ({ id, values }: { id: string; values: EventCategoryPayload }) =>
-        updateEventCategory(id, values)
-    }),
-  delete: () => mutationOptions({ mutationFn: (id: string) => deleteEventCategory(id) })
 };

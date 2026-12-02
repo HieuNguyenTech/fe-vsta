@@ -1,19 +1,23 @@
-export const CROP_GROUPS = ['rice', 'maize', 'vegetable', 'fruit', 'legume', 'other'] as const;
 export const CIRCULATION_FORMS = ['recognised', 'self_declared', 'protected'] as const;
 export const VALIDITIES = ['valid', 'expired'] as const;
 export const REVIEW_STATUSES = ['pending', 'approved', 'rejected'] as const;
 
-export type CropGroup = (typeof CROP_GROUPS)[number];
 export type CirculationForm = (typeof CIRCULATION_FORMS)[number];
 export type Validity = (typeof VALIDITIES)[number];
 export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
+/** A draft is the owner's until they submit it; the office reviews the other three. */
+export type VarietyStatus = ReviewStatus | 'draft';
 
 /** What the website shows. */
 export type Variety = {
   id: string;
+  categoryId: string;
+  /** In the lists of the office and the website. */
+  categoryName?: string;
   name: string;
+  /** Name of the member who owns it, on the website. */
+  ownerName?: string;
   code: string;
-  cropGroup: CropGroup;
   species: string;
   form: CirculationForm;
   author?: string;
@@ -33,16 +37,22 @@ export type ReviewedVariety = Variety & {
   memberId: string;
   /** In the lists of the office. */
   ownerName?: string;
-  status: ReviewStatus;
+  status: VarietyStatus;
   rejectReason?: string;
   revision: number;
   updatedAt: string;
 };
 
+export type ProductCategory = {
+  id: string;
+  name: string;
+  description?: string;
+};
+
 export type VarietyPayload = {
+  categoryId: string;
   name: string;
   code: string;
-  cropGroup: CropGroup;
   species: string;
   form: CirculationForm;
   author: string;
@@ -57,7 +67,11 @@ export type VarietyPayload = {
   removeDocument?: boolean;
 };
 
-export type VarietyFilters = { page: number; limit: number; status?: ReviewStatus };
+export type VarietyFilters = {
+  page: number;
+  limit: number;
+  status?: ReviewStatus;
+};
 
 export type VarietyReview = {
   id: string;

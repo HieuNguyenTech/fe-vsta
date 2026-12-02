@@ -644,3 +644,18 @@
     -webkit-text-fill-color: currentColor;
   }
 }
+
+@keyframes logo-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .logo-marquee-track {
+    animation: logo-marquee 30s linear infinite;
+  }
+  .logo-marquee:hover .logo-marquee-track {
+    animation-play-state: paused;
+  }
+}

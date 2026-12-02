@@ -11,6 +11,8 @@ import { RadioGroupField } from '@/components/forms/fields/radio-group-field';
 import { SliderField } from '@/components/forms/fields/slider-field';
 import { ComboboxField } from '@/components/forms/fields/combobox-field';
 import { DatePickerField, DateRangeField } from '@/components/forms/fields/date-picker-field';
+import { DateInputField } from '@/components/forms/fields/date-input-field';
+import { TimeInputField } from '@/components/forms/fields/time-input-field';
 import { OtpField } from '@/components/forms/fields/otp-field';
 import { ColorField } from '@/components/forms/fields/color-field';
 import { FileUploadField } from '@/components/forms/fields/file-upload-field';
@@ -49,6 +51,8 @@ export const { useAppForm, withForm, withFieldGroup } = createFormHook({
     ComboboxField,
     DatePickerField,
     DateRangeField,
+    DateInputField,
+    TimeInputField,
     OtpField,
     ColorField,
     FileUploadField,

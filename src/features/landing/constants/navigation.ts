@@ -58,7 +58,13 @@ function toGroup(id: SectionId, text: MenuText, locale: Locale, backend: MenuPag
 export function getMenu(text: MenuText, locale: Locale, backend: MenuPages): MenuGroup[] {
   return [
     { label: text.home.label, href: localePath(locale) },
-    ...SECTION_IDS.map((id) => toGroup(id, text, locale, backend))
+    ...SECTION_IDS.map((id) => {
+      const group = toGroup(id, text, locale, backend);
+      // The variety lookup is one page in the menu; its other pages are filters of it.
+      return id === 'varieties'
+        ? { ...group, href: localePath(locale, 'varieties.byName'), items: undefined }
+        : group;
+    })
   ];
 }
 

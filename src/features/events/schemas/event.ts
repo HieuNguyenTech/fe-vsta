@@ -1,4 +1,5 @@
 import type { DashboardDictionary } from '@/i18n/dashboard/config';
+import { DATE_TIME_VALUE_PATTERN, DATE_VALUE_PATTERN, TIME_VALUE_PATTERN } from '@/lib/date-input';
 import * as z from 'zod';
 
 const localized = <T extends z.ZodType>(schema: T) => z.object({ vi: schema, en: schema });
@@ -25,16 +26,15 @@ export function getEventSchema(t: DashboardDictionary['validation']) {
 
   return z
     .object({
-      categoryId: z.string().min(1, t.categoryRequired),
       status: z.enum(['draft', 'published']),
       title: localized(requiredText(t.titleRequired)),
       slug: localized(slug),
       description: localized(description),
       content: localized(z.string().max(100000, t.contentTooLong)),
       coverImageUrl: z.string(),
-      /** Values of `datetime-local` inputs, in Vietnam time. */
-      startAt: z.string().min(1, t.dateTimeRequired),
-      endAt: z.string().min(1, t.dateTimeRequired),
+      /** `YYYY-MM-DDTHH:mm`, in Vietnam time. */
+      startAt: z.string().regex(DATE_TIME_VALUE_PATTERN, t.dateTimeRequired),
+      endAt: z.string().regex(DATE_TIME_VALUE_PATTERN, t.dateTimeRequired),
       venue: localized(caption),
       city: localized(caption),
       organizer: localized(caption),
@@ -42,7 +42,7 @@ export function getEventSchema(t: DashboardDictionary['validation']) {
       agenda: z
         .array(
           z.object({
-            time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, t.timeRequired),
+            time: z.string().regex(TIME_VALUE_PATTERN, t.timeRequired),
             title: localized(requiredText(t.titleRequired))
           })
         )
@@ -58,8 +58,10 @@ export function getEventSchema(t: DashboardDictionary['validation']) {
         .max(MAX_ITEMS, t.maxEventItems),
       registrationEnabled: z.boolean(),
       registrationNote: localized(description),
-      /** `YYYY-MM-DD`, or empty for none. */
-      registrationDeadline: z.string(),
+      /** `YYYY-MM-DD`, or empty for none. An unfinished date must not be saved as none. */
+      registrationDeadline: z
+        .string()
+        .refine((value) => value === '' || DATE_VALUE_PATTERN.test(value), t.dateInvalid),
       /** Empty for no limit. */
       capacity: z
         .number({ error: capacityError })
@@ -68,28 +70,14 @@ export function getEventSchema(t: DashboardDictionary['validation']) {
         .max(100000, capacityError)
         .optional()
     })
-    .refine((value) => !value.startAt || !value.endAt || value.endAt >= value.startAt, {
-      path: ['endAt'],
-      message: t.endBeforeStart
-    });
+    .refine(
+      ({ startAt, endAt }) =>
+        // Unfinished dates are reported by their own fields.
+        !DATE_TIME_VALUE_PATTERN.test(startAt) ||
+        !DATE_TIME_VALUE_PATTERN.test(endAt) ||
+        endAt >= startAt,
+      { path: ['endAt'], message: t.endBeforeStart }
+    );
 }
 
 export type EventFormValues = z.infer<ReturnType<typeof getEventSchema>>;
-
-export function getEventCategorySchema(t: DashboardDictionary['validation']) {
-  const { requiredText, slug } = getFields(t);
-  // The form counts positions from 1; the backend stores them from 0 (0–100000).
-  const orderError = t.orderRange;
-
-  return z.object({
-    name: localized(requiredText(t.nameRequired)),
-    slug: localized(slug),
-    order: z
-      .number({ error: orderError })
-      .int(orderError)
-      .min(1, orderError)
-      .max(100001, orderError)
-  });
-}
-
-export type EventCategoryFormValues = z.infer<ReturnType<typeof getEventCategorySchema>>;

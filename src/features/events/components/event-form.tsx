@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import * as z from 'zod';
 import { countLocaleErrors, LocaleTabsList } from '@/components/forms/locale-tabs-list';
@@ -16,7 +16,7 @@ import { LOCALES, type Locale } from '@/i18n/config';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
 import { useAppForm } from '@/lib/form';
-import { eventCategoryQueries, eventMutations, eventQueries } from '../api/queries';
+import { eventMutations, eventQueries } from '../api/queries';
 import type { EventDetail, EventPayload } from '../api/types';
 import { getEventSchema } from '../schemas/event';
 import { fromVietnamInput } from '../utils/format';
@@ -31,9 +31,8 @@ export function EventForm({ event }: { event?: EventDetail }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [lang, setLang] = useState<Locale>(LOCALES[0]);
-  const categories = useQuery(eventCategoryQueries.list());
   const formRef = useRef<HTMLFormElement>(null);
-  const { locale: uiLocale, t } = useDashboardI18n();
+  const { t } = useDashboardI18n();
   const eventSchema = getEventSchema(t.validation);
   // Optional: the form values have no key for an image until a file is chosen.
   const formSchema = eventSchema.safeExtend({
@@ -169,24 +168,6 @@ export function EventForm({ event }: { event?: EventDetail }) {
                   )}
                 </form.Subscribe>
                 <form.AppField
-                  name='categoryId'
-                  children={(field) => (
-                    <field.ComboboxField
-                      label={t.events.category}
-                      required
-                      placeholder={
-                        categories.isPending ? t.common.loading : t.events.selectCategory
-                      }
-                      searchPlaceholder={t.events.searchCategory}
-                      emptyMessage={categories.error?.message ?? t.events.noCategory}
-                      options={(categories.data ?? []).map((category) => ({
-                        value: category.id,
-                        label: category.name[uiLocale]
-                      }))}
-                    />
-                  )}
-                />
-                <form.AppField
                   name='status'
                   children={(field) => (
                     <field.ComboboxField
@@ -203,15 +184,15 @@ export function EventForm({ event }: { event?: EventDetail }) {
                 <form.AppField
                   name='startAt'
                   children={(field) => (
-                    <field.TextField label={t.events.startAt} type='datetime-local' required />
+                    <field.DateInputField label={t.events.startAt} withTime required />
                   )}
                 />
                 <form.AppField
                   name='endAt'
                   children={(field) => (
-                    <field.TextField
+                    <field.DateInputField
                       label={t.events.endAt}
-                      type='datetime-local'
+                      withTime
                       required
                       description={t.events.timeHint}
                     />
@@ -239,9 +220,8 @@ export function EventForm({ event }: { event?: EventDetail }) {
                 <form.AppField
                   name='registrationDeadline'
                   children={(field) => (
-                    <field.TextField
+                    <field.DateInputField
                       label={t.events.deadline}
-                      type='date'
                       description={t.events.deadlineHint}
                     />
                   )}
