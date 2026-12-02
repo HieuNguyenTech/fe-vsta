@@ -14,12 +14,15 @@ import { useAppForm } from '@/lib/form';
 import { settingsMutations } from '../api/queries';
 import type { MailSettings } from '../api/types';
 import { createMailSchema, type MailValues } from '../schemas/settings';
+import { AppPasswordGuide } from './app-password-guide';
+import { MailPasswordField } from './mail-password-field';
 import { useSaveHandlers } from './use-save-handlers';
 
 export function MailSettingsForm({ mail }: { mail: MailSettings }) {
   const { t } = useDashboardI18n();
   const labels = t.settings.mail;
   const save = useMutation({ ...settingsMutations.mail(), ...useSaveHandlers() });
+  const [editingPassword, setEditingPassword] = useState(false);
 
   const defaultValues: MailValues = {
     host: mail.host ?? '',
@@ -37,6 +40,7 @@ export function MailSettingsForm({ mail }: { mail: MailSettings }) {
         // An empty password keeps the saved one.
         await save.mutateAsync({ ...value, password: value.password || undefined });
         form.setFieldValue('password', '');
+        setEditingPassword(false);
       } catch {
         // Reported by `onError`; the form keeps its values.
       }
@@ -73,19 +77,31 @@ export function MailSettingsForm({ mail }: { mail: MailSettings }) {
             name='user'
             children={(field) => <field.TextField label={labels.user} autoComplete='off' />}
           />
-          <form.AppField
-            name='password'
-            children={(field) => (
-              <field.TextField
-                label={labels.password}
-                description={mail.hasPassword ? labels.passwordSaved : labels.passwordHint}
-                type='password'
-                // Not the password of the signed-in user: the browser must not fill it in.
-                autoComplete='new-password'
-                placeholder={mail.hasPassword ? '••••••••' : undefined}
+          {/* The same rule as the server: a saved password belongs to one server and account. */}
+          <form.Subscribe
+            selector={({ values }) =>
+              mail.hasPassword &&
+              values.host.trim() !== '' &&
+              values.user.trim() !== '' &&
+              (values.host.trim() !== (mail.host ?? '') ||
+                values.port !== mail.port ||
+                values.user.trim() !== (mail.user ?? ''))
+            }
+            children={(mustReenter) => (
+              <form.AppField
+                name='password'
+                children={() => (
+                  <MailPasswordField
+                    hasPassword={mail.hasPassword}
+                    mustReenter={mustReenter}
+                    editing={editingPassword}
+                    onEditingChange={setEditingPassword}
+                  />
+                )}
               />
             )}
           />
+          <AppPasswordGuide />
           <form.AppField
             name='from'
             children={(field) => (

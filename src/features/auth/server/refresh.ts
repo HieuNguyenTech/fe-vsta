@@ -13,8 +13,13 @@ export type RefreshResult =
 const REUSE_MS = 30_000;
 
 // A refresh token works only once, so requests arriving together must share one call.
-// This map is per process: several frontend instances need sticky sessions or a shared store.
-const pending = new Map<string, Promise<RefreshResult>>();
+// On `globalThis` because the proxy and the route handlers are bundled apart, and each would
+// otherwise get its own map. It is per process: several frontend instances need sticky sessions
+// or a shared store.
+const shared = globalThis as typeof globalThis & {
+  pendingRefreshes?: Map<string, Promise<RefreshResult>>;
+};
+const pending: Map<string, Promise<RefreshResult>> = (shared.pendingRefreshes ??= new Map());
 
 async function requestRefresh(
   refreshToken: string,

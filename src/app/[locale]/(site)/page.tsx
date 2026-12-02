@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { EventsMembers } from '@/features/landing/components/events-members';
 import { HeroSlider } from '@/features/landing/components/hero-slider';
+import { LogoCarousel } from '@/features/landing/components/logo-carousel';
 import { LookupAndAbout } from '@/features/landing/components/lookup-and-about';
 import { LookupLegal } from '@/features/landing/components/lookup-legal';
 import { NewsBoard } from '@/features/landing/components/news-board';
@@ -44,6 +45,7 @@ export default async function HomePage() {
       <h1 className='sr-only'>{t.home.meta.title}</h1>
       <HeroSlider />
       <StatsStrip />
+      <LogoCarousel />
       <NewsBoard />
       <LookupAndAbout />
       <LookupLegal />

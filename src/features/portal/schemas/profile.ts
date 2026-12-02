@@ -2,27 +2,23 @@ import * as z from 'zod';
 
 type Messages = { invalidEmail: string; invalidUrl: string; invalidNumber: string };
 
+/** One text per website language. */
+const localized = z.object({ vi: z.string(), en: z.string() });
+
 /** Every field may be left empty. */
 export function createProfileSchema(messages: Messages) {
-  const count = z
-    .number()
-    .int(messages.invalidNumber)
-    .min(0, messages.invalidNumber)
-    .max(100000, messages.invalidNumber)
-    .optional();
-
   return z.object({
-    activity: z.string(),
-    about: z.string(),
-    address: z.string(),
+    activity: localized,
+    about: localized,
+    address: localized,
     website: z.union([z.literal(''), z.url({ protocol: /^https?$/, error: messages.invalidUrl })]),
     publicEmail: z.union([z.literal(''), z.email(messages.invalidEmail)]),
     publicPhone: z.string(),
-    representative: z.string(),
-    representativeTitle: z.string(),
-    circulatingCount: count,
-    protectedCount: count,
-    agentProvinceCount: count
+    representatives: z.array(
+      z.object({ name: z.string(), title: localized, image: z.string().optional() })
+    ),
+    profileImage: z.string().optional(),
+    logo: z.string().optional()
   });
 }
 

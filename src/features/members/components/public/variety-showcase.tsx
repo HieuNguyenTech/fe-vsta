@@ -59,7 +59,7 @@ export function VarietyShowcase({ varieties, owner }: { varieties: Variety[]; ow
             className='flex flex-col gap-3 rounded-[8px] border border-vsta-bg-300 bg-vsta-bg-50 p-4'
           >
             <div className='flex flex-wrap items-center justify-between gap-2'>
-              <Badge variant='valid'>{t.cropGroups[variety.cropGroup]}</Badge>
+              <Badge variant='valid'>{variety.categoryName}</Badge>
               <Badge variant={variety.form === 'self_declared' ? 'dark' : 'valid'}>
                 {t.forms[variety.form]}
               </Badge>
@@ -108,7 +108,7 @@ export function VarietyShowcase({ varieties, owner }: { varieties: Variety[]; ow
               <div className='flex items-start justify-between gap-4'>
                 <div className='flex min-w-0 flex-col gap-2'>
                   <div className='flex flex-wrap gap-2'>
-                    <Badge variant='valid'>{t.cropGroups[selected.cropGroup]}</Badge>
+                    <Badge variant='valid'>{selected.categoryName}</Badge>
                     <Badge variant={selected.validity === 'valid' ? 'valid' : 'expired'}>
                       {t.validities[selected.validity]}
                     </Badge>

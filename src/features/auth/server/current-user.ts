@@ -5,7 +5,7 @@ import { cache } from 'react';
 import { hasPermissions } from '../permissions';
 import type { CurrentUser } from '../types';
 import { backendFetch } from './backend';
-import { ACCESS_COOKIE } from './cookies';
+import { ACCESS_COOKIE, PATH_HEADER, REFRESH_COOKIE } from './cookies';
 
 /** The signed-in user, or null. Fetched once per request. */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
@@ -23,8 +23,13 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 
 export async function requireUser() {
   const user = await getCurrentUser();
-  if (!user) redirect('/login');
-  return user;
+  if (user) return user;
+
+  // The access token was rejected, or the proxy could not renew it: the session may still be
+  // fine, so only a failed renewal leads to the login page.
+  if (!(await cookies()).has(REFRESH_COOKIE)) redirect('/login');
+  const path = (await headers()).get(PATH_HEADER) ?? '/dashboard';
+  redirect(`/api/auth/renew?next=${encodeURIComponent(path)}`);
 }
 
 /** For pages: pass the result to `<PageContainer access={...}>`. */

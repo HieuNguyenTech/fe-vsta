@@ -148,7 +148,7 @@ export function SiteHeader() {
 
       <nav
         aria-label={t.common.header.mainMenu}
-        className='sticky top-0 z-40 bg-vsta-primary-700 max-lg:hidden'
+        className='sticky top-0 z-40 bg-vsta-primary-600 max-lg:hidden'
       >
         <div className={containerClass}>
           <ul ref={menuRef} className='flex items-center justify-between'>

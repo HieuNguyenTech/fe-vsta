@@ -67,5 +67,55 @@
         "book": "Sách kỷ niệm 75 năm ngành trồng trọt Việt Nam."
       }
     }
-  }
+  },
+  "galleryEmpty": "Chưa có ảnh nào.",
+  "galleryIntro": "Hình ảnh hoạt động, sự kiện và những khoảnh khắc đáng nhớ của Hiệp hội.",
+  "galleryPrevious": "Ảnh trước",
+  "galleryNext": "Ảnh sau",
+  "galleryClose": "Đóng",
+  "galleryPhoto": "Ảnh",
+  "galleryPreviousPage": "Trang trước",
+  "galleryNextPage": "Trang sau",
+  "videosIntro": "Các video phóng sự về hoạt động và sự kiện của Hiệp hội.",
+  "videosEmpty": "Chưa có video nào.",
+  "videoPrevious": "Video trước",
+  "videoNext": "Video sau",
+  "videoWord": "Video",
+  "videoOpenLink": "Mở video",
+  "videoTypes": {
+    "report": "Phóng sự",
+    "event": "Sự kiện",
+    "technical": "Hướng dẫn kỹ thuật",
+    "training": "Đào tạo - tập huấn",
+    "other": "Khác"
+  },
+  "videoTypeAll": "Tất cả",
+  "videoTypeFilter": "Lọc theo loại",
+  "publicationsIntro": "Kỷ yếu, báo cáo, tài liệu hội thảo và ấn phẩm của Hiệp hội, đọc trực tuyến hoặc tải về.",
+  "publicationsEmpty": "Chưa có ấn phẩm nào.",
+  "publicationKindAll": "Tất cả",
+  "publicationKindFilter": "Lọc theo loại ấn phẩm",
+  "publicationKinds": {
+    "yearbook": "Kỷ yếu",
+    "report": "Báo cáo",
+    "conference": "Tài liệu hội thảo",
+    "technical": "Tài liệu kỹ thuật",
+    "reference": "Tài liệu tra cứu",
+    "special": "Ấn phẩm đặc biệt"
+  },
+  "publicationPages": "{count} trang",
+  "publicationReadOnline": "Đọc trực tuyến",
+  "publicationDownloadPdf": "Tải PDF",
+  "publicationDownloadPdfLong": "Tải bản PDF",
+  "publicationViewDetail": "Xem chi tiết",
+  "publicationAboutEyebrow": "Giới thiệu",
+  "publicationAbout": "Về ấn phẩm",
+  "publicationToc": "Mục lục",
+  "publicationExcerptsEyebrow": "Trích đoạn",
+  "publicationExcerptsTitle": "Những trang tiêu biểu",
+  "publicationReaderEyebrow": "Đọc trực tuyến",
+  "publicationReaderTitle": "Trình đọc",
+  "publicationFullscreen": "Mở file PDF ở cửa sổ mới",
+  "publicationRelatedEyebrow": "Gợi ý",
+  "publicationRelatedTitle": "Ấn phẩm liên quan"
 }

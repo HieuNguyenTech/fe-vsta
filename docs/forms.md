@@ -99,6 +99,8 @@ All render inside `form.AppField` as `field.XxxField`; every one takes
 | `ComboboxField` | `string` | Searchable select (Popover + Command) |
 | `DatePickerField` | `Date \| undefined` | Popover + Calendar, `disabledDates` |
 | `DateRangeField` | `DateRange \| undefined` | Two-month range calendar |
+| `DateInputField` | `string` | Typed date + calendar, `withTime` for hours and minutes. `YYYY-MM-DD[THH:mm]`; unfinished text stays in the value, so validate it with the patterns in `@/lib/date-input` |
+| `TimeInputField` | `string` | Typed 24-hour time + hour/minute lists. `HH:mm`; validate with `TIME_VALUE_PATTERN` |
 | `OtpField` | `string` | 6-digit code (3 + 3) |
 | `ColorField` | `string` | Native picker + hex input |
 | `FileUploadField` | `File[]` | Wraps `FileUploader`, `maxSize`/`maxFiles` |

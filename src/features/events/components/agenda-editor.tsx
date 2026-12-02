@@ -44,7 +44,7 @@ export const AgendaEditor = withForm({
                       <form.AppField
                         name={`agenda[${index}].time`}
                         children={(field) => (
-                          <field.TextField label={t.events.agendaTime} type='time' required />
+                          <field.TimeInputField label={t.events.agendaTime} required />
                         )}
                       />
                       {LOCALES.map((locale) => (

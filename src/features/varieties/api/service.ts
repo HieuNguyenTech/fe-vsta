@@ -1,9 +1,15 @@
 import { apiClient, type ApiResponse, type PaginatedResponse } from '@/lib/api-client';
 import { fileToBase64 } from '@/lib/file-to-base64';
-import type { ReviewedVariety, VarietyFilters, VarietyPayload, VarietyReview } from './types';
+import type {
+  ProductCategory,
+  ReviewedVariety,
+  VarietyFilters,
+  VarietyPayload,
+  VarietyReview
+} from './types';
 
-const OWN = '/member-portal/varieties';
-const MANAGE = '/varieties/manage';
+const OWN = '/member-portal/products';
+const MANAGE = '/products/manage';
 
 export async function getOwnVarieties() {
   return (await apiClient<ApiResponse<ReviewedVariety[]>>(OWN)).data;
@@ -19,20 +25,46 @@ export async function saveOwnVariety({ id, values }: { id?: string; values: Vari
   });
 }
 
+/** Sends a draft to the office. */
+export async function submitOwnVariety(id: string) {
+  await apiClient(`${OWN}/${id}/submit`, { method: 'POST' });
+}
+
 export async function deleteOwnVariety(id: string) {
   await apiClient(`${OWN}/${id}`, { method: 'DELETE' });
 }
 
 export function getManagedVarieties({ page, limit, status }: VarietyFilters) {
-  const query = new URLSearchParams({ page: String(page), limit: String(limit) });
+  const query = new URLSearchParams({
+    page: String(page),
+    limit: String(limit)
+  });
   if (status) query.set('status', status);
   return apiClient<PaginatedResponse<ReviewedVariety>>(`${MANAGE}?${query}`);
 }
 
 export async function reviewVariety({ id, ...review }: VarietyReview) {
-  await apiClient(`${MANAGE}/${id}`, { method: 'PATCH', body: JSON.stringify(review) });
+  await apiClient(`${MANAGE}/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(review)
+  });
 }
 
 export async function deleteVariety(id: string) {
   await apiClient(`${MANAGE}/${id}`, { method: 'DELETE' });
+}
+
+/** The categories are shared by all members. */
+export async function getProductCategories() {
+  return (await apiClient<ApiResponse<ProductCategory[]>>('/member-portal/product-categories'))
+    .data;
+}
+
+export async function createProductCategory(name: string) {
+  return (
+    await apiClient<ApiResponse<ProductCategory>>('/member-portal/product-categories', {
+      method: 'POST',
+      body: JSON.stringify({ name })
+    })
+  ).data;
 }

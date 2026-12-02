@@ -1,0 +1,152 @@
+'use client';
+
+import * as React from 'react';
+import { enUS, vi } from 'react-day-picker/locale';
+import { Icons } from '@/components/icons';
+import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput
+} from '@/components/ui/input-group';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { DEFAULT_TIME, TimeColumns } from '@/components/ui/time-columns';
+import type { Locale } from '@/i18n/config';
+import { useDashboardI18n } from '@/i18n/dashboard/provider';
+import {
+  MAX_YEAR,
+  MIN_YEAR,
+  maskDateText,
+  textToValue,
+  toValue,
+  valueToDate,
+  valueToText,
+  valueToTime,
+  type DateOrder
+} from '@/lib/date-input';
+
+const CALENDAR_LOCALES = { vi, en: enUS };
+const ORDERS: Record<Locale, DateOrder> = { vi: 'dmy', en: 'mdy' };
+
+type DateInputProps = Omit<
+  React.ComponentProps<'input'>,
+  'value' | 'onChange' | 'type' | 'defaultValue'
+> & {
+  /** `YYYY-MM-DD` or `YYYY-MM-DDTHH:mm`; while typing, the unfinished text. */
+  value: string;
+  onValueChange: (value: string) => void;
+  withTime?: boolean;
+};
+
+/**
+ * Date (and time) input that looks the same in every browser: type the digits, or
+ * pick from the calendar.
+ */
+export function DateInput({
+  value,
+  onValueChange,
+  withTime = false,
+  disabled,
+  placeholder,
+  ...props
+}: DateInputProps) {
+  const [open, setOpen] = React.useState(false);
+  const { locale, t } = useDashboardI18n();
+  const labels = t.form.datePicker;
+  const order = ORDERS[locale];
+  const selected = valueToDate(value);
+  const time = valueToTime(value);
+  const datePlaceholder = withTime ? `${labels.date} ${labels.time}` : labels.date;
+
+  const pickDate = (date: Date) => {
+    onValueChange(toValue(date, withTime ? time || DEFAULT_TIME : undefined));
+    // With a time still to choose, the popover stays open.
+    if (!withTime) setOpen(false);
+  };
+
+  return (
+    // As tall as a plain `Input`; the group alone is shorter.
+    <InputGroup className='h-11'>
+      <InputGroupInput
+        {...props}
+        type='text'
+        inputMode='numeric'
+        autoComplete='off'
+        disabled={disabled}
+        placeholder={placeholder ?? datePlaceholder}
+        value={valueToText(value, order)}
+        onChange={(event) => {
+          const { value: text, selectionStart } = event.target;
+          // Reformatting in the middle of the text would move the caret to the end.
+          const atEnd = selectionStart === text.length;
+          onValueChange(textToValue(atEnd ? maskDateText(text, withTime) : text, order, withTime));
+        }}
+      />
+      <InputGroupAddon align='inline-end'>
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger
+            disabled={disabled}
+            render={<InputGroupButton size='icon-xs' aria-label={labels.open} />}
+          >
+            <Icons.calendar />
+          </PopoverTrigger>
+          <PopoverContent className='w-auto gap-0 p-0' align='end'>
+            <div className='flex flex-col sm:flex-row'>
+              <Calendar
+                mode='single'
+                locale={CALENDAR_LOCALES[locale]}
+                captionLayout='dropdown'
+                startMonth={new Date(MIN_YEAR, 0)}
+                endMonth={new Date(MAX_YEAR, 11)}
+                defaultMonth={selected}
+                selected={selected}
+                onSelect={pickDate}
+                // Clicking the selected day again keeps it.
+                required
+                autoFocus
+              />
+              {withTime && (
+                <div className='border-t sm:border-t-0 sm:border-l'>
+                  <TimeColumns
+                    value={time}
+                    onValueChange={(next) => onValueChange(toValue(selected ?? new Date(), next))}
+                  />
+                </div>
+              )}
+            </div>
+            <div className='flex justify-between gap-2 border-t p-2'>
+              <Button
+                type='button'
+                variant='ghost'
+                size='sm'
+                disabled={value === ''}
+                onClick={() => {
+                  onValueChange('');
+                  setOpen(false);
+                }}
+              >
+                {labels.clear}
+              </Button>
+              {withTime ? (
+                <Button type='button' size='sm' onClick={() => setOpen(false)}>
+                  {labels.done}
+                </Button>
+              ) : (
+                <Button
+                  type='button'
+                  variant='ghost'
+                  size='sm'
+                  onClick={() => pickDate(new Date())}
+                >
+                  {labels.today}
+                </Button>
+              )}
+            </div>
+          </PopoverContent>
+        </Popover>
+      </InputGroupAddon>
+    </InputGroup>
+  );
+}

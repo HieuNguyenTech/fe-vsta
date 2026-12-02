@@ -1,7 +1,8 @@
 import * as z from 'zod';
-import { CIRCULATION_FORMS, CROP_GROUPS, MAX_DOCUMENT_SIZE, VALIDITIES } from '../api/types';
+import { DATE_VALUE_PATTERN } from '@/lib/date-input';
+import { CIRCULATION_FORMS, MAX_DOCUMENT_SIZE, VALIDITIES } from '../api/types';
 
-type Messages = { required: string; invalidFile: string };
+type Messages = { required: string; invalidDate: string; invalidFile: string };
 
 export function createVarietySchema(messages: Messages) {
   const required = z.string().trim().min(1, messages.required);
@@ -9,12 +10,15 @@ export function createVarietySchema(messages: Messages) {
   return z.object({
     name: required,
     code: required,
-    cropGroup: z.enum(CROP_GROUPS),
+    categoryId: required,
     species: required,
     form: z.enum(CIRCULATION_FORMS),
     author: z.string(),
     decisionNumber: z.string(),
-    issuedOn: z.string(),
+    /** `YYYY-MM-DD`, or empty for none. */
+    issuedOn: z
+      .string()
+      .refine((value) => value === '' || DATE_VALUE_PATTERN.test(value), messages.invalidDate),
     growthDuration: z.string(),
     averageYield: z.string(),
     region: z.string(),

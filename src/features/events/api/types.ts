@@ -4,15 +4,6 @@ export type { LocalizedText };
 
 export type EventStatus = 'draft' | 'published';
 
-export type EventCategory = {
-  id: string;
-  name: LocalizedText;
-  slug: LocalizedText;
-  order: number;
-};
-
-export type EventCategoryPayload = Omit<EventCategory, 'id'>;
-
 export type AgendaItem = {
   /** `HH:mm` */
   time: string;
@@ -32,7 +23,6 @@ export type SpeakerOption = Speaker & { applicantType: 'organization' | 'individ
 /** An event in a list, without its content. */
 export type EventSummary = {
   id: string;
-  categoryId: string;
   status: EventStatus;
   title: LocalizedText;
   slug: LocalizedText;
@@ -50,8 +40,6 @@ export type EventSummary = {
 };
 
 export type EventDetail = EventSummary & {
-  /** `null` when the category no longer exists. */
-  category: EventCategory | null;
   content: LocalizedText;
   organizer: LocalizedText;
   fee: LocalizedText;
@@ -68,7 +56,6 @@ export type EventDetail = EventSummary & {
 
 export type EventPayload = Pick<
   EventDetail,
-  | 'categoryId'
   | 'status'
   | 'title'
   | 'slug'
@@ -93,7 +80,6 @@ export type EventFilters = {
   page: number;
   limit: number;
   status?: EventStatus;
-  categoryId?: string;
 };
 
 export const REGISTRATION_STATUSES = ['registered', 'cancelled'] as const;
@@ -114,7 +100,20 @@ export type RegistrationFilters = {
   page: number;
   limit: number;
   status?: RegistrationStatus;
+  /** A part of the name, the organisation or the email. */
+  search?: string;
 };
+
+/** An event in the list of registrations, with the seats taken. */
+export type RegistrationEvent = Pick<
+  EventDetail,
+  'id' | 'status' | 'title' | 'startAt' | 'endAt' | 'capacity' | 'registrationOpen'
+> & {
+  /** Seats taken by the registrations that are not cancelled. */
+  registeredCount: number;
+};
+
+export type RegistrationEventFilters = { page: number; limit: number; search?: string };
 
 /** Seats one registration may take. Same limit as the backend. */
 export const MAX_ATTENDEES = 10;

@@ -67,5 +67,55 @@
         "book": "The book marking 75 years of crop production in Vietnam."
       }
     }
-  }
+  },
+  "galleryEmpty": "No photos yet.",
+  "galleryIntro": "Photos of the Association's activities, events and memorable moments.",
+  "galleryPrevious": "Previous photo",
+  "galleryNext": "Next photo",
+  "galleryClose": "Close",
+  "galleryPhoto": "Photo",
+  "galleryPreviousPage": "Previous page",
+  "galleryNextPage": "Next page",
+  "videosIntro": "Report videos on the Association's activities and events.",
+  "videosEmpty": "No videos yet.",
+  "videoPrevious": "Previous video",
+  "videoNext": "Next video",
+  "videoWord": "Video",
+  "videoOpenLink": "Open video",
+  "videoTypes": {
+    "report": "Report",
+    "event": "Event",
+    "technical": "Technical guide",
+    "training": "Training",
+    "other": "Other"
+  },
+  "videoTypeAll": "All",
+  "videoTypeFilter": "Filter by type",
+  "publicationsIntro": "Yearbooks, reports, conference papers and publications of the Association, to read online or download.",
+  "publicationsEmpty": "No publications yet.",
+  "publicationKindAll": "All",
+  "publicationKindFilter": "Filter by kind",
+  "publicationKinds": {
+    "yearbook": "Yearbook",
+    "report": "Report",
+    "conference": "Conference paper",
+    "technical": "Technical document",
+    "reference": "Reference document",
+    "special": "Special publication"
+  },
+  "publicationPages": "{count} pages",
+  "publicationReadOnline": "Read online",
+  "publicationDownloadPdf": "Download PDF",
+  "publicationDownloadPdfLong": "Download the PDF",
+  "publicationViewDetail": "View details",
+  "publicationAboutEyebrow": "About",
+  "publicationAbout": "About this publication",
+  "publicationToc": "Contents",
+  "publicationExcerptsEyebrow": "Excerpts",
+  "publicationExcerptsTitle": "Selected pages",
+  "publicationReaderEyebrow": "Read online",
+  "publicationReaderTitle": "Reader",
+  "publicationFullscreen": "Open the PDF in a new window",
+  "publicationRelatedEyebrow": "More to read",
+  "publicationRelatedTitle": "Related publications"
 }

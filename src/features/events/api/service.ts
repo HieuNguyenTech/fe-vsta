@@ -2,14 +2,14 @@ import { apiClient, ApiError, type ApiResponse, type PaginatedResponse } from '@
 import { PUBLIC_BACKEND_URL } from '@/lib/backend-url';
 import { uploadImage } from '@/lib/upload-image';
 import type {
-  EventCategory,
-  EventCategoryPayload,
   EventDetail,
   EventFilters,
   EventPayload,
   EventRegistration,
   EventStatus,
   EventSummary,
+  RegistrationEvent,
+  RegistrationEventFilters,
   RegistrationFilters,
   RegistrationPayload,
   RegistrationStatus,
@@ -19,12 +19,12 @@ import type {
 const EVENTS = '/events';
 /** Reads events in every status, drafts included. */
 const MANAGE_EVENTS = '/events/manage';
-const CATEGORIES = '/event-categories';
+/** The events with the seats taken, to follow their registrations. */
+const REGISTRATION_EVENTS = '/event-registrations/events';
 
-export function getEvents({ page, limit, status, categoryId }: EventFilters) {
+export function getEvents({ page, limit, status }: EventFilters) {
   const params = new URLSearchParams({ page: String(page), limit: String(limit) });
   if (status) params.set('status', status);
-  if (categoryId) params.set('categoryId', categoryId);
   return apiClient<PaginatedResponse<EventSummary>>(`${MANAGE_EVENTS}?${params}`);
 }
 
@@ -61,27 +61,24 @@ export async function getSpeakerOptions(search: string) {
   return (await apiClient<PaginatedResponse<SpeakerOption>>(path)).data;
 }
 
-export async function getEventCategories() {
-  return (await apiClient<ApiResponse<EventCategory[]>>(CATEGORIES)).data;
-}
-
-export function createEventCategory(payload: EventCategoryPayload) {
-  return apiClient(CATEGORIES, { method: 'POST', body: JSON.stringify(payload) });
-}
-
-export function updateEventCategory(id: string, payload: EventCategoryPayload) {
-  return apiClient(`${CATEGORIES}/${id}`, { method: 'PATCH', body: JSON.stringify(payload) });
-}
-
-export function deleteEventCategory(id: string) {
-  return apiClient(`${CATEGORIES}/${id}`, { method: 'DELETE' });
-}
-
-export function getRegistrations(eventId: string, { page, limit, status }: RegistrationFilters) {
+function registrationParams({ page, limit, status, search }: RegistrationFilters) {
   const params = new URLSearchParams({ page: String(page), limit: String(limit) });
   if (status) params.set('status', status);
+  if (search) params.set('search', search);
+  return params;
+}
+
+export function getRegistrations(eventId: string, filters: RegistrationFilters) {
+  const params = registrationParams(filters);
   const path = `${EVENTS}/${encodeURIComponent(eventId)}/registrations?${params}`;
   return apiClient<PaginatedResponse<EventRegistration>>(path);
+}
+
+export function getRegistrationEvents({ page, limit, search }: RegistrationEventFilters) {
+  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+  if (search) params.set('search', search);
+  const path = `${REGISTRATION_EVENTS}?${params}`;
+  return apiClient<PaginatedResponse<RegistrationEvent>>(path);
 }
 
 export function setRegistrationStatus(eventId: string, id: string, status: RegistrationStatus) {

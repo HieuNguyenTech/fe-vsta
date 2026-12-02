@@ -41,25 +41,23 @@ function useSharedColumns() {
         accessorKey: 'name',
         header: t.common.name,
         enableSorting: false,
-        cell: ({ row }) => (
-          <div className='flex flex-col'>
-            <span className='font-medium'>{row.original.name}</span>
-            <span className='text-muted-foreground text-xs'>
-              {t.members.types[row.original.applicantType]}
-            </span>
-          </div>
-        )
+        cell: ({ row }) => <span className='font-medium'>{row.original.name}</span>
+      },
+      {
+        accessorKey: 'applicantType',
+        header: t.members.type,
+        enableSorting: false,
+        cell: ({ row }) => t.members.types[row.original.applicantType]
       },
       {
         accessorKey: 'email',
-        header: t.members.contact,
-        enableSorting: false,
-        cell: ({ row }) => (
-          <div className='flex flex-col'>
-            <span>{row.original.email}</span>
-            <span className='text-muted-foreground text-xs'>{row.original.phone}</span>
-          </div>
-        )
+        header: t.members.email,
+        enableSorting: false
+      },
+      {
+        accessorKey: 'phone',
+        header: t.members.phone,
+        enableSorting: false
       }
     ],
     [t]

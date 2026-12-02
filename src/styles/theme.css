@@ -8,7 +8,7 @@
   --card-foreground: var(--color-vsta-fg-950);
   --popover: #fff;
   --popover-foreground: var(--color-vsta-fg-950);
-  --primary: var(--color-vsta-primary-700);
+  --primary: #008843;
   --primary-foreground: #fff;
   --secondary: var(--color-vsta-secondary-100);
   --secondary-foreground: var(--color-vsta-primary-900);
@@ -47,8 +47,8 @@
   --card-foreground: var(--color-vsta-bg-100);
   --popover: #16211a;
   --popover-foreground: var(--color-vsta-bg-100);
-  --primary: var(--color-vsta-primary-400);
-  --primary-foreground: var(--color-vsta-primary-900);
+  --primary: #008843;
+  --primary-foreground: #fff;
   --secondary: #1d2b22;
   --secondary-foreground: var(--color-vsta-primary-100);
   --muted: #18231c;

@@ -1,28 +1,47 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { ColumnDef } from '@tanstack/react-table';
 import { toast } from 'sonner';
+import { DataTable } from '@/components/data-table/data-table';
+import { DataTableSkeleton } from '@/components/data-table/data-table-skeleton';
 import { Icons } from '@/components/icons';
 import { AlertModal } from '@/components/modal/alert-modal';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Spinner } from '@/components/ui/spinner';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu';
+import { useDataTable } from '@/hooks/use-data-table';
+import { LOCALE_TAGS } from '@/i18n/config';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
+import type { DataTableFeatures } from '@/lib/data-table-features';
 import { varietyMutations, varietyQueries } from '../api/queries';
 import type { ReviewedVariety } from '../api/types';
-import { VarietyFormSheet } from './variety-form-sheet';
+import { VarietyFileViewer } from './variety-file-viewer';
+import { VarietyFormDialog } from './variety-form-dialog';
 import { VarietyStatusBadge } from './variety-status-badge';
 
 /** The varieties of the signed-in member. */
 export function OwnVarieties() {
-  const { t } = useDashboardI18n();
+  const { locale, t } = useDashboardI18n();
   const queryClient = useQueryClient();
-  // `null` is closed, `'new'` a variety that does not exist yet.
-  const [editing, setEditing] = useState<ReviewedVariety | 'new' | null>(null);
+  const [editing, setEditing] = useState<ReviewedVariety | null>(null);
+  const [viewing, setViewing] = useState<ReviewedVariety | null>(null);
   const [removing, setRemoving] = useState<ReviewedVariety | null>(null);
   const { data, error } = useQuery(varietyQueries.own());
+  const submit = useMutation({
+    ...varietyMutations.submitOwn(),
+    onSuccess: () => toast.success(t.varieties.submitted),
+    onError: (failure) => toast.error(failure.message),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: varietyQueries.all() })
+  });
   const remove = useMutation({
     ...varietyMutations.deleteOwn(),
     onSuccess: () => toast.success(t.varieties.deleted),
@@ -33,67 +52,144 @@ export function OwnVarieties() {
     }
   });
 
+  const columns = useMemo<ColumnDef<DataTableFeatures, ReviewedVariety>[]>(
+    () => [
+      {
+        accessorKey: 'name',
+        header: t.varieties.fields.name,
+        enableSorting: false,
+        cell: ({ row }) => (
+          <div className='flex flex-col'>
+            <span className='font-medium'>{row.original.name}</span>
+            <span className='text-muted-foreground text-xs'>{row.original.code}</span>
+            {row.original.status === 'rejected' && row.original.rejectReason && (
+              <span className='text-destructive text-xs'>
+                {t.varieties.rejectReason}: {row.original.rejectReason}
+              </span>
+            )}
+          </div>
+        )
+      },
+      {
+        accessorKey: 'categoryName',
+        header: t.varieties.fields.category,
+        enableSorting: false
+      },
+      {
+        accessorKey: 'species',
+        header: t.varieties.fields.species,
+        enableSorting: false
+      },
+      {
+        accessorKey: 'form',
+        header: t.varieties.fields.form,
+        enableSorting: false,
+        cell: ({ row }) => t.varieties.forms[row.original.form]
+      },
+      {
+        accessorKey: 'validity',
+        header: t.varieties.fields.validity,
+        enableSorting: false,
+        cell: ({ row }) => t.varieties.validities[row.original.validity]
+      },
+      {
+        accessorKey: 'decisionNumber',
+        header: t.varieties.fields.decisionNumber,
+        enableSorting: false,
+        cell: ({ row }) => row.original.decisionNumber ?? t.common.none
+      },
+      {
+        accessorKey: 'issuedOn',
+        header: t.varieties.fields.issuedOn,
+        enableSorting: false,
+        cell: ({ row }) => row.original.issuedOn ?? t.common.none
+      },
+      {
+        accessorKey: 'status',
+        header: t.common.status,
+        enableSorting: false,
+        cell: ({ row }) => <VarietyStatusBadge status={row.original.status} />
+      },
+      {
+        accessorKey: 'updatedAt',
+        header: t.varieties.updatedAt,
+        enableSorting: false,
+        cell: ({ row }) => new Date(row.original.updatedAt).toLocaleDateString(LOCALE_TAGS[locale])
+      },
+      {
+        id: 'actions',
+        // Only the menu button: the default width of a column is far wider.
+        size: 64,
+        enableResizing: false,
+        cell: ({ row }) => (
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger render={<Button variant='ghost' className='h-8 w-8 p-0' />}>
+              <span className='sr-only'>{t.common.openMenu}</span>
+              <Icons.ellipsis className='h-4 w-4' />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align='end'>
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>{t.common.actions}</DropdownMenuLabel>
+              </DropdownMenuGroup>
+              <DropdownMenuGroup>
+                {row.original.documentName && (
+                  <DropdownMenuItem onClick={() => setViewing(row.original)}>
+                    <Icons.post className='mr-2 h-4 w-4' /> {t.varieties.viewDocument}
+                  </DropdownMenuItem>
+                )}
+                {row.original.status === 'draft' && (
+                  <DropdownMenuItem
+                    disabled={submit.isPending}
+                    onClick={() => submit.mutate(row.original.id)}
+                  >
+                    <Icons.check className='mr-2 h-4 w-4' /> {t.varieties.submit}
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem onClick={() => setEditing(row.original)}>
+                  <Icons.edit className='mr-2 h-4 w-4' /> {t.common.update}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setRemoving(row.original)}>
+                  <Icons.trash className='mr-2 h-4 w-4' /> {t.common.delete}
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )
+      }
+    ],
+    [locale, t, submit]
+  );
+
+  const { table } = useDataTable({
+    data: data ?? [],
+    columns,
+    pageCount: 1,
+    shallow: true,
+    initialState: { columnPinning: { start: [], end: ['actions'] } }
+  });
+
   if (error) return <p role='alert'>{error.message}</p>;
-  if (!data) return <Spinner className='mx-auto' />;
 
   return (
-    <div className='flex flex-col gap-4'>
-      <Button className='w-fit' onClick={() => setEditing('new')}>
-        <Icons.add aria-hidden className='size-4' />
-        {t.varieties.add}
-      </Button>
+    <div className='flex flex-1 flex-col gap-4'>
+      {data ? (
+        data.length === 0 ? (
+          <p className='text-muted-foreground text-sm'>{t.varieties.empty}</p>
+        ) : (
+          <DataTable table={table} />
+        )
+      ) : (
+        <DataTableSkeleton columnCount={11} rowCount={10} filterCount={0} />
+      )}
 
-      {data.length === 0 && <p className='text-muted-foreground text-sm'>{t.varieties.empty}</p>}
-
-      <ul className='flex flex-col gap-3'>
-        {data.map((variety) => (
-          <li key={variety.id}>
-            <Card>
-              <CardContent className='flex flex-col gap-3 sm:flex-row sm:items-center'>
-                <div className='flex min-w-0 flex-1 flex-col gap-1'>
-                  <div className='flex flex-wrap items-center gap-2'>
-                    <span className='font-medium break-words'>{variety.name}</span>
-                    <VarietyStatusBadge status={variety.status} />
-                  </div>
-                  <span className='text-muted-foreground text-sm'>
-                    {variety.code} · {t.varieties.cropGroups[variety.cropGroup]}
-                  </span>
-                  {variety.status === 'rejected' && variety.rejectReason && (
-                    <p className='text-destructive text-sm'>
-                      {t.varieties.rejectReason}: {variety.rejectReason}
-                    </p>
-                  )}
-                </div>
-                <div className='flex flex-wrap gap-2'>
-                  {variety.documentName && (
-                    <a
-                      href={`/api/backend/member-portal/varieties/${variety.id}/document`}
-                      className={buttonVariants({ variant: 'ghost', size: 'sm' })}
-                    >
-                      {t.varieties.download}
-                    </a>
-                  )}
-                  <Button variant='outline' size='sm' onClick={() => setEditing(variety)}>
-                    <Icons.edit aria-hidden className='size-4' />
-                    {t.common.update}
-                  </Button>
-                  <Button variant='outline' size='sm' onClick={() => setRemoving(variety)}>
-                    <Icons.trash aria-hidden className='size-4' />
-                    {t.common.delete}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </li>
-        ))}
-      </ul>
-
-      {editing && (
-        <VarietyFormSheet
-          variety={editing === 'new' ? undefined : editing}
-          onClose={() => setEditing(null)}
+      {viewing?.documentName && (
+        <VarietyFileViewer
+          url={`/api/backend/member-portal/products/${viewing.id}/document`}
+          name={viewing.documentName}
+          onClose={() => setViewing(null)}
         />
       )}
+      {editing && <VarietyFormDialog variety={editing} onClose={() => setEditing(null)} />}
       <AlertModal
         isOpen={removing !== null}
         onClose={() => setRemoving(null)}

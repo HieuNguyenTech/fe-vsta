@@ -11,12 +11,13 @@ import type {
 
 const MEMBERS = '/members';
 
-export function getMembers({ page, limit, status }: MemberFilters) {
+export function getMembers({ page, limit, status, search }: MemberFilters) {
   const query = new URLSearchParams({
     page: String(page),
     limit: String(limit),
     status: status.join(',')
   });
+  if (search) query.set('search', search);
   return apiClient<PaginatedResponse<Member>>(`${MEMBERS}?${query}`);
 }
 
@@ -47,7 +48,10 @@ export async function submitMemberApplication({
   ...application
 }: MemberApplicationPayload) {
   const files = await Promise.all(
-    attachments.map(async (file) => ({ filename: file.name, data: await fileToBase64(file) }))
+    attachments.map(async (file) => ({
+      filename: file.name,
+      data: await fileToBase64(file)
+    }))
   );
   const response = await fetch(`${PUBLIC_BACKEND_URL}/members/applications`, {
     method: 'POST',

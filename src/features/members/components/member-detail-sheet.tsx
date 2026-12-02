@@ -8,6 +8,14 @@ import { AlertModal } from '@/components/modal/alert-modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select';
+import {
   Sheet,
   SheetContent,
   SheetDescription,
@@ -19,6 +27,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
+import { branchQueries } from '@/features/branches/api/queries';
 import { LOCALE_TAGS } from '@/i18n/config';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
@@ -87,10 +96,25 @@ function MemberDetail({
   const [branch, setBranch] = useState(member.branch ?? '');
   const [joinedYear, setJoinedYear] = useState(member.joinedYear?.toString() ?? '');
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const branches = useQuery({
+    ...branchQueries.list(),
+    enabled: canManage && isMember
+  });
+  // The saved one stays a choice while the list loads.
+  const branchNames = new Set(branches.data?.map((item) => item.name));
+  if (member.branch) branchNames.add(member.branch);
+  const branchItems = [
+    { value: null, label: t.common.none },
+    ...[...branchNames].map((name) => ({ value: name, label: name }))
+  ];
 
   const settle = () => {
     setConfirmation(null);
-    return queryClient.invalidateQueries({ queryKey: memberQueries.all() });
+    // A decision or a deletion changes how many members a branch has.
+    return Promise.all([
+      queryClient.invalidateQueries({ queryKey: memberQueries.all() }),
+      queryClient.invalidateQueries({ queryKey: branchQueries.all() })
+    ]);
   };
 
   /** Says what happened to the account, which the office may need to act on. */
@@ -202,7 +226,9 @@ function MemberDetail({
               {member.account === 'existing'
                 ? t.members.accountExists
                 : member.invitationStatus === 'sent' && member.invitationSentAt
-                  ? interpolate(t.members.invitationSentAt, { date: date(member.invitationSentAt) })
+                  ? interpolate(t.members.invitationSentAt, {
+                      date: date(member.invitationSentAt)
+                    })
                   : member.invitationStatus === 'failed'
                     ? t.members.invitationFailed
                     : t.members.mailNotConfigured}
@@ -224,10 +250,35 @@ function MemberDetail({
 
         {canManage && isMember && (
           <section className='grid gap-3 sm:grid-cols-[minmax(0,1fr)_130px]'>
-            <label className='flex flex-col gap-2 text-sm font-medium'>
-              {t.members.branch}
-              <Input value={branch} maxLength={150} onChange={(e) => setBranch(e.target.value)} />
-            </label>
+            <div className='flex flex-col gap-2 text-sm font-medium'>
+              <span aria-hidden>{t.members.branch}</span>
+              <Select
+                items={branchItems}
+                value={branch || null}
+                onValueChange={(next) => setBranch(next ?? '')}
+              >
+                <SelectTrigger
+                  aria-label={t.members.branch}
+                  className='w-full px-3 font-normal data-[size=default]:h-11'
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {branchItems.map((item) => (
+                      <SelectItem key={item.value ?? ''} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+              {branches.error && (
+                <span role='alert' className='text-destructive font-normal'>
+                  {branches.error.message}
+                </span>
+              )}
+            </div>
             <label className='flex flex-col gap-2 text-sm font-medium'>
               {t.members.joinedYear}
               <Input
@@ -244,13 +295,17 @@ function MemberDetail({
               className='w-fit'
               disabled={
                 busy ||
-                (branch.trim() === (member.branch ?? '') &&
+                (branch === (member.branch ?? '') &&
                   joinedYear === (member.joinedYear?.toString() ?? ''))
               }
               onClick={() =>
                 update.mutate({
                   id: member.id,
-                  changes: { branch, joinedYear: joinedYear ? Number(joinedYear) : null }
+                  changes: {
+                    // Only when changed, so that saving the year never moves the member.
+                    branch: branch === (member.branch ?? '') ? undefined : branch,
+                    joinedYear: joinedYear ? Number(joinedYear) : null
+                  }
                 })
               }
             >
@@ -327,7 +382,9 @@ function MemberDetail({
         title={confirmation ? t.members.confirm[confirmation].title : undefined}
         description={
           confirmation
-            ? interpolate(t.members.confirm[confirmation].description, { email: member.email })
+            ? interpolate(t.members.confirm[confirmation].description, {
+                email: member.email
+              })
             : undefined
         }
       />

@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { ACCESS_COOKIE, REFRESH_COOKIE, tokenCookies } from '@/features/auth/server/cookies';
+import {
+  ACCESS_COOKIE,
+  PATH_HEADER,
+  REFRESH_COOKIE,
+  tokenCookies
+} from '@/features/auth/server/cookies';
 import { refreshSession } from '@/features/auth/server/refresh';
 import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, LOCALE_HEADER, type Locale } from '@/i18n/config';
 import { localePath, LOGIN_SLUG } from '@/i18n/routes';
@@ -8,12 +13,16 @@ import { localePath, LOGIN_SLUG } from '@/i18n/routes';
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const [, first, second] = pathname.split('/');
-  // Only this proxy sets the language header, never the client.
+  // Only this proxy sets these headers, never the client.
   request.headers.delete(LOCALE_HEADER);
+  request.headers.delete(PATH_HEADER);
 
   // The URLs behind the login have no language: it is the one chosen there.
   const signedInArea = first === 'dashboard' || first === 'portal';
-  if (signedInArea) request.headers.set(LOCALE_HEADER, preferredLocale(request));
+  if (signedInArea) {
+    request.headers.set(LOCALE_HEADER, preferredLocale(request));
+    request.headers.set(PATH_HEADER, `${pathname}${request.nextUrl.search}`);
+  }
 
   if (signedInArea || first === 'api') {
     return withSession(request, () => nextOrLogin(request));
@@ -39,8 +48,8 @@ export async function proxy(request: NextRequest) {
 }
 
 /**
- * The one place where expired access tokens are renewed, before pages and API calls run.
- * Whether a token is actually valid is checked by the backend.
+ * Renews an expired access token before pages and API calls run. Whether a token is actually
+ * valid is checked by the backend: `app/api/backend` renews one that it rejects.
  */
 async function withSession(request: NextRequest, respond: () => NextResponse) {
   const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
