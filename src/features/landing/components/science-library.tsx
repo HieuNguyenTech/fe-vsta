@@ -24,7 +24,7 @@ type KnowledgeCardProps = {
   children: React.ReactNode;
   feature: { cover: React.ReactNode; eyebrow: string; title: string; href: string };
   primary: { label: string; href: string };
-  secondary: { label: string; href: string };
+  secondary?: { label: string; href: string };
 };
 
 function KnowledgeCard(props: KnowledgeCardProps) {
@@ -73,10 +73,12 @@ function KnowledgeCard(props: KnowledgeCardProps) {
           {props.primary.label}
           <Icons.arrowRight className='size-4' />
         </Link>
-        <Link href={props.secondary.href} className={buttonStyles({ variant: 'link' })}>
-          {props.secondary.label}
-          <Icons.arrowRight className='size-4' />
-        </Link>
+        {props.secondary && (
+          <Link href={props.secondary.href} className={buttonStyles({ variant: 'link' })}>
+            {props.secondary.label}
+            <Icons.arrowRight className='size-4' />
+          </Link>
+        )}
       </div>
     </article>
   );
@@ -118,7 +120,6 @@ export async function ScienceLibrary() {
               href: localePath(locale, 'science.projects')
             }}
             primary={{ label: t.science.primary, href: localePath(locale, 'science.projects') }}
-            secondary={{ label: t.science.secondary, href: localePath(locale, 'science.articles') }}
           >
             <ul>
               {PROJECTS.map((project) => (
