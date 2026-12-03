@@ -10,6 +10,15 @@ import { findBookPublication } from '@/features/publications/book';
 import { getPublicPublications } from '@/features/publications/server';
 import { PublicPublications } from '@/features/publications/components/public/public-publications';
 import { parsePublicationKind } from '@/features/publications/kinds';
+import { PublicLegalDocuments } from '@/features/legal-documents/components/public/legal-document-list';
+import { LEGAL_DOCUMENT_TYPES } from '@/features/legal-documents/kinds';
+import { PublicResearchProjects } from '@/features/research/components/public/research-list';
+import { RESEARCH_PROJECT_STATUSES } from '@/features/research/kinds';
+import { CouncilView } from '@/features/council/components/public/council-view';
+import { getPublicCouncil } from '@/features/council/server';
+import { ProcedureView } from '@/features/procedures/components/public/procedure-view';
+import { getProcedureKey } from '@/features/procedures/keys';
+import { getPublicProcedure } from '@/features/procedures/server';
 import { PublicVideos } from '@/features/videos/components/public-videos';
 import { PublicGallery } from '@/features/gallery/components/public-gallery';
 import { EventListPage } from '@/features/events/components/public/event-list';
@@ -295,6 +304,12 @@ export default async function MenuItemPage({
   const isGallery = section.id === 'library' && page.pageId === 'photos';
   const isVideos = section.id === 'library' && page.pageId === 'videos';
   const isPublications = section.id === 'library' && page.pageId === 'publications';
+  const procedureKey = getProcedureKey(section.id, page.pageId);
+  const procedure = procedureKey ? await getPublicProcedure(procedureKey) : null;
+  const isCouncil = section.id === 'science' && page.pageId === 'council';
+  const council = isCouncil ? await getPublicCouncil() : null;
+  const isLegalLibrary = section.id === 'legal' && page.pageId === 'library';
+  const isResearch = section.id === 'science' && page.pageId === 'projects';
   const memberText = isDirectory || isLookup ? (await getDictionary()).memberPage : undefined;
   const intro = isDirectory
     ? memberText?.directoryIntro
@@ -306,7 +321,15 @@ export default async function MenuItemPage({
           ? (await getDictionary()).contentPage.videosIntro
           : isPublications
             ? (await getDictionary()).contentPage.publicationsIntro
-            : undefined;
+            : isLegalLibrary
+              ? (await getDictionary()).contentPage.legal.intro
+              : isResearch
+                ? (await getDictionary()).contentPage.research.intro
+                : procedure
+                  ? procedure.description[locale] || procedure.description.vi || undefined
+                  : council
+                    ? council.description[locale] || council.description.vi || undefined
+                    : undefined;
 
   return (
     <ContentPage
@@ -314,6 +337,7 @@ export default async function MenuItemPage({
       page={page}
       intro={intro}
       standalone={isLookup}
+      withoutMenu={isCouncil}
       article={
         body?.updatedAt
           ? {
@@ -376,6 +400,36 @@ export default async function MenuItemPage({
           path={localePath(locale, 'library.publications')}
           bookPath={localePath(locale, 'library.book')}
         />
+      ) : isLegalLibrary ? (
+        <PublicLegalDocuments
+          page={parsePage((await searchParams).page)}
+          limit={parseLimit((await searchParams).limit)}
+          search={searchText((await searchParams).search)}
+          type={oneOf(LEGAL_DOCUMENT_TYPES, (await searchParams).type)}
+        />
+      ) : isResearch ? (
+        <PublicResearchProjects
+          page={parsePage((await searchParams).page)}
+          limit={parseLimit((await searchParams).limit)}
+          search={searchText((await searchParams).search)}
+          status={oneOf(RESEARCH_PROJECT_STATUSES, (await searchParams).status)}
+        />
+      ) : isCouncil ? (
+        council ? (
+          <CouncilView page={council} />
+        ) : (
+          <p className='py-8 text-center text-sm text-vsta-fg-700'>
+            {(await getDictionary()).contentPage.council.empty}
+          </p>
+        )
+      ) : procedureKey ? (
+        procedure ? (
+          <ProcedureView page={procedure} />
+        ) : (
+          <p className='py-8 text-center text-sm text-vsta-fg-700'>
+            {(await getDictionary()).contentPage.procedure.empty}
+          </p>
+        )
       ) : section.id === 'members' && page.pageId === 'join' ? (
         <MembershipJoin />
       ) : content ? (

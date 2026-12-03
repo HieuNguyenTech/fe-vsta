@@ -108,6 +108,13 @@ export interface FileUploaderProps extends React.HTMLAttributes<HTMLDivElement> 
 
   /** Alternative text of the image in the box. */
   previewAlt?: string;
+
+  /**
+   * A small box for a single image, such as an avatar: the hints and the file name are left out
+   * and the buttons shrink. The width is set by the parent.
+   * @default false
+   */
+  compact?: boolean;
 }
 
 export function FileUploader(props: FileUploaderProps) {
@@ -125,6 +132,7 @@ export function FileUploader(props: FileUploaderProps) {
     currentUrl,
     onRemoveCurrent,
     previewAlt,
+    compact = false,
     ...dropzoneProps
   } = props;
   // One file only: it is shown inside the box, and another one replaces it.
@@ -232,6 +240,7 @@ export function FileUploader(props: FileUploaderProps) {
               className={cn(
                 'group border-muted-foreground/25 hover:bg-muted/25 relative grid h-52 w-full cursor-pointer place-items-center rounded-lg border-2 border-dashed px-5 py-2.5 text-center transition',
                 'ring-offset-background focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',
+                compact && 'h-28 px-1.5 py-1',
                 isDragActive && 'border-muted-foreground/50',
                 isDisabled && 'pointer-events-none opacity-60',
                 hasImage && 'overflow-hidden p-0',
@@ -246,6 +255,7 @@ export function FileUploader(props: FileUploaderProps) {
                   <span
                     className={cn(
                       'bg-background/85 text-foreground absolute inset-x-0 bottom-0 flex flex-col px-3 py-1.5 text-xs backdrop-blur-sm',
+                      compact && 'items-center px-1 py-1 text-[10px]',
                       isDragActive && 'inset-0 items-center justify-center text-sm font-medium'
                     )}
                   >
@@ -253,7 +263,7 @@ export function FileUploader(props: FileUploaderProps) {
                       t.upload.drop
                     ) : (
                       <>
-                        {file && (
+                        {file && !compact && (
                           <span className='truncate font-medium'>
                             {file.name} · {formatBytes(file.size)}
                           </span>
@@ -264,11 +274,20 @@ export function FileUploader(props: FileUploaderProps) {
                   </span>
                 </>
               ) : isDragActive ? (
-                <div className='flex flex-col items-center justify-center gap-4 sm:px-5'>
-                  <div className='rounded-full border border-dashed p-3'>
-                    <Icons.upload className='text-muted-foreground size-7' aria-hidden='true' />
+                compact ? (
+                  <Icons.upload className='text-muted-foreground size-7' aria-hidden='true' />
+                ) : (
+                  <div className='flex flex-col items-center justify-center gap-4 sm:px-5'>
+                    <div className='rounded-full border border-dashed p-3'>
+                      <Icons.upload className='text-muted-foreground size-7' aria-hidden='true' />
+                    </div>
+                    <p className='text-muted-foreground font-medium'>{t.upload.drop}</p>
                   </div>
-                  <p className='text-muted-foreground font-medium'>{t.upload.drop}</p>
+                )
+              ) : single && compact ? (
+                <div className='text-muted-foreground flex flex-col items-center justify-center gap-1'>
+                  <Icons.imagePlus aria-hidden='true' className='size-8' stroke={1} />
+                  <span className='text-primary text-[11px] font-bold'>{t.upload.choose}</span>
                 </div>
               ) : single ? (
                 <div className='text-muted-foreground flex flex-col items-center justify-center gap-2'>
@@ -301,7 +320,12 @@ export function FileUploader(props: FileUploaderProps) {
               )}
             </div>
             {hasImage && (
-              <div className='absolute top-2 right-2 flex gap-2'>
+              <div
+                className={cn(
+                  'absolute top-2 right-2 flex gap-2',
+                  compact && 'top-1 right-1 gap-1'
+                )}
+              >
                 <Dialog>
                   <DialogTrigger
                     render={
@@ -309,7 +333,7 @@ export function FileUploader(props: FileUploaderProps) {
                         type='button'
                         variant='secondary'
                         size='icon'
-                        className='size-8 rounded-full shadow-sm'
+                        className={cn('size-8 rounded-full shadow-sm', compact && 'size-6')}
                       />
                     }
                   >
@@ -331,7 +355,7 @@ export function FileUploader(props: FileUploaderProps) {
                     variant='secondary'
                     size='icon'
                     onClick={remove}
-                    className='size-8 rounded-full shadow-sm'
+                    className={cn('size-8 rounded-full shadow-sm', compact && 'size-6')}
                   >
                     <Icons.close />
                     <span className='sr-only'>{t.upload.remove}</span>

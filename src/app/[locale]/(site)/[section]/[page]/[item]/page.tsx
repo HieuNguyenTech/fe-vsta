@@ -4,6 +4,10 @@ import { notFound, redirect } from 'next/navigation';
 import { PublicationDetailPage } from '@/features/publications/components/public/publication-detail';
 import { findBookPublication } from '@/features/publications/book';
 import { getPublicPublication, getPublicPublications } from '@/features/publications/server';
+import { LegalDocumentDetailPage } from '@/features/legal-documents/components/public/legal-document-detail';
+import { getPublicLegalDocument } from '@/features/legal-documents/server';
+import { ResearchDetailPage } from '@/features/research/components/public/research-detail';
+import { getPublicResearchProject } from '@/features/research/server';
 import { EventDetailPage } from '@/features/events/components/public/event-detail';
 import { BranchDetail } from '@/features/branches/components/public/branch-detail';
 import { getPublicBranch } from '@/features/branches/server';
@@ -39,6 +43,22 @@ async function findPublication(params: Props['params']) {
   return publication;
 }
 
+/** The legal document of the address, under the library of legal documents. */
+async function findLegalDocument(params: Props['params']) {
+  const [{ section, page, item }, locale] = await Promise.all([params, getLocale()]);
+  const legal = getSectionRoute('legal');
+  if (section !== legal.slug[locale] || page !== legal.pages.library[locale]) return null;
+  return getPublicLegalDocument(item);
+}
+
+/** The research project of the address, under the list of research projects. */
+async function findResearchProject(params: Props['params']) {
+  const [{ section, page, item }, locale] = await Promise.all([params, getLocale()]);
+  const science = getSectionRoute('science');
+  if (section !== science.slug[locale] || page !== science.pages.projects[locale]) return null;
+  return getPublicResearchProject(item);
+}
+
 async function findBook() {
   return findBookPublication(await getPublicPublications());
 }
@@ -65,7 +85,11 @@ async function findEvent(params: Props['params']) {
     if (other === locale) continue;
     const translated = await getPublicEvent(other, item);
     if (translated) {
-      return { locale, event: translated, moved: eventsPath(locale, translated.slug[locale]) };
+      return {
+        locale,
+        event: translated,
+        moved: eventsPath(locale, translated.slug[locale])
+      };
     }
   }
   return null;
@@ -97,7 +121,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         locale: LOCALE_TAGS[locale].replace('-', '_'),
         images
       },
-      twitter: { card: images ? 'summary_large_image' : 'summary', title, description, images }
+      twitter: {
+        card: images ? 'summary_large_image' : 'summary',
+        title,
+        description,
+        images
+      }
     };
   }
 
@@ -111,6 +140,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         description: publication.description || undefined,
         images: publication.coverUrl ? [publication.coverUrl] : undefined
       }
+    };
+  }
+
+  const legalDocument = await findLegalDocument(params);
+  if (legalDocument) {
+    return {
+      title: { absolute: `${legalDocument.title} | VSTA` },
+      description: legalDocument.scope.slice(0, 200) || undefined
+    };
+  }
+
+  const researchProject = await findResearchProject(params);
+  if (researchProject) {
+    const locale = await getLocale();
+    return {
+      title: { absolute: `${pickText(researchProject.title, locale)} | VSTA` },
+      description: pickText(researchProject.objective, locale).slice(0, 200) || undefined
     };
   }
 
@@ -143,6 +189,12 @@ export default async function ItemPage({ params, searchParams }: Props) {
       />
     );
   }
+
+  const legalDocument = await findLegalDocument(params);
+  if (legalDocument) return <LegalDocumentDetailPage document={legalDocument} />;
+
+  const researchProject = await findResearchProject(params);
+  if (researchProject) return <ResearchDetailPage project={researchProject} />;
 
   const member = await findMember(params);
   if (!member) {

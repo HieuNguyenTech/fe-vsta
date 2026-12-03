@@ -11,36 +11,62 @@ export function FileUploadField({
   maxSize = 5 * 1024 * 1024,
   maxFiles = 1,
   currentUrl,
-  onRemoveCurrent
+  onRemoveCurrent,
+  compact = false
 }: BaseFieldProps & {
   maxSize?: number;
   maxFiles?: number;
   /** The saved image, see `FileUploader`. */
   currentUrl?: string;
   onRemoveCurrent?: () => void;
+  /** A small image box under its label, as wide as the box; for an avatar. */
+  compact?: boolean;
 }) {
   const field = useFieldContext<File[] | undefined>();
   const isInvalid = useFieldInvalid();
 
+  const labelNode = (
+    <FieldLabel htmlFor={field.name}>
+      {label}
+      {required && ' *'}
+    </FieldLabel>
+  );
+  const uploader = (
+    <FileUploader
+      value={field.state.value}
+      onValueChange={(files) =>
+        field.handleChange(typeof files === 'function' ? files(field.state.value ?? []) : files)
+      }
+      maxSize={maxSize}
+      maxFiles={maxFiles}
+      currentUrl={currentUrl}
+      onRemoveCurrent={onRemoveCurrent}
+      previewAlt={label}
+      compact={compact}
+    />
+  );
+  const hint = description && <FieldDescription>{description}</FieldDescription>;
+  const error = isInvalid && (
+    <FieldError id={`${field.name}-error`} errors={field.state.meta.errors} />
+  );
+
+  if (compact) {
+    return (
+      <Field data-invalid={isInvalid} className='w-28'>
+        {labelNode}
+        {uploader}
+        {hint}
+        {error}
+      </Field>
+    );
+  }
+
   return (
     <Field data-invalid={isInvalid}>
-      <FieldLabel htmlFor={field.name}>
-        {label}
-        {required && ' *'}
-      </FieldLabel>
-      <FileUploader
-        value={field.state.value}
-        onValueChange={(files) =>
-          field.handleChange(typeof files === 'function' ? files(field.state.value ?? []) : files)
-        }
-        maxSize={maxSize}
-        maxFiles={maxFiles}
-        currentUrl={currentUrl}
-        onRemoveCurrent={onRemoveCurrent}
-        previewAlt={label}
-      />
-      {description && <FieldDescription>{description}</FieldDescription>}
-      {isInvalid && <FieldError id={`${field.name}-error`} errors={field.state.meta.errors} />}
+      {labelNode}
+      {uploader}
+      {hint}
+      {error}
     </Field>
   );
 }

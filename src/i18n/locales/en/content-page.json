@@ -117,5 +117,92 @@
   "publicationReaderTitle": "Reader",
   "publicationFullscreen": "Open the PDF in a new window",
   "publicationRelatedEyebrow": "More to read",
-  "publicationRelatedTitle": "Related publications"
+  "publicationRelatedTitle": "Related publications",
+  "legal": {
+    "intro": "Look up laws, decrees, circulars and other documents on crop production.",
+    "empty": "No documents yet.",
+    "search": "Search",
+    "searchPlaceholder": "Search by title or document number",
+    "typeFilter": "Filter by document type",
+    "allTypes": "All",
+    "number": "No.",
+    "type": "Type",
+    "issuer": "Issuing body",
+    "issuedDate": "Issued on",
+    "effectiveDate": "Effective from",
+    "status": "Status",
+    "issuedBy": "issued on",
+    "effectiveFrom": "In force from",
+    "attributes": "Document properties",
+    "scope": "Scope",
+    "outline": "Outline",
+    "download": "Download",
+    "downloadPdf": "Download PDF",
+    "downloadWord": "Download Word",
+    "related": "Related documents",
+    "references": "Reference documents",
+    "referencesNote": "External links, for reference only. Check the original document before applying it.",
+    "breadcrumbDocument": "Document",
+    "types": {
+      "law": "Law",
+      "decree": "Decree",
+      "circular": "Circular",
+      "decision": "Decision",
+      "resolution": "Resolution",
+      "other": "Other"
+    },
+    "statuses": {
+      "effective": "In force",
+      "pending": "Not yet in force",
+      "expired": "Expired"
+    },
+    "viewDetail": "View details"
+  },
+  "procedure": {
+    "stepsTitle": "Steps",
+    "filesTitle": "Required documents",
+    "downloadTemplate": "Download template",
+    "empty": "This page is being updated."
+  },
+  "council": {
+    "expertsEyebrow": "Experts",
+    "expertsTitle": "Science council and partner experts",
+    "processTitle": "Consulting request process",
+    "empty": "This page is being updated.",
+    "asideEyebrow": "Science council",
+    "asideTitle": "Expert advice for the Association and its members",
+    "asideDescription": "The council has {count} leading scientists who appraise projects and advise on science and technology policy for varieties.",
+    "asideButton": "Propose a collaboration",
+    "expertGroups": "Groups of experts",
+    "expertGroup": "Show group {page} of experts",
+    "expertPrevious": "Previous group of experts",
+    "expertNext": "Next group of experts"
+  },
+  "research": {
+    "intro": "The science and technology projects of the Association and its members.",
+    "empty": "There is no project yet.",
+    "search": "Search",
+    "searchPlaceholder": "Search by title or code",
+    "statusFilter": "Filter by status",
+    "allStatuses": "All",
+    "code": "Project code",
+    "leader": "Principal investigator",
+    "host": "Host organization",
+    "period": "Period",
+    "field": "Field",
+    "viewDetail": "View details",
+    "breadcrumbProject": "Project",
+    "objective": "Objective",
+    "contents": "Main content",
+    "progress": "Progress",
+    "info": "Project information",
+    "contact": "Request collaboration",
+    "downloadPdf": "Download proposal (PDF)",
+    "related": "Related projects",
+    "statuses": {
+      "planned": "Planned",
+      "ongoing": "Ongoing",
+      "completed": "Completed"
+    }
+  }
 }

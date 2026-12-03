@@ -11,6 +11,8 @@ const ALLOWED = new Set([
   'contacts',
   'media',
   'association',
+  'legal',
+  'research',
   'blog',
   'members',
   'branches',

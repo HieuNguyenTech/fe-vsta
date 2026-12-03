@@ -21,8 +21,8 @@ export const SECTION_ROUTES = {
       directory: slug('danh-ba-hoi-vien', 'directory'),
       branches: slug('mang-luoi-chi-hoi', 'branch-network'),
       benefits: slug('quyen-loi-hoi-vien', 'benefits'),
-      join: slug('dang-ky-gia-nhap', 'join'),
-      featured: slug('ho-so-hoi-vien-tieu-bieu', 'featured-members')
+      join: slug('dang-ky-gia-nhap', 'join')
+      // featured: slug('ho-so-hoi-vien-tieu-bieu', 'featured-members')
     }
   },
   news: {
@@ -33,9 +33,9 @@ export const SECTION_ROUTES = {
   science: {
     slug: slug('khoa-hoc-cong-nghe', 'science-and-technology'),
     pages: {
-      focusAreas: slug('linh-vuc-trong-tam', 'focus-areas'),
+      // focusAreas: slug('linh-vuc-trong-tam', 'focus-areas'),
       projects: slug('danh-muc-de-tai', 'research-projects'),
-      articles: slug('bai-viet', 'articles'),
+      // articles: slug('bai-viet', 'articles'),
       council: slug('hoi-dong-khoa-hoc-chuyen-gia', 'council-and-experts')
     }
   },
@@ -53,7 +53,7 @@ export const SECTION_ROUTES = {
     slug: slug('phap-luat', 'legal'),
     pages: {
       library: slug('kho-van-ban', 'document-library'),
-      newDocuments: slug('van-ban-moi-ban-hanh', 'new-documents'),
+      // newDocuments: slug('van-ban-moi-ban-hanh', 'new-documents'),
       selfDeclaration: slug('thu-tuc-tu-cong-bo-luu-hanh', 'self-declaration-procedure'),
       protection: slug('thu-tuc-bao-ho-giong', 'variety-protection-procedure')
     }
