@@ -10,13 +10,13 @@ const baseConfig: NextConfig = {
     dangerouslyAllowLocalIP: true,
     remotePatterns: [
       {
-        protocol: 'https',
-        hostname: 'api.slingacademy.com',
-        port: ''
+        protocol: 'http',
+        hostname: 'localhost',
+        port: '8000'
       },
       {
         protocol: 'http',
-        hostname: 'localhost',
+        hostname: '14.225.86.33',
         port: '8000'
       }
     ]
