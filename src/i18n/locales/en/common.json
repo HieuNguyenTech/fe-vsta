@@ -44,7 +44,7 @@
       "mobileLabel": "News & events"
     },
     "science": {
-      "label": "Science",
+      "label": "Science - Technology",
       "mobileLabel": "Science & technology",
       "pages": {
         "focusAreas": "Focus areas",
@@ -65,8 +65,8 @@
       }
     },
     "legal": {
-      "label": "Legal",
-      "mobileLabel": "Law & policy",
+      "label": "Legal Documents",
+      "mobileLabel": "Legal Documents",
       "pages": {
         "library": "Legal document library",
         "newDocuments": "Newly issued documents",

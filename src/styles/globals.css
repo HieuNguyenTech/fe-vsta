@@ -659,3 +659,40 @@
     animation-play-state: paused;
   }
 }
+
+/* Cards that appear one after another. Set `--stagger-index` on each card; the delay stops
+   growing after a dozen cards, so a long list does not make people wait. */
+@keyframes stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* The same, coming from the side the person moved towards: set `--slide-from` (a length). */
+@keyframes stagger-slide {
+  from {
+    opacity: 0;
+    transform: translateX(var(--slide-from, 28px));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stagger-slide {
+    animation: stagger-slide 0.4s ease-out both;
+    animation-delay: calc(min(var(--stagger-index, 0), 12) * 50ms);
+  }
+
+  .stagger-in {
+    animation: stagger-in 0.5s ease-out both;
+    animation-delay: calc(min(var(--stagger-index, 0), 12) * 70ms);
+  }
+}

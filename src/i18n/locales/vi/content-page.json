@@ -117,5 +117,92 @@
   "publicationReaderTitle": "Trình đọc",
   "publicationFullscreen": "Mở file PDF ở cửa sổ mới",
   "publicationRelatedEyebrow": "Gợi ý",
-  "publicationRelatedTitle": "Ấn phẩm liên quan"
+  "publicationRelatedTitle": "Ấn phẩm liên quan",
+  "legal": {
+    "intro": "Tra cứu luật, nghị định, thông tư và các văn bản liên quan đến ngành trồng trọt.",
+    "empty": "Chưa có văn bản nào.",
+    "search": "Tìm kiếm",
+    "searchPlaceholder": "Tìm theo tên hoặc số hiệu văn bản",
+    "typeFilter": "Lọc theo loại văn bản",
+    "allTypes": "Tất cả",
+    "number": "Số hiệu",
+    "type": "Loại văn bản",
+    "issuer": "Cơ quan ban hành",
+    "issuedDate": "Ngày ban hành",
+    "effectiveDate": "Ngày hiệu lực",
+    "status": "Tình trạng",
+    "issuedBy": "ban hành",
+    "effectiveFrom": "Hiệu lực từ",
+    "attributes": "Thuộc tính văn bản",
+    "scope": "Phạm vi điều chỉnh",
+    "outline": "Bố cục văn bản",
+    "download": "Tải văn bản",
+    "downloadPdf": "Tải bản PDF",
+    "downloadWord": "Tải bản Word",
+    "related": "Văn bản liên quan",
+    "references": "Tài liệu tham chiếu",
+    "referencesNote": "Liên kết ngoài hệ thống, mang tính tham khảo. Đối chiếu với văn bản gốc khi áp dụng.",
+    "breadcrumbDocument": "Văn bản",
+    "types": {
+      "law": "Luật",
+      "decree": "Nghị định",
+      "circular": "Thông tư",
+      "decision": "Quyết định",
+      "resolution": "Nghị quyết",
+      "other": "Khác"
+    },
+    "statuses": {
+      "effective": "Còn hiệu lực",
+      "pending": "Chưa có hiệu lực",
+      "expired": "Hết hiệu lực"
+    },
+    "viewDetail": "Xem chi tiết"
+  },
+  "procedure": {
+    "stepsTitle": "Trình tự thực hiện",
+    "filesTitle": "Thành phần hồ sơ",
+    "downloadTemplate": "Tải mẫu",
+    "empty": "Nội dung đang được cập nhật."
+  },
+  "council": {
+    "expertsEyebrow": "Chuyên gia",
+    "expertsTitle": "Hội đồng Khoa học và chuyên gia phối hợp",
+    "processTitle": "Quy trình đề nghị tư vấn",
+    "empty": "Nội dung đang được cập nhật.",
+    "asideEyebrow": "Hội đồng khoa học",
+    "asideTitle": "Tư vấn chuyên môn cho Hiệp hội và hội viên",
+    "asideDescription": "Hội đồng gồm {count} nhà khoa học đầu ngành, thẩm định đề tài và góp ý chính sách khoa học công nghệ về giống.",
+    "asideButton": "Đề xuất hợp tác",
+    "expertGroups": "Các nhóm chuyên gia",
+    "expertGroup": "Xem nhóm chuyên gia thứ {page}",
+    "expertPrevious": "Nhóm chuyên gia trước",
+    "expertNext": "Nhóm chuyên gia tiếp theo"
+  },
+  "research": {
+    "intro": "Danh mục các đề tài khoa học công nghệ của Hiệp hội và các đơn vị thành viên.",
+    "empty": "Chưa có đề tài nào.",
+    "search": "Tìm kiếm",
+    "searchPlaceholder": "Tìm theo tên hoặc mã đề tài",
+    "statusFilter": "Lọc theo trạng thái",
+    "allStatuses": "Tất cả",
+    "code": "Mã đề tài",
+    "leader": "Chủ nhiệm",
+    "host": "Đơn vị chủ trì",
+    "period": "Thời gian",
+    "field": "Lĩnh vực",
+    "viewDetail": "Xem chi tiết",
+    "breadcrumbProject": "Đề tài",
+    "objective": "Mục tiêu",
+    "contents": "Nội dung chính",
+    "progress": "Tiến độ thực hiện",
+    "info": "Thông tin đề tài",
+    "contact": "Liên hệ hợp tác",
+    "downloadPdf": "Tải thuyết minh (PDF)",
+    "related": "Đề tài liên quan",
+    "statuses": {
+      "planned": "Kế hoạch",
+      "ongoing": "Đang triển khai",
+      "completed": "Hoàn thành"
+    }
+  }
 }

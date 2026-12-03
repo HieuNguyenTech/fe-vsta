@@ -3,6 +3,8 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CategoriesTable } from '@/features/introduction/components/categories-table';
 import { GalleryFormSheetTrigger } from '@/features/gallery/components/gallery-form-sheet';
+import { CouncilPanel } from '@/features/council/components/council-panel';
+import { ProceduresTable } from '@/features/procedures/components/procedures-table';
 import { PublicationFormDialogTrigger } from '@/features/publications/components/publication-form-dialog';
 import { PublicationList } from '@/features/publications/components/publication-list';
 import { VideoFormSheetTrigger } from '@/features/videos/components/video-form-sheet';
@@ -26,6 +28,8 @@ export function ContentPagesTabs() {
         <TabsTrigger value='gallery'>{t.pageContent.sections.gallery}</TabsTrigger>
         <TabsTrigger value='videos'>{t.pageContent.sections.videos}</TabsTrigger>
         <TabsTrigger value='publications'>{t.pageContent.sections.publications}</TabsTrigger>
+        <TabsTrigger value='procedures'>{t.pageContent.sections.procedures}</TabsTrigger>
+        <TabsTrigger value='council'>{t.pageContent.sections.council}</TabsTrigger>
       </TabsList>
       <TabsContent value='about' className='flex flex-col gap-4 pt-2'>
         <div className='flex justify-end'>
@@ -53,6 +57,12 @@ export function ContentPagesTabs() {
           <PublicationFormDialogTrigger />
         </div>
         <PublicationList />
+      </TabsContent>
+      <TabsContent value='procedures' className='pt-2'>
+        <ProceduresTable />
+      </TabsContent>
+      <TabsContent value='council' className='pt-2'>
+        <CouncilPanel />
       </TabsContent>
     </Tabs>
   );

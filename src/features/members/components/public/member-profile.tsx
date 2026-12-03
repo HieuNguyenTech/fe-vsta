@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Icons } from '@/components/icons';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   Badge,
   buttonStyles,
@@ -284,16 +285,12 @@ export async function MemberProfilePage({
 function Person({ name, detail, image }: { name: string; detail?: string; image?: string }) {
   return (
     <div className='flex items-center gap-3 rounded-[8px] border border-vsta-bg-300 p-2.5'>
-      {image ? (
-        <img src={image} alt='' className='size-9 shrink-0 rounded-full object-cover' />
-      ) : (
-        <span
-          aria-hidden
-          className='flex size-9 shrink-0 items-center justify-center rounded-full bg-vsta-secondary-100 text-xs font-bold text-vsta-primary-800'
-        >
+      <Avatar className='size-9'>
+        <AvatarImage src={image || undefined} alt='' />
+        <AvatarFallback className='bg-vsta-secondary-100 text-xs font-bold text-vsta-primary-800'>
           {initials(name)}
-        </span>
-      )}
+        </AvatarFallback>
+      </Avatar>
       <div className='min-w-0 text-[13px]/[1.5]'>
         <p className='font-semibold break-words text-vsta-fg-950'>{name}</p>
         {detail && <p className='text-xs text-vsta-fg-600'>{detail}</p>}

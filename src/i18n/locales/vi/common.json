@@ -44,7 +44,7 @@
       "mobileLabel": "Tin tức & sự kiện"
     },
     "science": {
-      "label": "Khoa học công nghệ",
+      "label": "Khoa học - Công nghệ",
       "pages": {
         "focusAreas": "Lĩnh vực trọng tâm",
         "projects": "Danh mục đề tài",
@@ -63,8 +63,8 @@
       }
     },
     "legal": {
-      "label": "Pháp luật",
-      "mobileLabel": "Pháp luật & chính sách",
+      "label": "Văn bản pháp luật",
+      "mobileLabel": "Văn bản pháp luật",
       "pages": {
         "library": "Kho văn bản pháp luật",
         "newDocuments": "Văn bản mới ban hành",

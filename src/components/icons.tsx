@@ -38,6 +38,7 @@ import {
   IconFile,
   IconFileText,
   IconFileTypePdf,
+  IconDownload,
   IconFileTypeDoc,
   IconFileTypeXls,
   IconFileZip,
@@ -181,6 +182,7 @@ export const Icons = {
   // Files
   page: IconFile,
   post: IconFileText,
+  download: IconDownload,
   fileTypePdf: IconFileTypePdf,
   fileTypeDoc: IconFileTypeDoc,
   fileTypeXls: IconFileTypeXls,

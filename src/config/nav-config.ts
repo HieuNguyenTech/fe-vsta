@@ -50,6 +50,22 @@ export const getNavGroups = (t: DashboardDictionary['nav']): NavGroup[] => [
         access: { permission: PERMISSIONS.associationManage }
       },
       {
+        title: t.legalDocuments,
+        url: '/dashboard/legal-documents',
+        icon: 'archive',
+        shortcut: ['v', 'b'],
+        items: [],
+        access: { permission: PERMISSIONS.legalManage }
+      },
+      {
+        title: t.research,
+        url: '/dashboard/research',
+        icon: 'page',
+        shortcut: ['r', 'p'],
+        items: [],
+        access: { permission: PERMISSIONS.researchManage }
+      },
+      {
         title: t.blog,
         url: '/dashboard/blog',
         icon: 'post',

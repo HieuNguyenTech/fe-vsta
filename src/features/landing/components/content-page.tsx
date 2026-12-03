@@ -30,6 +30,7 @@ export async function ContentPage({
   article,
   intro,
   standalone,
+  withoutMenu,
   children
 }: {
   section: MenuGroup;
@@ -39,6 +40,8 @@ export async function ContentPage({
   intro?: string;
   /** Hides the section menu and the link to the next page, for a page that is a tool of its own. */
   standalone?: boolean;
+  /** Hides only the section menu beside the page; the link to the next page stays. */
+  withoutMenu?: boolean;
   children?: React.ReactNode;
 }) {
   const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
@@ -77,7 +80,7 @@ export async function ContentPage({
   }
 
   const items = section.items ?? [];
-  const hasSidebar = Boolean(page) && !standalone && items.length > 0;
+  const hasSidebar = Boolean(page) && !standalone && !withoutMenu && items.length > 0;
   const currentIndex = items.findIndex((item) => item.href === page?.href);
 
   return (
