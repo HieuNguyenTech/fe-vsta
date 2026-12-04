@@ -56,7 +56,10 @@ export function HeroSlider() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchStart = useRef<number | null>(null);
-  const banners = useQuery({ queryKey: ['landing', 'banners'], queryFn: getBanners });
+  const banners = useQuery({
+    queryKey: ['landing', 'banners'],
+    queryFn: getBanners
+  });
   const slides = banners.data?.length
     ? banners.data.map((banner, index) => {
         const fallback = SLIDES[index % SLIDES.length];

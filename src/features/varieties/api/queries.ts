@@ -8,6 +8,7 @@ import {
   getOwnVarieties,
   reviewVariety,
   saveOwnVariety,
+  setVarietyVisibility,
   submitOwnVariety
 } from './service';
 import type { VarietyFilters } from './types';
@@ -37,6 +38,7 @@ export const varietyMutations = {
   saveOwn: () => mutationOptions({ mutationFn: saveOwnVariety }),
   submitOwn: () => mutationOptions({ mutationFn: submitOwnVariety }),
   deleteOwn: () => mutationOptions({ mutationFn: deleteOwnVariety }),
+  setVisibility: () => mutationOptions({ mutationFn: setVarietyVisibility }),
   review: () => mutationOptions({ mutationFn: reviewVariety }),
   delete: () => mutationOptions({ mutationFn: deleteVariety })
 };

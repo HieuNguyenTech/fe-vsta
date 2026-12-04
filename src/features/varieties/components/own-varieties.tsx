@@ -18,21 +18,38 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import { useDataTable } from '@/hooks/use-data-table';
-import { LOCALE_TAGS } from '@/i18n/config';
+import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
+import { toSearchText } from '@/features/branches/components/branches-table';
+import { paginate } from '@/features/gallery/pagination';
 import { RequestSheet, type RequestAction } from '@/features/approvals/components/request-sheet';
 import { myContentQueries } from '@/features/my-content/api';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
 import type { DataTableFeatures } from '@/lib/data-table-features';
 import { varietyMutations, varietyQueries } from '../api/queries';
-import type { ReviewedVariety } from '../api/types';
+import { CIRCULATION_FORMS, REVIEW_STATUSES, VALIDITIES, type ReviewedVariety } from '../api/types';
 import { VarietyFileViewer } from './variety-file-viewer';
 import { VarietyFormDialog } from './variety-form-dialog';
-import { VarietyStatusBadge } from './variety-status-badge';
+import { useVarietyVisibility, VisibilityMenuItem } from './variety-visibility';
+import { useVarietyColumns } from './variety-columns';
+import { VarietyFilters } from './variety-filters';
+
+const STATUSES = ['draft', ...REVIEW_STATUSES] as const;
 
 /** The varieties of the signed-in member. */
 export function OwnVarieties() {
-  const { locale, t } = useDashboardI18n();
+  const { t } = useDashboardI18n();
+  const base = useVarietyColumns();
+  const { ask, dialog } = useVarietyVisibility(true);
+  const [params, setParams] = useQueryStates({
+    page: parseAsInteger.withDefault(1),
+    perPage: parseAsInteger.withDefault(10),
+    search: parseAsString.withDefault(''),
+    status: parseAsStringLiteral(STATUSES),
+    categoryId: parseAsString,
+    form: parseAsStringLiteral(CIRCULATION_FORMS),
+    validity: parseAsStringLiteral(VALIDITIES)
+  });
   const queryClient = useQueryClient();
   const [action, setAction] = useState<RequestAction | null>(null);
   const requests = useQuery(myContentQueries.requests());
@@ -52,68 +69,7 @@ export function OwnVarieties() {
 
   const columns = useMemo<ColumnDef<DataTableFeatures, ReviewedVariety>[]>(
     () => [
-      {
-        accessorKey: 'name',
-        header: t.varieties.fields.name,
-        enableSorting: false,
-        cell: ({ row }) => (
-          <div className='flex flex-col'>
-            <span className='font-medium'>{row.original.name}</span>
-            <span className='text-muted-foreground text-xs'>{row.original.code}</span>
-            {row.original.status === 'rejected' && row.original.rejectReason && (
-              <span className='text-destructive text-xs'>
-                {t.varieties.rejectReason}: {row.original.rejectReason}
-              </span>
-            )}
-          </div>
-        )
-      },
-      {
-        accessorKey: 'categoryName',
-        header: t.varieties.fields.category,
-        enableSorting: false
-      },
-      {
-        accessorKey: 'species',
-        header: t.varieties.fields.species,
-        enableSorting: false
-      },
-      {
-        accessorKey: 'form',
-        header: t.varieties.fields.form,
-        enableSorting: false,
-        cell: ({ row }) => t.varieties.forms[row.original.form]
-      },
-      {
-        accessorKey: 'validity',
-        header: t.varieties.fields.validity,
-        enableSorting: false,
-        cell: ({ row }) => t.varieties.validities[row.original.validity]
-      },
-      {
-        accessorKey: 'decisionNumber',
-        header: t.varieties.fields.decisionNumber,
-        enableSorting: false,
-        cell: ({ row }) => row.original.decisionNumber ?? t.common.none
-      },
-      {
-        accessorKey: 'issuedOn',
-        header: t.varieties.fields.issuedOn,
-        enableSorting: false,
-        cell: ({ row }) => row.original.issuedOn ?? t.common.none
-      },
-      {
-        accessorKey: 'status',
-        header: t.common.status,
-        enableSorting: false,
-        cell: ({ row }) => <VarietyStatusBadge status={row.original.status} />
-      },
-      {
-        accessorKey: 'updatedAt',
-        header: t.varieties.updatedAt,
-        enableSorting: false,
-        cell: ({ row }) => new Date(row.original.updatedAt).toLocaleDateString(LOCALE_TAGS[locale])
-      },
+      ...base,
       {
         id: 'actions',
         // Only the menu button: the default width of a column is far wider.
@@ -130,6 +86,9 @@ export function OwnVarieties() {
                 <DropdownMenuLabel>{t.common.actions}</DropdownMenuLabel>
               </DropdownMenuGroup>
               <DropdownMenuGroup>
+                {row.original.status === 'approved' && (
+                  <VisibilityMenuItem variety={row.original} onClick={() => ask(row.original)} />
+                )}
                 {row.original.documentName && (
                   <DropdownMenuItem onClick={() => setViewing(row.original)}>
                     <Icons.post className='mr-2 h-4 w-4' /> {t.varieties.viewDocument}
@@ -176,22 +135,32 @@ export function OwnVarieties() {
                     <Icons.checks className='mr-2 h-4 w-4' /> {t.approvals.withdraw}
                   </DropdownMenuItem>
                 )}
-                {row.original.status === 'approved' && !row.original.documentName && (
-                  <DropdownMenuItem disabled>{t.approvals.locked}</DropdownMenuItem>
-                )}
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
         )
       }
     ],
-    [locale, t, requests.data]
+    [base, t, requests.data, ask]
   );
 
+  // A member has few varieties: the list is whole, and narrowed here.
+  const categories = useQuery(varietyQueries.categories());
+  const needle = toSearchText(params.search);
+  const found = (data ?? []).filter(
+    (item) =>
+      (!params.status || item.status === params.status) &&
+      (!params.categoryId || item.categoryId === params.categoryId) &&
+      (!params.form || item.form === params.form) &&
+      (!params.validity || item.validity === params.validity) &&
+      (!needle || toSearchText(`${item.name} ${item.code} ${item.species}`).includes(needle))
+  );
+  const paged = paginate(found, Math.max(params.page, 1), Math.max(params.perPage, 1));
+
   const { table } = useDataTable({
-    data: data ?? [],
+    data: paged.items,
     columns,
-    pageCount: 1,
+    pageCount: paged.totalPages,
     shallow: true,
     initialState: { columnPinning: { start: [], end: ['actions'] } }
   });
@@ -200,6 +169,15 @@ export function OwnVarieties() {
 
   return (
     <div className='flex flex-1 flex-col gap-4'>
+      <VarietyFilters
+        values={params}
+        statuses={STATUSES}
+        categories={categories.data}
+        // Another filter has other pages: start from the first one.
+        onChange={(next) =>
+          void setParams({ ...next, search: next.search ?? params.search, page: 1 })
+        }
+      />
       {data ? (
         data.length === 0 ? (
           <p className='text-muted-foreground text-sm'>{t.varieties.empty}</p>
@@ -217,6 +195,7 @@ export function OwnVarieties() {
           onClose={() => setViewing(null)}
         />
       )}
+      {dialog}
       {action && <RequestSheet action={action} onClose={() => setAction(null)} />}
       {editing && <VarietyFormDialog variety={editing} onClose={() => setEditing(null)} />}
       <AlertModal

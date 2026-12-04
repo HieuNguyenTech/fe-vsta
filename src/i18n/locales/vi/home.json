@@ -13,8 +13,8 @@
       "database": {
         "label": "Cơ sở dữ liệu giống",
         "title": "Dữ liệu giống chính thống,\ntra cứu trong vài giây",
-        "description": "Hơn 3.400 giống cây trồng đã được công nhận, tự công bố lưu hành và bảo hộ – tra cứu theo tên, loài cây, đơn vị sở hữu và vùng khuyến cáo.",
-        "shortDescription": "Hơn 3.400 giống cây trồng đã được công nhận, tự công bố lưu hành và bảo hộ.",
+        "description": "Giống cây trồng được công nhận, tự công bố lưu hành và bảo hộ – tra cứu theo tên, loài cây, đơn vị sở hữu và vùng khuyến cáo.",
+        "shortDescription": "Giống cây trồng được công nhận, tự công bố lưu hành và bảo hộ.",
         "primary": "Tra cứu giống ngay",
         "secondary": "Tìm hiểu về VSTA"
       },
@@ -28,7 +28,7 @@
       },
       "community": {
         "label": "Cộng đồng hội viên",
-        "title": "Kết nối hơn 120 doanh nghiệp,\nnâng tầm thương hiệu giống Việt",
+        "title": "Kết nối doanh nghiệp ngành giống,\nnâng tầm thương hiệu giống Việt",
         "description": "Danh bạ hội viên, mạng lưới chi hội theo vùng và các chương trình xúc tiến thương mại trong, ngoài nước.",
         "shortDescription": "Danh bạ hội viên và mạng lưới chi hội theo vùng.",
         "primary": "Danh bạ hội viên",
@@ -39,13 +39,12 @@
   "stats": {
     "heading": "Ngành giống Việt Nam qua các con số",
     "shortHeading": "Ngành giống qua các con số",
-    "source": "Số liệu minh họa · cập nhật 15/11/2026",
     "items": {
       "varieties": {
         "label": "Giống cây trồng trong cơ sở dữ liệu",
         "shortLabel": "Giống trong CSDL",
-        "note": "Tăng 126 giống so với năm 2025",
-        "shortNote": "Tăng 126 giống"
+        "note": "Công nhận, tự công bố và bảo hộ",
+        "shortNote": "Đủ hình thức"
       },
       "documents": {
         "label": "Văn bản pháp luật về giống",
@@ -56,14 +55,14 @@
       "members": {
         "label": "Doanh nghiệp hội viên",
         "shortLabel": "Doanh nghiệp hội viên",
-        "note": "Thuộc 12 chi hội theo vùng",
-        "shortNote": "12 chi hội"
+        "note": "Trong danh bạ hội viên",
+        "shortNote": "Trong danh bạ"
       },
       "projects": {
         "label": "Đề tài khoa học công nghệ",
         "shortLabel": "Đề tài KHCN",
-        "note": "Đang triển khai và đã nghiệm thu",
-        "shortNote": "Đang triển khai"
+        "note": "Đã được công bố",
+        "shortNote": "Đã công bố"
       }
     }
   },
@@ -74,97 +73,8 @@
     "readMore": "Đọc tiếp",
     "viewAllNews": "Xem tất cả tin tức",
     "quickTitle": "Tin nhanh",
-    "tabs": {
-      "association": {
-        "label": "Tin hiệp hội",
-        "shortLabel": "Tin hiệp hội",
-        "badge": "Hội nghị",
-        "shortBadge": "Tin hiệp hội",
-        "meta": "17/04/2026 · Hoạt động hiệp hội",
-        "title": "Đại hội đại biểu VSTA nhiệm kỳ 2026–2031: Đổi mới để hội viên được hưởng lợi nhiều hơn",
-        "summary": "Đại hội thông qua phương hướng hoạt động 5 năm, tập trung số hóa dữ liệu giống, hỗ trợ pháp lý và mở rộng thị trường xuất khẩu hạt giống.",
-        "shortSummary": "Đại hội thông qua phương hướng 5 năm, tập trung số hóa dữ liệu giống và hỗ trợ pháp lý."
-      },
-      "member": {
-        "label": "Tin hội viên",
-        "shortLabel": "Tin hội viên",
-        "badge": "Hội viên",
-        "shortBadge": "Hội viên",
-        "meta": "16/11/2026 · Tin hội viên",
-        "title": "Hội viên giới thiệu bộ giống lúa chất lượng cao cho vụ Đông Xuân",
-        "summary": "Các giống ngắn ngày, chống chịu tốt, phù hợp vùng đồng bằng – doanh nghiệp hội viên chủ động nguồn cung cho vụ tới.",
-        "shortSummary": "Giống ngắn ngày, chống chịu tốt, phù hợp vùng đồng bằng."
-      },
-      "international": {
-        "label": "Tin quốc tế",
-        "shortLabel": "Quốc tế",
-        "badge": "Quốc tế",
-        "shortBadge": "Quốc tế",
-        "meta": "15/11/2026 · Tin quốc tế",
-        "title": "Campuchia – thị trường tiềm năng cho giống cây trồng Việt Nam",
-        "summary": "Doanh nghiệp đề xuất chiến lược xuất khẩu giống, cung cấp cả công nghệ và quy trình canh tác thay vì chỉ xuất khẩu nông sản thô.",
-        "shortSummary": "Đề xuất chiến lược xuất khẩu giống kèm công nghệ, quy trình canh tác."
-      }
-    },
-    "rows": {
-      "autumnReview": {
-        "title": "Hội nghị tổng kết sản xuất giống vụ Thu Đông 2026 khu vực ĐBSCL"
-      },
-      "saltTolerantRice": {
-        "title": "Doanh nghiệp hội viên ra mắt 3 giống lúa chịu mặn mới"
-      },
-      "circularDraft": {
-        "title": "Góp ý dự thảo Thông tư hướng dẫn tự công bố lưu hành giống"
-      },
-      "apsaDelegation": {
-        "title": "Đoàn VSTA tham dự Hội nghị Giống cây trồng châu Á – Thái Bình Dương"
-      },
-      "processingLine": {
-        "title": "Hội viên đầu tư dây chuyền chế biến hạt giống tự động"
-      },
-      "maizeLinkage": {
-        "title": "Mô hình liên kết sản xuất giống ngô lai với hợp tác xã"
-      },
-      "vegetableDealers": {
-        "title": "Doanh nghiệp rau giống mở rộng hệ thống đại lý miền Trung"
-      },
-      "ecosystemExport": {
-        "title": "Xuất khẩu “hệ sinh thái nông nghiệp”: giống, công nghệ, quy trình"
-      },
-      "regionalCongress": {
-        "title": "Đoàn doanh nghiệp giống dự hội nghị khu vực châu Á – Thái Bình Dương",
-        "shortTitle": "Doanh nghiệp giống dự hội nghị khu vực châu Á – Thái Bình Dương"
-      },
-      "geneEditing": {
-        "title": "Xu hướng chỉnh sửa gen trong chọn tạo giống trên thế giới",
-        "shortTitle": "Xu hướng chỉnh sửa gen trong chọn tạo giống"
-      },
-      "vegetableSeedMarket": {
-        "title": "Thị trường hạt giống rau toàn cầu tiếp tục tăng trưởng"
-      }
-    },
-    "quick": {
-      "riceCatalogue": {
-        "time": "09:20",
-        "title": "Cập nhật danh mục giống lúa được công nhận lưu hành tháng 11"
-      },
-      "seedFair": {
-        "time": "Hôm qua",
-        "title": "Mở đăng ký Hội chợ Giống cây trồng 2027 tại Cần Thơ"
-      },
-      "membershipFee": {
-        "time": "15/11",
-        "title": "Thông báo thu hội phí năm 2026"
-      },
-      "vcuTrial": {
-        "time": "13/11",
-        "title": "Kết quả khảo nghiệm VCU giống ngô vụ Xuân 2026"
-      },
-      "researchCall": {
-        "time": "11/11",
-        "title": "Tuyển chọn đề tài KHCN cấp Hiệp hội năm 2027"
-      }
-    }
+    "empty": "Chưa có bài viết nào.",
+    "unavailable": "Không tải được tin tức. Vui lòng thử lại sau."
   },
   "lookup": {
     "eyebrow": "Tra cứu giống cây trồng",
@@ -197,8 +107,8 @@
     "description": "VSTA đại diện cho doanh nghiệp sản xuất, kinh doanh giống cây trồng trong đối thoại chính sách, xúc tiến thương mại và nâng cao chất lượng giống.",
     "facts": {
       "term": "Nhiệm kỳ V (2026–2031)",
-      "members": "218 doanh nghiệp hội viên",
-      "branches": "12 chi hội theo vùng"
+      "members": "{count} doanh nghiệp hội viên",
+      "branches": "{count} chi hội"
     },
     "learnMore": "Tìm hiểu về Hiệp hội"
   },
@@ -206,28 +116,13 @@
     "eyebrow": "Pháp luật & chính sách",
     "title": "Văn bản pháp luật mới",
     "description": "Văn bản quy phạm pháp luật về giống cây trồng, có trạng thái hiệu lực rõ ràng.",
-    "current": "Văn bản chính đang áp dụng",
+    "current": "Văn bản mới ban hành",
     "library": "Kho văn bản",
     "inForce": "Còn hiệu lực",
     "expired": "Hết hiệu lực",
-    "documents": {
-      "cropLaw": {
-        "number": "Luật · 31/2018/QH14",
-        "title": "Luật Trồng trọt"
-      },
-      "decree94": {
-        "number": "Nghị định · 94/2019/NĐ-CP",
-        "title": "Quy định chi tiết về giống cây trồng và canh tác"
-      },
-      "decree79": {
-        "number": "Nghị định · 79/2023/NĐ-CP",
-        "title": "Hướng dẫn Luật SHTT về quyền đối với giống cây trồng"
-      },
-      "decree130": {
-        "number": "Nghị định · 130/2022/NĐ-CP",
-        "title": "Sửa đổi Nghị định 84/2019 và 94/2019"
-      }
-    }
+    "pending": "Chưa có hiệu lực",
+    "empty": "Chưa có văn bản nào.",
+    "unavailable": "Không tải được văn bản. Vui lòng thử lại sau."
   },
   "events": {
     "eyebrow": "Lịch sự kiện",
@@ -238,44 +133,33 @@
     "title": "Doanh nghiệp đồng hành cùng Hiệp hội",
     "description": "Thứ tự hiển thị được luân phiên mỗi lần tải trang nhằm bảo đảm cân bằng giữa các hội viên.",
     "list": "Danh sách hội viên",
-    "sampleName": "Hội viên mẫu {initials}",
-    "summary": "doanh nghiệp hội viên trên 12 chi hội",
-    "shortSummary": "doanh nghiệp hội viên · 12 chi hội",
-    "updated": "Cập nhật 01/11/2026",
-    "provinces": {
-      "dakLak": "Đắk Lắk",
-      "socTrang": "Sóc Trăng",
-      "haNoi": "Hà Nội",
-      "canTho": "Cần Thơ",
-      "kienGiang": "Kiên Giang"
-    }
+    "summary": "{members} doanh nghiệp hội viên · {branches} chi hội",
+    "empty": "Chưa có hội viên nào.",
+    "unavailable": "Không tải được danh bạ hội viên. Vui lòng thử lại sau."
   },
   "knowledge": {
     "eyebrow": "Tri thức ngành giống",
     "title": "Khoa học công nghệ và Tư liệu",
     "description": "Đề tài nghiên cứu, bài viết chuyên môn và kho tư liệu ảnh, video, ấn phẩm của ngành.",
     "science": {
-      "count": "86 đề tài · 24 tiến bộ kỹ thuật",
+      "count": "{count} đề tài",
       "title": "Khoa học công nghệ",
       "description": "Đề tài chọn tạo, khảo nghiệm, chuyển giao giống và bài viết chuyên môn từ hội viên.",
       "featureEyebrow": "Đề tài nổi bật",
-      "featureTitle": "Giống lúa chịu mặn cho vùng ven biển ĐBSCL",
       "primary": "Danh mục đề tài",
       "secondary": "Bài viết KHCN",
-      "ongoing": "Đang triển khai",
-      "completed": "Đã nghiệm thu",
-      "projects": {
-        "saltRice": "Chọn tạo giống lúa chịu mặn vùng ven biển",
-        "maizeMarkers": "Chỉ thị phân tử kiểm định độ thuần ngô lai",
-        "vegetableF1": "Sản xuất hạt giống rau F1 trong nhà màng"
-      }
+      "statuses": {
+        "planned": "Dự kiến",
+        "ongoing": "Đang triển khai",
+        "completed": "Đã nghiệm thu"
+      },
+      "empty": "Chưa có đề tài nào.",
+      "unavailable": "Không tải được đề tài. Vui lòng thử lại sau."
     },
     "library": {
-      "count": "12 ảnh · 6 video · 4 ấn phẩm",
+      "count": "{photos} ảnh · {videos} video · {publications} ấn phẩm",
       "title": "Tư liệu",
       "description": "Thư viện ảnh, video đã số hóa và tủ sách kỷ niệm 75 năm ngành trồng trọt.",
-      "featureEyebrow": "Sách kỷ niệm",
-      "featureTitle": "75 năm ngành trồng trọt Việt Nam",
       "primary": "Vào thư viện",
       "secondary": "Xem video"
     }

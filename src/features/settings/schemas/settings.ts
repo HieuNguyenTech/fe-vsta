@@ -1,6 +1,14 @@
 import * as z from 'zod';
+import { mapEmbedSrc } from '../map-embed';
+import { SOCIAL_ICONS, socialHref } from '../social-links';
 
-type Messages = { invalidEmail: string; invalidUrl: string; invalidPort: string };
+type Messages = {
+  invalidEmail: string;
+  invalidUrl: string;
+  invalidPort: string;
+  invalidLink: string;
+  invalidMapEmbed: string;
+};
 
 const localized = z.object({ vi: z.string(), en: z.string() });
 
@@ -15,23 +23,24 @@ export function createContactSchema(messages: Messages) {
     phone: z.string(),
     fax: z.string(),
     email: optionalEmail(messages.invalidEmail),
-    website: optionalUrl(messages.invalidUrl)
+    website: optionalUrl(messages.invalidUrl),
+    mapUrl: optionalUrl(messages.invalidUrl),
+    mapEmbed: z
+      .string()
+      .refine((value) => !value.trim() || mapEmbedSrc(value) !== '', messages.invalidMapEmbed)
   });
 }
 
 export function createSiteSchema(messages: Messages) {
   return z.object({
-    nameLine1: localized,
-    nameLine2: localized,
-    tagline: z.string(),
-    slogan: localized,
-    about: localized,
-    copyright: localized,
-    description: localized,
     logoUrl: z.string(),
     logo: z.array(z.file()),
-    facebookUrl: optionalUrl(messages.invalidUrl),
-    youtubeUrl: optionalUrl(messages.invalidUrl)
+    socialLinks: z.array(
+      z.object({
+        icon: z.enum(SOCIAL_ICONS),
+        url: z.string().refine((value) => socialHref(value) !== '', messages.invalidLink)
+      })
+    )
   });
 }
 
@@ -50,6 +59,9 @@ export function createMailSchema(messages: Messages) {
   });
 }
 
-export type ContactValues = z.infer<ReturnType<typeof createContactSchema>>;
-export type SiteValues = z.infer<ReturnType<typeof createSiteSchema>>;
+export function createWebsiteSchema(messages: Messages) {
+  return createContactSchema(messages).extend(createSiteSchema(messages).shape);
+}
+
+export type WebsiteValues = z.infer<ReturnType<typeof createWebsiteSchema>>;
 export type MailValues = z.infer<ReturnType<typeof createMailSchema>>;

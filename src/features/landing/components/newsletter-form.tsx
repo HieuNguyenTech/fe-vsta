@@ -12,7 +12,9 @@ export function NewsletterForm() {
   const { t } = useI18n();
   const form = useAppForm({
     defaultValues: { email: '' } as NewsletterValues,
-    validators: { onSubmit: createNewsletterSchema(t.home.newsletter.invalidEmail) },
+    validators: {
+      onSubmit: createNewsletterSchema(t.home.newsletter.invalidEmail)
+    },
     // There is no subscription endpoint yet: do not report a success that did not happen.
     onSubmit: () => {
       toast.info(t.home.newsletter.pending, { position: 'bottom-center' });

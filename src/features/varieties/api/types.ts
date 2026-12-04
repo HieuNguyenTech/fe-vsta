@@ -39,6 +39,8 @@ export type ReviewedVariety = Variety & {
   ownerName?: string;
   status: VarietyStatus;
   rejectReason?: string;
+  /** Only counts once approved. */
+  isPublished: boolean;
   revision: number;
   updatedAt: string;
 };
@@ -71,6 +73,10 @@ export type VarietyFilters = {
   page: number;
   limit: number;
   status?: ReviewStatus;
+  categoryId?: string;
+  form?: CirculationForm;
+  validity?: Validity;
+  search?: string;
 };
 
 export type VarietyReview = {

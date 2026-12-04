@@ -1,18 +1,20 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Icons } from '@/components/icons';
+import { PublicationCover } from '@/features/publications/components/publication-cover';
+import { formatOptionalCount, interpolate } from '@/i18n/format';
 import { localePath } from '@/i18n/routes';
 import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
+import {
+  getHomeGallery,
+  getHomePublications,
+  getHomeResearchProjects,
+  getHomeVideos
+} from '../server';
 import { Badge, buttonStyles, containerClass, focusRing, SectionHeading } from './primitives';
 
-const PROJECTS = [
-  { id: 'saltRice', active: true },
-  { id: 'maizeMarkers', active: false },
-  { id: 'vegetableF1', active: false }
-] as const;
-
-const ARCHIVE_THUMBS = ['/landing/hero-3.svg', '/landing/archive-2.svg', '/landing/archive-3.svg'];
+const SHOWN = 3;
 
 type KnowledgeCardProps = {
   count: React.ReactNode;
@@ -22,7 +24,12 @@ type KnowledgeCardProps = {
   title: string;
   description: string;
   children: React.ReactNode;
-  feature: { cover: React.ReactNode; eyebrow: string; title: string; href: string };
+  feature?: {
+    cover: React.ReactNode;
+    eyebrow: string;
+    title: string;
+    href: string;
+  };
   primary: { label: string; href: string };
   secondary?: { label: string; href: string };
 };
@@ -52,22 +59,24 @@ function KnowledgeCard(props: KnowledgeCardProps) {
       <p className='text-base/[1.6] text-vsta-fg-700'>{props.description}</p>
       {/* Grows so both cards keep their feature row and actions aligned. */}
       <div className='flex-1'>{props.children}</div>
-      <Link
-        href={props.feature.href}
-        className={cn(
-          'flex items-center gap-4 rounded-[8px] border border-vsta-bg-300 bg-vsta-bg-100 p-4 transition-colors hover:border-vsta-primary-400',
-          focusRing
-        )}
-      >
-        {props.feature.cover}
-        <span className='flex min-w-0 flex-1 flex-col gap-1'>
-          <span className='text-xs/[1.4] font-semibold tracking-[2px] text-vsta-primary-700 uppercase'>
-            {props.feature.eyebrow}
+      {props.feature && (
+        <Link
+          href={props.feature.href}
+          className={cn(
+            'flex items-center gap-4 rounded-[8px] border border-vsta-bg-300 bg-vsta-bg-100 p-4 transition-colors hover:border-vsta-primary-400',
+            focusRing
+          )}
+        >
+          {props.feature.cover}
+          <span className='flex min-w-0 flex-1 flex-col gap-1'>
+            <span className='text-xs/[1.4] font-semibold tracking-[2px] text-vsta-primary-700 uppercase'>
+              {props.feature.eyebrow}
+            </span>
+            <span className='text-lg/[1.35] font-bold text-vsta-fg-950'>{props.feature.title}</span>
           </span>
-          <span className='text-lg/[1.35] font-bold text-vsta-fg-950'>{props.feature.title}</span>
-        </span>
-        <Icons.arrowRight className='size-5 shrink-0 text-vsta-fg-600' />
-      </Link>
+          <Icons.arrowRight className='size-5 shrink-0 text-vsta-fg-600' />
+        </Link>
+      )}
       <div className='flex flex-wrap items-center gap-x-6 gap-y-2'>
         <Link href={props.primary.href} className={buttonStyles({ size: 'lg' })}>
           {props.primary.label}
@@ -85,11 +94,24 @@ function KnowledgeCard(props: KnowledgeCardProps) {
 }
 
 export async function ScienceLibrary() {
-  const [locale, { home }] = await Promise.all([getLocale(), getDictionary()]);
+  const [locale, { home, contentPage }, research, gallery, videos, publications] =
+    await Promise.all([
+      getLocale(),
+      getDictionary(),
+      getHomeResearchProjects(),
+      getHomeGallery(),
+      getHomeVideos(),
+      getHomePublications()
+    ]);
   const t = home.knowledge;
+  const special = publications?.find((item) => item.kind === 'special');
+  const projects = research?.slice(0, SHOWN) ?? [];
+  const featured = research?.find((item) => item.status === 'ongoing') ?? research?.[0];
+  const projectsPath = localePath(locale, 'science.projects');
+  const thumbs = (gallery ?? []).toSorted((a, b) => a.order - b.order).slice(0, SHOWN);
 
   return (
-    <section id='khoa-hoc' className='scroll-mt-16 bg-vsta-bg-200 py-14'>
+    <section id='khoa-hoc' className='scroll-mt-[74px] bg-vsta-bg-200 py-14'>
       <div className={cn(containerClass, 'flex flex-col gap-6 lg:gap-8')}>
         <SectionHeading eyebrow={t.eyebrow} title={t.title} description={t.description} />
         <div className='grid gap-6 lg:grid-cols-2'>
@@ -97,7 +119,9 @@ export async function ScienceLibrary() {
             count={
               <>
                 <Icons.flask className='size-4 shrink-0' />
-                {t.science.count}
+                {interpolate(t.science.count, {
+                  count: formatOptionalCount(research?.length, locale)
+                })}
               </>
             }
             countClassName='bg-vsta-primary-100 text-vsta-primary-800'
@@ -105,34 +129,43 @@ export async function ScienceLibrary() {
             iconClassName='bg-vsta-primary-500 text-vsta-bg-50'
             title={t.science.title}
             description={t.science.description}
-            feature={{
-              cover: (
-                <Image
-                  src='/landing/feature-science.svg'
-                  alt=''
-                  width={56}
-                  height={72}
-                  className='h-[72px] w-14 shrink-0 rounded-[4px] object-cover'
-                />
-              ),
-              eyebrow: t.science.featureEyebrow,
-              title: t.science.featureTitle,
-              href: localePath(locale, 'science.projects')
-            }}
-            primary={{ label: t.science.primary, href: localePath(locale, 'science.projects') }}
+            feature={
+              featured && {
+                cover: (
+                  <Image
+                    src='/landing/feature-science.svg'
+                    alt=''
+                    width={56}
+                    height={72}
+                    className='h-[72px] w-14 shrink-0 rounded-[4px] object-cover'
+                  />
+                ),
+                eyebrow: t.science.featureEyebrow,
+                title: featured.title[locale],
+                href: `${projectsPath}/${featured.slug}`
+              }
+            }
+            primary={{ label: t.science.primary, href: projectsPath }}
           >
+            {projects.length === 0 && (
+              <p className='py-3 text-sm/[1.6] text-vsta-fg-700'>
+                {research ? t.science.empty : t.science.unavailable}
+              </p>
+            )}
             <ul>
-              {PROJECTS.map((project) => (
-                <li
-                  key={project.id}
-                  className='flex items-center justify-between gap-3 border-b border-vsta-bg-300 py-3'
-                >
-                  <span className='text-sm/[1.6] text-vsta-fg-900'>
-                    {t.science.projects[project.id]}
-                  </span>
-                  <Badge variant={project.active ? 'valid' : 'expired'}>
-                    {project.active ? t.science.ongoing : t.science.completed}
-                  </Badge>
+              {projects.map((project) => (
+                <li key={project.id} className='border-b border-vsta-bg-300'>
+                  <Link
+                    href={`${projectsPath}/${project.slug}`}
+                    className={cn('group flex items-center justify-between gap-3 py-3', focusRing)}
+                  >
+                    <span className='text-sm/[1.6] text-vsta-fg-900 group-hover:text-vsta-primary-600'>
+                      {project.title[locale]}
+                    </span>
+                    <Badge variant={project.status === 'completed' ? 'expired' : 'valid'}>
+                      {t.science.statuses[project.status]}
+                    </Badge>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -142,7 +175,11 @@ export async function ScienceLibrary() {
             count={
               <>
                 <Icons.media className='size-4 shrink-0' />
-                {t.library.count}
+                {interpolate(t.library.count, {
+                  photos: formatOptionalCount(gallery?.length, locale),
+                  videos: formatOptionalCount(videos?.length, locale),
+                  publications: formatOptionalCount(publications?.length, locale)
+                })}
               </>
             }
             countClassName='bg-vsta-accent-100 text-vsta-accent-900'
@@ -150,30 +187,48 @@ export async function ScienceLibrary() {
             iconClassName='bg-vsta-accent-500 text-vsta-fg-950'
             title={t.library.title}
             description={t.library.description}
-            feature={{
-              cover: (
-                <span className='flex h-[72px] w-14 shrink-0 flex-col justify-end gap-1 rounded-[4px] bg-vsta-primary-800 p-2'>
-                  <span className='h-0.5 w-5 bg-vsta-accent-500' />
-                  <span className='text-sm/[1.4] font-semibold text-vsta-accent-400'>75</span>
-                </span>
-              ),
-              eyebrow: t.library.featureEyebrow,
-              title: t.library.featureTitle,
-              href: localePath(locale, 'library.book')
+            feature={
+              special && {
+                cover: special.coverUrl ? (
+                  <PublicationCover
+                    url={special.coverUrl}
+                    title=''
+                    kind={special.kind}
+                    className='w-14 shrink-0'
+                  />
+                ) : (
+                  <span className='flex h-[72px] w-14 shrink-0 flex-col justify-end gap-1 rounded-[4px] bg-vsta-primary-800 p-2'>
+                    <span className='h-0.5 w-5 bg-vsta-accent-500' />
+                    <span className='truncate text-sm/[1.4] font-semibold text-vsta-accent-400'>
+                      {special.stats[0]?.value}
+                    </span>
+                  </span>
+                ),
+                eyebrow: contentPage.publicationKinds.special,
+                title: special.title,
+                href: `${localePath(locale, 'library.publications')}/${special.slug}`
+              }
+            }
+            primary={{
+              label: t.library.primary,
+              href: localePath(locale, 'library.photos')
             }}
-            primary={{ label: t.library.primary, href: localePath(locale, 'library.photos') }}
-            secondary={{ label: t.library.secondary, href: localePath(locale, 'library.videos') }}
+            secondary={{
+              label: t.library.secondary,
+              href: localePath(locale, 'library.videos')
+            }}
           >
             <div className='grid grid-cols-3 gap-3'>
-              {ARCHIVE_THUMBS.map((src) => (
+              {thumbs.map((image) => (
                 <div
-                  key={src}
+                  key={image.id}
                   className='relative h-[116px] overflow-hidden rounded-[8px] border border-vsta-bg-300'
                 >
                   <Image
-                    src={src}
-                    alt=''
+                    src={image.imageUrl}
+                    alt={image.title}
                     fill
+                    unoptimized
                     sizes='(min-width: 1024px) 170px, 33vw'
                     className='object-cover'
                   />

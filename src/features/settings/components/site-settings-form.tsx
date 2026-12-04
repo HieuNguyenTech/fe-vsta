@@ -1,45 +1,54 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
+import { RepeatedRows } from '@/components/forms/repeated-rows';
 import { FieldGroup } from '@/components/ui/field';
-import { useAppForm } from '@/lib/form';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
+import { useAppForm } from '@/lib/form';
 import { settingsMutations } from '../api/queries';
-import type { LocalizedValue, SiteSettings } from '../api/types';
-import { createSiteSchema, type SiteValues } from '../schemas/settings';
+import type { ContactSettings, SiteSettings, SocialLink } from '../api/types';
+import { createWebsiteSchema, type WebsiteValues } from '../schemas/settings';
+import { MAX_SOCIAL_LINKS, SOCIAL_ICONS, SOCIAL_LABELS } from '../social-links';
+import { savedSocialLinks } from '../site-info';
 import { useSaveHandlers } from './use-save-handlers';
 
-const localized = (value?: LocalizedValue) => ({ vi: value?.vi ?? '', en: value?.en ?? '' });
+const NEW_LINK: SocialLink = { icon: 'facebook', url: '' };
+const ICON_OPTIONS = SOCIAL_ICONS.map((value) => ({ value, label: SOCIAL_LABELS[value] }));
 
-const SHORT_TEXTS = ['nameLine1', 'nameLine2', 'slogan', 'copyright'] as const;
-const LONG_TEXTS = ['about', 'description'] as const;
-const LANGUAGES = ['vi', 'en'] as const;
-
-export function SiteSettingsForm({ site }: { site: SiteSettings }) {
+export function SiteSettingsForm({
+  site,
+  contact
+}: {
+  site: SiteSettings;
+  contact: ContactSettings;
+}) {
   const { t } = useDashboardI18n();
   const labels = t.settings.site;
-  const save = useMutation({ ...settingsMutations.site(), ...useSaveHandlers() });
+  const save = useMutation({ ...settingsMutations.website(), ...useSaveHandlers() });
 
-  const defaultValues: SiteValues = {
-    nameLine1: localized(site.nameLine1),
-    nameLine2: localized(site.nameLine2),
-    tagline: site.tagline ?? '',
-    slogan: localized(site.slogan),
-    about: localized(site.about),
-    copyright: localized(site.copyright),
-    description: localized(site.description),
+  const defaultValues: WebsiteValues = {
+    address: { vi: contact.address?.vi ?? '', en: contact.address?.en ?? '' },
+    phone: contact.phone ?? '',
+    fax: contact.fax ?? '',
+    email: contact.email ?? '',
+    website: contact.website ?? '',
+    mapUrl: contact.mapUrl ?? '',
+    mapEmbed: contact.mapEmbed ?? '',
     logoUrl: site.logoUrl ?? '',
     logo: [],
-    facebookUrl: site.facebookUrl ?? '',
-    youtubeUrl: site.youtubeUrl ?? ''
+    socialLinks: savedSocialLinks(site)
   };
   const form = useAppForm({
     defaultValues,
-    validators: { onSubmit: createSiteSchema(t.settings.errors) },
+    validators: { onSubmit: createWebsiteSchema(t.settings.errors) },
     onSubmit: async ({ value }) => {
-      const { logo, ...values } = value;
+      const { logo, logoUrl: savedUrl, socialLinks, ...contactValues } = value;
       try {
-        const logoUrl = await save.mutateAsync({ site: values, logo: logo[0] });
+        const logoUrl = await save.mutateAsync({
+          contact: contactValues,
+          site: { logoUrl: savedUrl, socialLinks },
+          logo: logo[0]
+        });
         form.setFieldValue('logoUrl', logoUrl ?? '');
         form.setFieldValue('logo', []);
       } catch {
@@ -77,53 +86,83 @@ export function SiteSettingsForm({ site }: { site: SiteSettings }) {
           )}
         />
 
-        {SHORT_TEXTS.map((name) => (
-          <div key={name} className='grid gap-4 sm:grid-cols-2'>
-            {LANGUAGES.map((language) => (
-              <form.AppField
-                key={language}
-                name={`${name}.${language}`}
-                children={(field) => (
-                  <field.TextField
-                    label={`${labels[name]} (${language.toUpperCase()})`}
-                    maxLength={500}
-                  />
-                )}
-              />
-            ))}
-          </div>
-        ))}
-
         <form.AppField
-          name='tagline'
-          children={(field) => <field.TextField label={labels.tagline} maxLength={100} />}
+          name='address.vi'
+          children={(field) => <field.TextareaField label={`${t.settings.contact.address} (VI)`} />}
         />
-
-        {LONG_TEXTS.map((name) =>
-          LANGUAGES.map((language) => (
-            <form.AppField
-              key={`${name}.${language}`}
-              name={`${name}.${language}`}
-              children={(field) => (
-                <field.TextareaField
-                  label={`${labels[name]} (${language.toUpperCase()})`}
-                  maxLength={500}
-                />
-              )}
-            />
-          ))
-        )}
-
         <form.AppField
-          name='facebookUrl'
+          name='address.en'
+          children={(field) => <field.TextareaField label={`${t.settings.contact.address} (EN)`} />}
+        />
+        <form.AppField
+          name='mapUrl'
           children={(field) => (
-            <field.TextField label='Facebook' type='url' placeholder='https://' />
+            <field.TextField
+              label={t.settings.contact.mapUrl}
+              description={t.settings.contact.mapUrlHint}
+              type='url'
+              placeholder='https://maps.app.goo.gl/...'
+              maxLength={2000}
+            />
           )}
         />
         <form.AppField
-          name='youtubeUrl'
+          name='mapEmbed'
           children={(field) => (
-            <field.TextField label='YouTube' type='url' placeholder='https://' />
+            <field.TextareaField
+              label={t.settings.contact.mapEmbed}
+              description={t.settings.contact.mapEmbedHint}
+              placeholder='<iframe src="https://www.google.com/maps/embed?pb=..."></iframe>'
+              maxLength={4000}
+            />
+          )}
+        />
+        <div className='grid gap-4 sm:grid-cols-2'>
+          <form.AppField
+            name='phone'
+            children={(field) => (
+              <field.TextField label={t.settings.contact.phone} type='tel' maxLength={50} />
+            )}
+          />
+          <form.AppField
+            name='fax'
+            children={(field) => (
+              <field.TextField label={t.settings.contact.fax} type='tel' maxLength={50} />
+            )}
+          />
+        </div>
+        <form.AppField
+          name='email'
+          children={(field) => <field.TextField label={t.settings.contact.email} type='email' />}
+        />
+        <form.AppField
+          name='website'
+          children={(field) => (
+            <field.TextField label={t.settings.contact.website} type='url' placeholder='https://' />
+          )}
+        />
+        <RepeatedRows
+          form={form}
+          name='socialLinks'
+          title={labels.socialLinks}
+          hint={labels.socialLinksHint}
+          addLabel={labels.addLink}
+          removeLabel={labels.removeLink}
+          empty={NEW_LINK}
+          max={MAX_SOCIAL_LINKS}
+          renderRow={(index) => (
+            <div className='grid gap-3 sm:grid-cols-[180px_1fr]'>
+              <form.AppField
+                name={`socialLinks[${index}].icon`}
+                children={(field) => (
+                  <field.SelectField label={labels.icon} options={ICON_OPTIONS} />
+                )}
+              />
+              <form.AppField
+                name={`socialLinks[${index}].url`}
+                children={(field) => <field.TextField label={labels.link} maxLength={2000} />}
+              />
+            </div>
           )}
         />
 

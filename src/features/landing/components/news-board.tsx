@@ -1,213 +1,203 @@
-'use client';
-
-import Link from 'next/link';
-import { Tabs } from '@base-ui/react/tabs';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Icons } from '@/components/icons';
-import type { Dictionary } from '@/i18n/config';
-import { useI18n } from '@/i18n/provider';
+import type { BlogPostSummary } from '@/features/blog/api/types';
+import { getPublicCategories, getPublishedPosts } from '@/features/blog/server';
+import type { Locale } from '@/i18n/config';
+import { formatDate } from '@/i18n/format';
 import { localePath } from '@/i18n/routes';
+import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
-import { NO_PAGE } from '../constants/navigation';
+import { NewsTabs } from './news-tabs';
 import {
   Badge,
   buttonStyles,
   containerClass,
   Eyebrow,
   focusRing,
-  Responsive,
   SectionHeading
 } from './primitives';
 
-type NewsText = Dictionary['home']['news'];
-type RowId = keyof NewsText['rows'];
+const MAX_TABS = 3;
+/** The lead article of a tab, then the rows under it. */
+const POSTS_PER_TAB = 5;
+const QUICK_NEWS = 5;
 
-type NewsTab = {
-  id: keyof NewsText['tabs'];
-  image: string;
-  mobileImage?: string;
-  /** Only the first three rows are shown on mobile. */
-  rows: { id: RowId; date: string }[];
-};
-
-const TABS: NewsTab[] = [
-  {
-    id: 'association',
-    image: '/landing/hero-3.svg',
-    mobileImage: '/landing/news-mobile-1.svg',
-    rows: [
-      { id: 'autumnReview', date: '17/11/2026' },
-      { id: 'saltTolerantRice', date: '14/11/2026' },
-      { id: 'circularDraft', date: '12/11/2026' },
-      { id: 'apsaDelegation', date: '10/11/2026' }
-    ]
-  },
-  {
-    id: 'member',
-    image: '/landing/news-hoi-vien.svg',
-    rows: [
-      { id: 'saltTolerantRice', date: '14/11/2026' },
-      { id: 'processingLine', date: '02/11/2026' },
-      { id: 'maizeLinkage', date: '25/10/2026' },
-      { id: 'vegetableDealers', date: '18/10/2026' }
-    ]
-  },
-  {
-    id: 'international',
-    image: '/landing/hero-1.svg',
-    rows: [
-      { id: 'ecosystemExport', date: '10/11/2026' },
-      { id: 'regionalCongress', date: '03/11/2026' },
-      { id: 'geneEditing', date: '27/10/2026' },
-      { id: 'vegetableSeedMarket', date: '19/10/2026' }
-    ]
+/** `null` when the backend cannot answer, so the rest of the home page still works. */
+async function readPosts(categoryId?: string) {
+  try {
+    return (await getPublishedPosts({ page: 1, categoryId })).data;
+  } catch (error) {
+    console.error(error);
+    return null;
   }
-];
+}
 
-const QUICK_NEWS = [
-  'riceCatalogue',
-  'seedFair',
-  'membershipFee',
-  'vcuTrial',
-  'researchCall'
-] as const;
+async function readCategories() {
+  try {
+    return await getPublicCategories();
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
 
-function NewsPanel({ tab }: { tab: NewsTab }) {
-  const {
-    t: {
-      home: { news: t }
-    }
-  } = useI18n();
-  const text = t.tabs[tab.id];
+function Empty({ children }: { children: React.ReactNode }) {
+  return (
+    <p className='flex min-h-32 items-center justify-center rounded-[8px] border border-dashed border-vsta-bg-400 bg-vsta-bg-100 p-6 text-center text-[15px]/[1.6] text-vsta-fg-700'>
+      {children}
+    </p>
+  );
+}
+
+function NewsPanel({
+  posts,
+  category,
+  locale,
+  readMore
+}: {
+  posts: BlogPostSummary[];
+  category: string;
+  locale: Locale;
+  readMore: string;
+}) {
+  const [lead, ...rows] = posts;
+  const image = lead.coverImageUrl || lead.featuredImageUrl;
+  const href = (post: BlogPostSummary) => `${localePath(locale, 'news')}/${post.slug[locale]}`;
 
   return (
     <>
       <article className='flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-6'>
-        <div className='relative h-[216px] shrink-0 overflow-hidden rounded-[6px] lg:h-[200px] lg:w-[300px]'>
-          <Image
-            src={tab.mobileImage ?? tab.image}
-            alt=''
-            fill
-            sizes='100vw'
-            className='object-cover lg:hidden'
-          />
-          <Image src={tab.image} alt='' fill sizes='300px' className='object-cover max-lg:hidden' />
+        <div className='relative h-[216px] shrink-0 overflow-hidden rounded-[6px] bg-vsta-secondary-100 lg:h-[200px] lg:w-[300px]'>
+          {image ? (
+            // Uploaded to the backend, whose host differs between environments.
+            <Image src={image} alt='' fill unoptimized className='object-cover' />
+          ) : (
+            <span className='flex size-full items-center justify-center'>
+              <Icons.sprout aria-hidden stroke={1.25} className='size-12 text-vsta-primary-400' />
+            </span>
+          )}
           <div className='absolute top-3 left-3'>
-            <Badge variant='dark'>
-              <Responsive full={text.badge} short={text.shortBadge} />
-            </Badge>
+            <Badge variant='dark'>{category}</Badge>
           </div>
         </div>
         <div className='flex min-w-0 flex-1 flex-col gap-3 lg:gap-2'>
-          <p className='text-[13px]/[1.5] text-vsta-fg-700'>{text.meta}</p>
-          <h3 className='text-lg/[1.35] font-bold text-vsta-fg-950'>{text.title}</h3>
-          <p className='text-sm/[1.6] text-vsta-fg-700'>
-            <Responsive full={text.summary} short={text.shortSummary} />
+          <time dateTime={lead.createdAt} className='text-[13px]/[1.5] text-vsta-fg-700'>
+            {formatDate(lead.createdAt, locale)}
+          </time>
+          <h3 className='text-lg/[1.35] font-bold break-words text-vsta-fg-950'>
+            {lead.title[locale]}
+          </h3>
+          <p className='line-clamp-3 text-sm/[1.6] break-words text-vsta-fg-700'>
+            {lead.description[locale]}
           </p>
-          <a
-            href={NO_PAGE}
-            className={cn(buttonStyles({ variant: 'link' }), 'w-fit max-lg:hidden')}
-          >
-            {t.readMore}
+          <Link href={href(lead)} className={cn(buttonStyles({ variant: 'link' }), 'w-fit')}>
+            {readMore}
             <Icons.arrowRight className='size-4' />
-          </a>
+          </Link>
         </div>
       </article>
       <ul>
-        {tab.rows.map((row, index) => {
-          const { title, shortTitle }: { title: string; shortTitle?: string } = t.rows[row.id];
-
-          return (
-            <li
-              key={row.id}
-              className={cn(
-                'border-t border-vsta-bg-300 lg:border-vsta-bg-200',
-                index > 2 && 'max-lg:hidden'
-              )}
+        {rows.map((post, index) => (
+          // Only the first three rows are shown on mobile.
+          <li
+            key={post.id}
+            className={cn(
+              'border-t border-vsta-bg-300 lg:border-vsta-bg-200',
+              index > 2 && 'max-lg:hidden'
+            )}
+          >
+            <Link
+              href={href(post)}
+              className={cn('group flex flex-col gap-1 py-3 lg:flex-row lg:gap-4', focusRing)}
             >
-              <a
-                href={NO_PAGE}
-                className={cn('group flex flex-col gap-1 py-3 lg:flex-row lg:gap-4', focusRing)}
+              <time
+                dateTime={post.createdAt}
+                className='shrink-0 text-[13px]/[1.5] font-medium text-vsta-primary-700 lg:w-[88px]'
               >
-                <span className='shrink-0 text-[13px]/[1.5] font-medium text-vsta-primary-700 lg:w-[88px]'>
-                  {/* Mobile drops the year. */}
-                  <Responsive full={row.date} short={row.date.slice(0, 5)} />
-                </span>
-                <span className='text-sm/[1.6] text-vsta-fg-900 group-hover:text-vsta-primary-600 lg:text-[15px]/[1.6]'>
-                  <Responsive full={title} short={shortTitle ?? title} />
-                </span>
-              </a>
-            </li>
-          );
-        })}
+                {formatDate(post.createdAt, locale)}
+              </time>
+              <span className='text-sm/[1.6] text-vsta-fg-900 group-hover:text-vsta-primary-600 lg:text-[15px]/[1.6]'>
+                {post.title[locale]}
+              </span>
+            </Link>
+          </li>
+        ))}
       </ul>
     </>
   );
 }
 
-export function NewsBoard() {
-  const { locale, t } = useI18n();
+export async function NewsBoard() {
+  const [locale, t, categories, latest] = await Promise.all([
+    getLocale(),
+    getDictionary(),
+    readCategories(),
+    readPosts()
+  ]);
+  const news = t.home.news;
+  const tabs = await Promise.all(
+    (categories ?? []).slice(0, MAX_TABS).map(async (category) => {
+      const posts = (await readPosts(category.id))?.slice(0, POSTS_PER_TAB);
+      const name = category.name[locale];
+      return {
+        id: category.id,
+        label: name,
+        content: posts?.length ? (
+          <NewsPanel posts={posts} category={name} locale={locale} readMore={news.readMore} />
+        ) : (
+          <Empty>{posts ? news.empty : news.unavailable}</Empty>
+        )
+      };
+    })
+  );
+  const quick = latest?.slice(0, QUICK_NEWS) ?? [];
 
   return (
     <section
       id='tin-tuc'
-      className='scroll-mt-16 bg-vsta-bg-200 py-14 lg:border-y lg:border-vsta-bg-300'
+      className='scroll-mt-[74px] bg-vsta-bg-200 py-14 lg:border-y lg:border-vsta-bg-300'
     >
       <div className={cn(containerClass, 'flex flex-col gap-6 lg:gap-8')}>
         <SectionHeading
-          eyebrow={t.home.news.eyebrow}
-          title={t.home.news.title}
-          description={t.home.news.description}
+          eyebrow={news.eyebrow}
+          title={news.title}
+          description={news.description}
           linkLabel={t.common.viewAll}
           linkHref={localePath(locale, 'news')}
         />
         <div className='grid gap-6 lg:grid-cols-[minmax(0,822fr)_minmax(0,354fr)]'>
-          <Tabs.Root
-            defaultValue={TABS[0].id}
-            className='flex min-w-0 flex-col self-start rounded-[8px] border-vsta-bg-300 lg:border lg:bg-vsta-bg-50 lg:p-6'
-          >
-            <Tabs.List className='flex flex-wrap gap-2'>
-              {TABS.map((tab) => (
-                <Tabs.Tab
-                  key={tab.id}
-                  value={tab.id}
-                  className={cn(
-                    'h-8 cursor-pointer rounded-full bg-vsta-bg-100 px-4 text-[13px]/[1.5] font-medium text-vsta-fg-700 transition-colors hover:bg-vsta-secondary-100 data-active:bg-vsta-primary-500 data-active:text-vsta-bg-50',
-                    focusRing
-                  )}
-                >
-                  <Responsive
-                    full={t.home.news.tabs[tab.id].label}
-                    short={t.home.news.tabs[tab.id].shortLabel}
-                  />
-                </Tabs.Tab>
-              ))}
-            </Tabs.List>
-            {TABS.map((tab) => (
-              <Tabs.Panel
-                key={tab.id}
-                value={tab.id}
-                className='mt-4 flex flex-col gap-4 transition-opacity duration-200 outline-none data-starting-style:opacity-0 lg:mt-5 lg:gap-5'
-              >
-                <NewsPanel tab={tab} />
-              </Tabs.Panel>
-            ))}
-          </Tabs.Root>
+          {tabs.length ? (
+            <NewsTabs tabs={tabs} />
+          ) : (
+            <Empty>{categories ? news.empty : news.unavailable}</Empty>
+          )}
           <aside className='rounded-[8px] border border-vsta-bg-300 bg-vsta-bg-50 p-6 max-lg:hidden'>
             <h3 className='pb-3'>
-              <Eyebrow>{t.home.news.quickTitle}</Eyebrow>
+              <Eyebrow>{news.quickTitle}</Eyebrow>
             </h3>
+            {quick.length === 0 && (
+              <p className='border-t border-vsta-bg-200 py-3 text-sm/[1.6] text-vsta-fg-700'>
+                {latest ? news.empty : news.unavailable}
+              </p>
+            )}
             <ul>
-              {QUICK_NEWS.map((id) => (
-                <li key={id} className='border-t border-vsta-bg-200'>
-                  <a href={NO_PAGE} className={cn('group flex flex-col gap-1 py-3', focusRing)}>
-                    <span className='text-[13px]/[1.5] font-medium text-vsta-primary-700'>
-                      {t.home.news.quick[id].time}
-                    </span>
+              {quick.map((post) => (
+                <li key={post.id} className='border-t border-vsta-bg-200'>
+                  <Link
+                    href={`${localePath(locale, 'news')}/${post.slug[locale]}`}
+                    className={cn('group flex flex-col gap-1 py-3', focusRing)}
+                  >
+                    <time
+                      dateTime={post.createdAt}
+                      className='text-[13px]/[1.5] font-medium text-vsta-primary-700'
+                    >
+                      {formatDate(post.createdAt, locale)}
+                    </time>
                     <span className='text-sm/[1.6] text-vsta-fg-900 group-hover:text-vsta-primary-600'>
-                      {t.home.news.quick[id].title}
+                      {post.title[locale]}
                     </span>
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -217,7 +207,7 @@ export function NewsBoard() {
           href={localePath(locale, 'news')}
           className={cn(buttonStyles({ variant: 'link' }), 'w-fit lg:hidden')}
         >
-          {t.home.news.viewAllNews}
+          {news.viewAllNews}
           <Icons.arrowRight className='size-4' />
         </Link>
       </div>

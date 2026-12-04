@@ -10,7 +10,6 @@ import { localePath } from '@/i18n/routes';
 import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
 import type { Publication } from '../../api/types';
-import { findBookPublication } from '../../book';
 import { getPublicPublications } from '../../server';
 import { PublicationCover } from '../publication-cover';
 import { ContentsEntry, PdfFrame, ReaderProvider } from './pdf-reader';
@@ -25,14 +24,11 @@ export function publicationPath(locale: Parameters<typeof localePath>[0], slug?:
 /** The public page of one publication: what it is, its table of contents and a reader. */
 export async function PublicationDetailPage({
   publication,
-  startPage,
-  isBook
+  startPage
 }: {
   publication: Publication;
   /** Page of the file the reader opens at. */
   startPage?: number;
-  /** It is shown as the book page, not under the list of publications. */
-  isBook?: boolean;
 }) {
   const [locale, t, all] = await Promise.all([
     getLocale(),
@@ -51,16 +47,11 @@ export async function PublicationDetailPage({
     .map((id) => all.find((item) => item.id === id))
     .filter((item): item is Publication => !!item);
   const paragraphs = publication.about.split(/\n{2,}/).filter(Boolean);
-  const book = findBookPublication(all);
-  const here = isBook
-    ? localePath(locale, 'library.book')
-    : publicationPath(locale, publication.slug);
+  const here = publicationPath(locale, publication.slug);
   const crumbs = [
     { href: localePath(locale), label: t.common.menu.home.label },
     { href: localePath(locale, 'library'), label: t.common.menu.library.label },
-    isBook
-      ? { href: here, label: t.common.menu.library.pages.book }
-      : { href: publicationPath(locale), label: t.common.menu.library.pages.publications }
+    { href: publicationPath(locale), label: t.common.menu.library.pages.publications }
   ];
 
   return (
@@ -167,7 +158,10 @@ export async function PublicationDetailPage({
             ))}
           </section>
           {publication.chapters.length > 0 && (
-            <aside className='rounded-[8px] border border-vsta-bg-300 bg-white p-5'>
+            <aside
+              id='contents'
+              className='scroll-mt-20 rounded-[8px] border border-vsta-bg-300 bg-white p-5'
+            >
               <h2 className='mb-3 text-base font-bold text-vsta-fg-950'>{text.publicationToc}</h2>
               <ol className='divide-y divide-vsta-bg-200 text-sm/[1.5]'>
                 {publication.chapters.map((chapter) => (
@@ -277,11 +271,7 @@ export async function PublicationDetailPage({
                 <li key={item.id}>
                   <PublicationCard
                     publication={item}
-                    href={
-                      item.id === book?.id
-                        ? localePath(locale, 'library.book')
-                        : publicationPath(locale, item.slug)
-                    }
+                    href={publicationPath(locale, item.slug)}
                     labels={labels}
                   />
                 </li>

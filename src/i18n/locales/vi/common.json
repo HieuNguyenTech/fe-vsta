@@ -77,8 +77,7 @@
       "pages": {
         "photos": "Thư viện ảnh",
         "videos": "Video, phóng sự",
-        "publications": "Kỷ yếu, báo cáo, ấn phẩm",
-        "book": "Sách 75 năm ngành trồng trọt"
+        "publications": "Kỷ yếu, báo cáo, ấn phẩm"
       }
     },
     "contact": {
@@ -106,8 +105,7 @@
           "lookup": "Tra cứu giống",
           "legal": "Văn bản pháp luật",
           "science": "Khoa học công nghệ",
-          "media": "Thư viện ảnh, video",
-          "book": "Sách 75 năm ngành trồng trọt"
+          "media": "Thư viện ảnh, video"
         }
       },
       "members": {

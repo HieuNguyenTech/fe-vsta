@@ -1,4 +1,5 @@
 import type { Locale } from '@/i18n/config';
+import type { SocialIcon } from '../social-links';
 
 /** An empty or missing text means that the website shows its default. */
 export type LocalizedValue = Partial<Record<Locale, string>>;
@@ -9,18 +10,19 @@ export type ContactSettings = {
   fax?: string;
   email?: string;
   website?: string;
+  /** Google Maps link of the address. */
+  mapUrl?: string;
+  /** Embed code of Google Maps, for the map of the contact page. */
+  mapEmbed?: string;
 };
 
+export type SocialLink = { icon: SocialIcon; url: string };
+
 export type SiteSettings = {
-  nameLine1?: LocalizedValue;
-  nameLine2?: LocalizedValue;
-  tagline?: string;
-  slogan?: LocalizedValue;
-  about?: LocalizedValue;
-  copyright?: LocalizedValue;
-  /** For search engines. */
-  description?: LocalizedValue;
   logoUrl?: string;
+  /** The round buttons of the footer, in order. Empty: the website shows its default ones. */
+  socialLinks?: SocialLink[];
+  /** Saved before `socialLinks`; only read. */
   facebookUrl?: string;
   youtubeUrl?: string;
 };

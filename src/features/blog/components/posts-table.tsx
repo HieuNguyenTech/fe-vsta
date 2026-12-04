@@ -2,6 +2,7 @@
 
 import { VisibilityConfirm } from '@/features/approvals/components/visibility-confirm';
 import { ContentLocaleTabs, pickText, useContentLocale } from '@/components/content-locale-tabs';
+import { ALL, FilterSelect } from '@/components/filter-select';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
 import { LOCALE_TAGS } from '@/i18n/config';
@@ -28,14 +29,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { LoadingButton } from '@/components/ui/loading-button';
 import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '@/components/ui/select';
-import {
   RecordApprovalCell,
   useRecordDecision
 } from '@/features/approvals/components/record-approval';
@@ -43,8 +36,6 @@ import { useDataTable } from '@/hooks/use-data-table';
 import type { DataTableFeatures } from '@/lib/data-table-features';
 import { blogCategoryQueries, blogPostMutations, blogPostQueries } from '../api/queries';
 import type { BlogPostStatus, BlogPostSummary } from '../api/types';
-
-const ALL = 'all';
 
 export function PostsTable() {
   const { locale, t } = useDashboardI18n();
@@ -262,35 +253,6 @@ export function PostsTable() {
         <DataTable key={contentLocale} table={table} />
       )}
     </div>
-  );
-}
-
-function FilterSelect({
-  label,
-  items,
-  value,
-  onChange
-}: {
-  label: string;
-  items: { value: string; label: string }[];
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <Select items={items} value={value} onValueChange={(next) => onChange(next ?? ALL)}>
-      <SelectTrigger aria-label={label} className='min-w-44'>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectGroup>
-          {items.map((item) => (
-            <SelectItem key={item.value} value={item.value}>
-              {item.label}
-            </SelectItem>
-          ))}
-        </SelectGroup>
-      </SelectContent>
-    </Select>
   );
 }
 

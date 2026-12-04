@@ -63,8 +63,7 @@
       "pages": {
         "photos": "Hình ảnh hoạt động, sự kiện và giống cây trồng.",
         "videos": "Video và phóng sự về ngành giống.",
-        "publications": "Kỷ yếu, báo cáo và các ấn phẩm đã phát hành.",
-        "book": "Sách kỷ niệm 75 năm ngành trồng trọt Việt Nam."
+        "publications": "Kỷ yếu, báo cáo và các ấn phẩm đã phát hành."
       }
     }
   },
@@ -107,6 +106,8 @@
   "publicationReadOnline": "Đọc trực tuyến",
   "publicationDownloadPdf": "Tải PDF",
   "publicationDownloadPdfLong": "Tải bản PDF",
+  "publicationReadBook": "Đọc sách trực tuyến",
+  "publicationViewContents": "Xem mục lục",
   "publicationViewDetail": "Xem chi tiết",
   "publicationAboutEyebrow": "Giới thiệu",
   "publicationAbout": "Về ấn phẩm",

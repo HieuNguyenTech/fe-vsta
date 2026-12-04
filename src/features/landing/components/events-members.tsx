@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { Icons } from '@/components/icons';
 import { UpcomingEvents } from '@/features/events/components/public/upcoming-events';
@@ -5,17 +6,10 @@ import { interpolate } from '@/i18n/format';
 import { eventsPath, localePath } from '@/i18n/routes';
 import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
-import { NO_PAGE } from '../constants/navigation';
-import { buttonStyles, containerClass, focusRing, Responsive, SectionHeading } from './primitives';
+import { getHomeBranches, getHomeMembers } from '../server';
+import { buttonStyles, containerClass, focusRing, SectionHeading } from './primitives';
 
-const MEMBERS = [
-  { initials: 'A', province: 'dakLak' },
-  { initials: 'B', province: 'socTrang' },
-  { initials: 'C', province: 'haNoi' },
-  { initials: 'D', province: 'canTho' },
-  { initials: 'E', province: 'kienGiang' },
-  { initials: 'F', province: 'canTho' }
-] as const;
+const SHOWN = 6;
 
 /** Members rotate on every page load so none of them is always listed first. */
 function shuffle<T>(items: readonly T[]) {
@@ -28,13 +22,19 @@ function shuffle<T>(items: readonly T[]) {
 }
 
 export async function EventsMembers() {
-  const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
-  const members = shuffle(MEMBERS);
+  const [locale, t, directory, branches] = await Promise.all([
+    getLocale(),
+    getDictionary(),
+    getHomeMembers(),
+    getHomeBranches()
+  ]);
+  const members = shuffle(directory?.data ?? []).slice(0, SHOWN);
+  const directoryPath = localePath(locale, 'members.directory');
 
   return (
     <section
       id='su-kien'
-      className='scroll-mt-16 border-y border-vsta-bg-200 py-14 lg:border-vsta-bg-300'
+      className='scroll-mt-[74px] border-y border-vsta-bg-200 py-14 lg:border-vsta-bg-300'
     >
       <div className={cn(containerClass, 'grid gap-6 lg:grid-cols-2 lg:gap-12')}>
         <div className='flex flex-col gap-6 lg:gap-4'>
@@ -64,36 +64,56 @@ export async function EventsMembers() {
             linkLabel={t.home.members.list}
             linkHref={localePath(locale, 'members.directory')}
           />
+          {members.length === 0 && (
+            <p className='flex min-h-32 items-center justify-center rounded-[8px] border border-dashed border-vsta-bg-400 bg-vsta-bg-100 p-6 text-center text-[15px]/[1.6] text-vsta-fg-700'>
+              {directory ? t.home.members.empty : t.home.members.unavailable}
+            </p>
+          )}
           <ul className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:gap-4'>
             {members.map((member) => (
-              <li key={member.initials} className='flex'>
-                <a
-                  href={NO_PAGE}
+              <li key={member.id} className='flex'>
+                <Link
+                  href={`${directoryPath}/${member.id}`}
                   className={cn(
                     'flex w-full flex-col items-center gap-2 rounded-[12px] border border-vsta-bg-300 bg-vsta-bg-50 px-4 py-6 text-center transition-colors hover:border-vsta-primary-400',
                     focusRing
                   )}
                 >
-                  <span className='flex size-14 items-center justify-center rounded-full bg-vsta-secondary-100 text-lg/[1.35] font-bold text-vsta-primary-800'>
-                    {member.initials}
+                  <span
+                    aria-hidden
+                    className='flex size-14 items-center justify-center overflow-hidden rounded-full bg-vsta-secondary-100 text-lg/[1.35] font-bold text-vsta-primary-800'
+                  >
+                    {member.logo ? (
+                      <Image
+                        src={member.logo}
+                        alt=''
+                        width={56}
+                        height={56}
+                        unoptimized
+                        className='size-full object-contain'
+                      />
+                    ) : (
+                      member.name.trim().charAt(0).toUpperCase()
+                    )}
                   </span>
-                  <span className='text-base/[1.4] font-bold text-vsta-fg-950'>
-                    {interpolate(t.home.members.sampleName, { initials: member.initials })}
+                  <span className='line-clamp-2 text-base/[1.4] font-bold break-words text-vsta-fg-950'>
+                    {member.name}
                   </span>
-                  <span className='text-[13px]/[1.5] text-vsta-fg-700'>
-                    {t.home.members.provinces[member.province]}
-                  </span>
-                </a>
+                  {member.province && (
+                    <span className='text-[13px]/[1.5] text-vsta-fg-700'>{member.province}</span>
+                  )}
+                </Link>
               </li>
             ))}
           </ul>
-          <div className='flex flex-col gap-1 rounded-[12px] border border-vsta-bg-300 bg-vsta-bg-50 p-4 lg:flex-row lg:items-center lg:justify-between lg:gap-2 lg:px-6'>
-            <p className='text-[15px]/[1.6] text-vsta-fg-800'>
-              <strong className='font-bold'>218</strong>{' '}
-              <Responsive full={t.home.members.summary} short={t.home.members.shortSummary} />
+          {directory && branches && (
+            <p className='rounded-[12px] border border-vsta-bg-300 bg-vsta-bg-50 p-4 text-[15px]/[1.6] text-vsta-fg-800 lg:px-6'>
+              {interpolate(t.home.members.summary, {
+                members: directory.meta.total,
+                branches: branches.length
+              })}
             </p>
-            <p className='text-[13px]/[1.5] text-vsta-fg-700'>{t.home.members.updated}</p>
-          </div>
+          )}
           <Link
             href={localePath(locale, 'members.directory')}
             className={cn(buttonStyles(), 'lg:hidden')}

@@ -19,7 +19,9 @@ export async function ContactDetails({
     <address className={cn('flex flex-col gap-3 not-italic', className)}>
       <p className='flex items-start gap-2'>
         <Icons.mapPin className={iconClass} />
-        {contact.address}
+        <a href={contact.mapUrl} target='_blank' rel='noopener noreferrer' className={linkClass}>
+          {contact.address}
+        </a>
       </p>
       <p className='flex items-start gap-2'>
         <Icons.phone className={iconClass} />

@@ -7,9 +7,9 @@
   "language": "Language",
   "logo": {
     "homeLabel": "Vietnam Seed Trade Association, go to home page",
-    "line1": "VIETNAM SEED",
-    "line2": "TRADE ASSOCIATION",
-    "tagline": "VSTA"
+    "line1": "HIỆP HỘI THƯƠNG MẠI",
+    "line2": "GIỐNG CÂY TRỒNG VIỆT NAM",
+    "tagline": "Vietnam Seed Trade Association"
   },
   "header": {
     "searchPlaceholder": "Search varieties, documents, news...",
@@ -79,8 +79,7 @@
       "pages": {
         "photos": "Photo gallery",
         "videos": "Videos and reports",
-        "publications": "Proceedings, reports, publications",
-        "book": "Book: 75 years of crop production"
+        "publications": "Proceedings, reports, publications"
       }
     },
     "contact": {
@@ -108,8 +107,7 @@
           "lookup": "Variety lookup",
           "legal": "Legal documents",
           "science": "Science & technology",
-          "media": "Photos and videos",
-          "book": "75 years of crop production"
+          "media": "Photos and videos"
         }
       },
       "members": {

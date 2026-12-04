@@ -32,5 +32,7 @@
     "error": "Your message could not be sent. Please try again.",
     "submit": "Send message",
     "submitting": "Sending..."
-  }
+  },
+  "mapTitle": "Map to the Association",
+  "openMap": "Open in Google Maps"
 }

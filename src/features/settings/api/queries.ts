@@ -1,11 +1,5 @@
 import { mutationOptions, queryOptions } from '@tanstack/react-query';
-import {
-  getSettings,
-  saveContactSettings,
-  saveMailSettings,
-  saveSiteSettings,
-  sendTestMail
-} from './service';
+import { getSettings, saveMailSettings, saveWebsiteSettings, sendTestMail } from './service';
 
 export const settingsQueries = {
   all: () => ['settings'] as const,
@@ -13,8 +7,7 @@ export const settingsQueries = {
 };
 
 export const settingsMutations = {
-  contact: () => mutationOptions({ mutationFn: saveContactSettings }),
-  site: () => mutationOptions({ mutationFn: saveSiteSettings }),
+  website: () => mutationOptions({ mutationFn: saveWebsiteSettings }),
   mail: () => mutationOptions({ mutationFn: saveMailSettings }),
   testMail: () => mutationOptions({ mutationFn: sendTestMail })
 };

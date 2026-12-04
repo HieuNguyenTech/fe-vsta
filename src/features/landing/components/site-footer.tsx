@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Icons } from '@/components/icons';
 import { getAboutPages } from '@/features/introduction/server';
 import { getSiteInfo } from '@/features/settings/server';
+import { SOCIAL_LABELS, type SocialIcon } from '@/features/settings/social-links';
 import { localePath } from '@/i18n/routes';
 import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
@@ -24,8 +25,7 @@ const COLUMNS = [
       { id: 'lookup', route: 'varieties' },
       { id: 'legal', route: 'legal.library' },
       { id: 'science', route: 'science' },
-      { id: 'media', route: 'library.photos' },
-      { id: 'book', route: 'library.book' }
+      { id: 'media', route: 'library.photos' }
     ]
   },
   {
@@ -38,6 +38,18 @@ const COLUMNS = [
     ]
   }
 ] as const;
+
+const SOCIAL_ICON: Record<SocialIcon, typeof Icons.mail> = {
+  facebook: Icons.brandFacebook,
+  youtube: Icons.brandYoutube,
+  tiktok: Icons.brandTiktok,
+  instagram: Icons.brandInstagram,
+  linkedin: Icons.brandLinkedin,
+  zalo: Icons.chat,
+  email: Icons.mail,
+  phone: Icons.phone,
+  website: Icons.globe
+};
 
 const linkClass = cn('rounded-[4px] hover:text-vsta-accent-400 hover:underline', focusRing);
 
@@ -53,12 +65,11 @@ export async function SiteFooter() {
     label: page.name[locale],
     href: `${localePath(locale, 'about')}/${page.slug[locale]}`
   }));
-  const socials = [
-    { label: 'Facebook', icon: Icons.brandFacebook, href: info.facebookUrl || NO_PAGE },
-    { label: 'YouTube', icon: Icons.brandYoutube, href: info.youtubeUrl || NO_PAGE },
-    { label: 'Email', icon: Icons.mail, href: `mailto:${info.contact.email}` },
-    { label: t.phoneLabel, icon: Icons.phone, href: info.contact.phoneHref }
-  ];
+  const socials = info.socialLinks.map((link) => ({
+    label: link.icon === 'phone' ? t.phoneLabel : SOCIAL_LABELS[link.icon],
+    icon: SOCIAL_ICON[link.icon],
+    href: link.href || NO_PAGE
+  }));
 
   return (
     <footer className='bg-vsta-primary-700 text-sm/[1.6]'>
@@ -71,9 +82,9 @@ export async function SiteFooter() {
             <p className='text-base/[1.4] font-bold text-vsta-accent-200'>{info.slogan}</p>
             <p className='text-vsta-bg-200'>{info.about}</p>
             <div className='flex gap-2'>
-              {socials.map((social) => (
+              {socials.map((social, index) => (
                 <a
-                  key={social.label}
+                  key={index}
                   href={social.href}
                   aria-label={social.label}
                   className={cn(

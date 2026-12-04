@@ -268,7 +268,20 @@
       "Tháng 11",
       "Tháng 12"
     ],
-    "shortMonths": ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12"],
+    "shortMonths": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5",
+      "T6",
+      "T7",
+      "T8",
+      "T9",
+      "T10",
+      "T11",
+      "T12"
+    ],
     "recentSales": "Giao dịch gần đây",
     "salesThisMonth": "Bạn có 265 giao dịch trong tháng này.",
     "errorTitle": "Lỗi",
@@ -1046,7 +1059,6 @@
     "description": "Thông tin hiển thị trên website và máy chủ gửi email.",
     "tabs": {
       "site": "Website",
-      "contact": "Liên hệ",
       "mail": "Email"
     },
     "saved": "Đã lưu cấu hình.",
@@ -1054,25 +1066,30 @@
     "errors": {
       "invalidEmail": "Email không hợp lệ.",
       "invalidUrl": "Đường dẫn phải bắt đầu bằng http:// hoặc https://.",
-      "invalidPort": "Cổng phải là số từ 1 đến 65535."
+      "invalidPort": "Cổng phải là số từ 1 đến 65535.",
+      "invalidLink": "Nhập đường dẫn https://, email hoặc số điện thoại.",
+      "invalidMapEmbed": "Dán mã nhúng lấy từ Google Maps (Chia sẻ → Nhúng bản đồ)."
     },
     "site": {
       "logo": "Logo",
       "logoHint": "Ảnh tối đa 2 MB.",
-      "nameLine1": "Tên, dòng 1",
-      "nameLine2": "Tên, dòng 2",
-      "tagline": "Tên tiếng Anh dưới logo",
-      "slogan": "Khẩu hiệu",
-      "copyright": "Bản quyền",
-      "about": "Giới thiệu ngắn ở chân trang",
-      "description": "Mô tả cho công cụ tìm kiếm"
+      "socialLinks": "Kênh liên hệ ở chân trang",
+      "socialLinksHint": "Chọn icon rồi nhập đường dẫn, email hoặc số điện thoại. Để trống danh sách thì hiện mặc định.",
+      "addLink": "Thêm kênh",
+      "removeLink": "Xoá kênh",
+      "icon": "Icon",
+      "link": "Đường dẫn / email / số điện thoại"
     },
     "contact": {
       "address": "Địa chỉ",
       "phone": "Điện thoại",
       "fax": "Fax",
       "email": "Email",
-      "website": "Website"
+      "website": "Website",
+      "mapUrl": "Link Google Maps",
+      "mapUrlHint": "Bấm vào địa chỉ trên website sẽ mở link này. Để trống thì tìm theo địa chỉ.",
+      "mapEmbed": "Mã nhúng Google Maps",
+      "mapEmbedHint": "Trên Google Maps: Chia sẻ → Nhúng bản đồ → Sao chép HTML, rồi dán vào đây. Để trống thì tìm theo địa chỉ."
     },
     "mail": {
       "sources": {
@@ -1178,7 +1195,7 @@
     "add": "Thêm giống",
     "edit": "Sửa giống",
     "empty": "Bạn chưa đăng giống nào.",
-    "reviewHint": "Giống được lưu ở trạng thái nháp. Bấm Gửi duyệt để admin xem xét; chỉ giống đã duyệt mới hiển thị trên website. Mỗi lần sửa sẽ quay về nháp và phải gửi duyệt lại.",
+    "reviewHint": "Giống được lưu ở trạng thái nháp. Bấm Gửi duyệt để admin xem xét; sau khi được duyệt, bạn chọn công khai hoặc ẩn trên website. Mỗi lần sửa sẽ quay về nháp và phải gửi duyệt lại.",
     "submit": "Gửi duyệt",
     "submitted": "Đã gửi, vui lòng chờ duyệt.",
     "save": "Lưu",
@@ -1187,7 +1204,7 @@
     "approve": "Duyệt",
     "reject": "Từ chối",
     "unpublish": "Gỡ khỏi website",
-    "approved": "Đã duyệt, giống hiển thị trên website.",
+    "approved": "Đã duyệt. Giống hiển thị trên website khi được công khai.",
     "rejected": "Đã từ chối.",
     "rejectReason": "Lý do từ chối",
     "rejectPlaceholder": "Nhập lý do để hội viên biết cần sửa gì (bắt buộc khi từ chối).",
@@ -1235,7 +1252,12 @@
       "invalidFile": "Chỉ nhận tệp PDF tối đa 5 MB."
     },
     "viewDocument": "Xem tệp quyết định",
-    "viewDetails": "Xem chi tiết"
+    "viewDetails": "Xem chi tiết",
+    "search": "Tìm theo tên, mã số hoặc loài",
+    "allStatuses": "Tất cả trạng thái",
+    "allCategories": "Tất cả danh mục",
+    "allForms": "Tất cả hình thức",
+    "allValidities": "Tất cả hiệu lực"
   },
   "branches": {
     "contact": "Liên hệ",

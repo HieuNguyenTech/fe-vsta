@@ -5,9 +5,6 @@ import { PostPage } from '@/features/blog/components/public/post-page';
 import { getNewsPages, getPublicCategories, getPublishedPost } from '@/features/blog/server';
 import { parseLimit, parsePage } from '@/features/gallery/pagination';
 import { parseVideoType } from '@/features/videos/video-types';
-import { PublicationDetailPage } from '@/features/publications/components/public/publication-detail';
-import { findBookPublication } from '@/features/publications/book';
-import { getPublicPublications } from '@/features/publications/server';
 import { PublicPublications } from '@/features/publications/components/public/public-publications';
 import { parsePublicationKind } from '@/features/publications/kinds';
 import { PublicLegalDocuments } from '@/features/legal-documents/components/public/legal-document-list';
@@ -286,18 +283,6 @@ export default async function MenuItemPage({
   }
 
   const { locale, section, page, body } = found;
-  // The book page is the special publication, shown with the page of a publication.
-  const isBook = section.id === 'library' && page.pageId === 'book';
-  const book = isBook ? findBookPublication(await getPublicPublications()) : undefined;
-  if (book) {
-    return (
-      <PublicationDetailPage
-        publication={book}
-        isBook
-        startPage={parsePage((await searchParams).page)}
-      />
-    );
-  }
   const content = body?.content[locale];
   const isDirectory = section.id === 'members' && page.pageId === 'directory';
   const isLookup = section.id === 'varieties' && page.pageId === 'byName';
@@ -398,7 +383,6 @@ export default async function MenuItemPage({
           limit={parseLimit((await searchParams).limit)}
           kind={parsePublicationKind((await searchParams).kind)}
           path={localePath(locale, 'library.publications')}
-          bookPath={localePath(locale, 'library.book')}
         />
       ) : isLegalLibrary ? (
         <PublicLegalDocuments

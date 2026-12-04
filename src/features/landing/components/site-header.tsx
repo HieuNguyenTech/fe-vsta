@@ -99,7 +99,7 @@ export function SiteHeader() {
   return (
     <>
       <header className='border-b border-vsta-bg-300 bg-vsta-bg-50 max-lg:hidden'>
-        <div className={cn(containerClass, 'flex h-[79px] items-center justify-between gap-6')}>
+        <div className={cn(containerClass, 'flex h-[89px] items-center justify-between gap-6')}>
           <Logo />
           <SearchForm className='flex h-11 max-w-[400px] min-w-0 flex-1 items-center gap-2 rounded-full border-[1.5px] border-vsta-primary-400 bg-vsta-bg-100 pr-1 pl-4 focus-within:ring-2 focus-within:ring-vsta-primary-400/40'>
             <Icons.search className='size-4 shrink-0 text-vsta-fg-600' />

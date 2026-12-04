@@ -1,5 +1,7 @@
 import type { Dictionary, Locale } from '@/i18n/config';
-import type { LocalizedValue, PublicSettings } from './api/types';
+import type { LocalizedValue, PublicSettings, SiteSettings, SocialLink } from './api/types';
+import { mapEmbedSrc } from './map-embed';
+import { socialHref } from './social-links';
 
 /** Shown until the office saves its own. */
 const DEFAULTS = {
@@ -17,6 +19,15 @@ function phoneHref(phone: string) {
   return `tel:${international ? '+' : ''}${digits}`;
 }
 
+/** The saved channels, including those saved as separate Facebook and YouTube addresses. */
+export function savedSocialLinks({ socialLinks, facebookUrl, youtubeUrl }: SiteSettings) {
+  if (socialLinks) return socialLinks;
+  const links: SocialLink[] = [];
+  if (facebookUrl) links.push({ icon: 'facebook', url: facebookUrl });
+  if (youtubeUrl) links.push({ icon: 'youtube', url: youtubeUrl });
+  return links;
+}
+
 /** What the website shows: each saved setting, or its default. */
 export function resolveSiteInfo(
   { contact, site }: PublicSettings,
@@ -27,22 +38,40 @@ export function resolveSiteInfo(
   const phone = contact.phone || DEFAULTS.phone;
   const fax = contact.fax || DEFAULTS.fax;
   const website = contact.website || DEFAULTS.website;
+  const email = contact.email || DEFAULTS.email;
+  const address = text(contact.address, common.contact.address);
+  const saved = savedSocialLinks(site);
+  const socialLinks: SocialLink[] = saved.length
+    ? saved
+    : [
+        { icon: 'facebook', url: '' },
+        { icon: 'youtube', url: '' },
+        { icon: 'email', url: email },
+        { icon: 'phone', url: phone }
+      ];
 
   return {
     logo: {
       url: site.logoUrl || DEFAULTS.logoUrl,
-      line1: text(site.nameLine1, common.logo.line1),
-      line2: text(site.nameLine2, common.logo.line2),
-      tagline: site.tagline || common.logo.tagline
+      line1: common.logo.line1,
+      line2: common.logo.line2,
+      tagline: common.logo.tagline
     },
-    slogan: text(site.slogan, common.footer.slogan),
-    about: text(site.about, common.footer.about),
-    copyright: text(site.copyright, common.footer.copyright),
-    description: text(site.description, home.meta.description),
-    facebookUrl: site.facebookUrl,
-    youtubeUrl: site.youtubeUrl,
+    slogan: common.footer.slogan,
+    about: common.footer.about,
+    copyright: common.footer.copyright,
+    description: home.meta.description,
+    socialLinks: socialLinks.map(({ icon, url }) => ({ icon, href: socialHref(url) })),
     contact: {
-      address: text(contact.address, common.contact.address),
+      address,
+      // Share links cannot be framed: without an embed code, the map searches for the address.
+      mapEmbedUrl:
+        mapEmbedSrc(contact.mapEmbed ?? '') ||
+        `https://www.google.com/maps?q=${encodeURIComponent(address)}&hl=${locale}&output=embed`,
+      // Without a saved link, Google Maps searches for the address.
+      mapUrl:
+        contact.mapUrl ||
+        `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`,
       phone,
       phoneHref: phoneHref(phone),
       fax,
@@ -51,7 +80,7 @@ export function resolveSiteInfo(
         contact.phone || contact.fax
           ? `${contactPage.phone}: ${phone} · ${contactPage.fax}: ${fax}`
           : common.contact.phone,
-      email: contact.email || DEFAULTS.email,
+      email,
       website,
       websiteLabel: website.replace(/^https?:\/\//, '').replace(/\/$/, '')
     }
