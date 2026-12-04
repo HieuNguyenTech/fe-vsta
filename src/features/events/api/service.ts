@@ -12,8 +12,7 @@ import type {
   RegistrationEventFilters,
   RegistrationFilters,
   RegistrationPayload,
-  RegistrationStatus,
-  SpeakerOption
+  RegistrationStatus
 } from './types';
 
 const EVENTS = '/events';
@@ -51,14 +50,6 @@ export function deleteEvent(id: string) {
 
 export function uploadEventImage(file: File) {
   return uploadImage(file, 'events');
-}
-
-/** The approved members that match `search`; the first page is enough for a picker. */
-export async function getSpeakerOptions(search: string) {
-  const params = new URLSearchParams({ limit: '20' });
-  if (search) params.set('search', search);
-  const path = `${MANAGE_EVENTS}/speaker-options?${params}`;
-  return (await apiClient<PaginatedResponse<SpeakerOption>>(path)).data;
 }
 
 function registrationParams({ page, limit, status, search }: RegistrationFilters) {

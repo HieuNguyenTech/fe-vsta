@@ -121,10 +121,10 @@ export function MembersTable() {
     () => [
       ...shared,
       {
-        accessorKey: 'branch',
+        accessorKey: 'branches',
         header: t.members.branch,
         enableSorting: false,
-        cell: ({ row }) => row.original.branch || '—'
+        cell: ({ row }) => row.original.branches?.join(', ') || '—'
       },
       {
         accessorKey: 'approvedAt',

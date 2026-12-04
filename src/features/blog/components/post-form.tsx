@@ -16,6 +16,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { LOCALES, type Locale } from '@/i18n/config';
 import { useAppForm } from '@/lib/form';
+import { myContentMutations } from '@/features/my-content/api';
+import { omitOfficeFields } from '@/features/my-content/kinds';
 import { blogCategoryQueries, blogPostMutations, blogPostQueries } from '../api/queries';
 import type { BlogPost } from '../api/types';
 import { getBlogPostSchema, type BlogPostFormValues } from '../schemas/blog';
@@ -60,7 +62,9 @@ function toFormValues(post?: BlogPost): FormValues {
   };
 }
 
-export function PostForm({ post }: { post?: BlogPost }) {
+/** `portal`: a member writes the post; the office keeps the status and the related posts. */
+export function PostForm({ post, portal = false }: { post?: BlogPost; portal?: boolean }) {
+  const listUrl = portal ? '/portal/blog' : LIST_URL;
   const router = useRouter();
   const queryClient = useQueryClient();
   const [lang, setLang] = useState<Locale>(LOCALES[0]);
@@ -77,11 +81,12 @@ export function PostForm({ post }: { post?: BlogPost }) {
   const handlers = {
     onSuccess: () => {
       toast.success(post ? t.blog.updated : t.blog.created);
-      router.push(LIST_URL);
+      router.push(listUrl);
     },
     onError: (error: Error) => toast.error(error.message),
     onSettled: () => queryClient.invalidateQueries({ queryKey: blogPostQueries.all() })
   };
+  const ownMutation = useMutation({ ...myContentMutations.save('blog'), ...handlers });
   const createMutation = useMutation({ ...blogPostMutations.create(), ...handlers });
   const updateMutation = useMutation({ ...blogPostMutations.update(), ...handlers });
   const uploadMutation = useMutation({
@@ -146,7 +151,10 @@ export function PostForm({ post }: { post?: BlogPost }) {
       const values = blogPostSchema.parse({ ...value, ...urls });
       try {
         // Awaited, so the save button stays busy until the request ends.
-        if (post) await updateMutation.mutateAsync({ id: post.id, values });
+        if (portal) {
+          const payload = omitOfficeFields('blog', values);
+          await ownMutation.mutateAsync({ payload, id: post?.id });
+        } else if (post) await updateMutation.mutateAsync({ id: post.id, values });
         else await createMutation.mutateAsync(values);
       } catch {
         // Already reported by the mutation.
@@ -195,7 +203,7 @@ export function PostForm({ post }: { post?: BlogPost }) {
           </form.Subscribe>
         </Tabs>
         <div className='flex gap-2'>
-          <Button type='button' variant='outline' onClick={() => router.push(LIST_URL)}>
+          <Button type='button' variant='outline' onClick={() => router.push(listUrl)}>
             {t.common.cancel}
           </Button>
           <form.Subscribe selector={(state) => state.isSubmitting}>
@@ -233,20 +241,22 @@ export function PostForm({ post }: { post?: BlogPost }) {
                     />
                   )}
                 />
-                <form.AppField
-                  name='status'
-                  children={(field) => (
-                    <field.ComboboxField
-                      label={t.common.status}
-                      description={t.blog.statusHint}
-                      searchPlaceholder={t.blog.searchStatus}
-                      options={Object.entries(t.blog.status).map(([value, label]) => ({
-                        value,
-                        label
-                      }))}
-                    />
-                  )}
-                />
+                {!portal && (
+                  <form.AppField
+                    name='status'
+                    children={(field) => (
+                      <field.ComboboxField
+                        label={t.common.status}
+                        description={t.blog.statusHint}
+                        searchPlaceholder={t.blog.searchStatus}
+                        options={Object.entries(t.blog.status).map(([value, label]) => ({
+                          value,
+                          label
+                        }))}
+                      />
+                    )}
+                  />
+                )}
               </FieldGroup>
             </CardContent>
           </Card>
@@ -273,23 +283,25 @@ export function PostForm({ post }: { post?: BlogPost }) {
             )}
           </form.Subscribe>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>{t.blog.related}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <form.Field name='relatedPostIds'>
-                {(field) => (
-                  <RelatedPostsPicker
-                    value={field.state.value}
-                    onChange={field.handleChange}
-                    postId={post?.id}
-                    initialPosts={post?.relatedPosts}
-                  />
-                )}
-              </form.Field>
-            </CardContent>
-          </Card>
+          {!portal && (
+            <Card>
+              <CardHeader>
+                <CardTitle>{t.blog.related}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <form.Field name='relatedPostIds'>
+                  {(field) => (
+                    <RelatedPostsPicker
+                      value={field.state.value}
+                      onChange={field.handleChange}
+                      postId={post?.id}
+                      initialPosts={post?.relatedPosts}
+                    />
+                  )}
+                </form.Field>
+              </CardContent>
+            </Card>
+          )}
         </div>
 
         <div className='space-y-4'>

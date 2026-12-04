@@ -144,9 +144,13 @@ export async function MemberDirectory({
                     )}
                   </span>
                   <span className='flex min-w-0 flex-col gap-1'>
-                    {member.branch && (
+                    {Boolean(member.branches?.length) && (
                       <span className='flex flex-wrap gap-1.5'>
-                        <Badge variant='valid'>{member.branch}</Badge>
+                        {member.branches?.map((name) => (
+                          <Badge key={name} variant='valid'>
+                            {name}
+                          </Badge>
+                        ))}
                       </span>
                     )}
                     <span className='text-[15px]/[1.4] font-bold break-words text-vsta-fg-950 group-hover:text-vsta-primary-700'>

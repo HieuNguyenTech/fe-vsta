@@ -50,7 +50,10 @@ export function getEventSchema(t: DashboardDictionary['validation']) {
       speakers: z
         .array(
           z.object({
-            memberId: z.string(),
+            memberId: z.string().optional(),
+            avatarUrl: z.string(),
+            /** A chosen picture: uploaded on submit, only its address is saved. */
+            avatarFile: z.custom<File[] | undefined>().optional(),
             name: requiredText(t.nameRequired),
             organization: localized(caption)
           })

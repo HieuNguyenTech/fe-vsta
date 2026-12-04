@@ -16,6 +16,7 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
@@ -26,6 +27,7 @@ import {
 } from '@/components/ui/sidebar';
 import { getNavGroups } from '@/config/nav-config';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
+import { interpolate } from '@/i18n/format';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
 import type { NavGroup, NavItem } from '@/types';
 import Link from 'next/link';
@@ -33,6 +35,7 @@ import { usePathname } from 'next/navigation';
 import { Icons } from '@/components/icons';
 import { useAuth } from '@/features/auth/components/auth-provider';
 import { signOut } from '@/features/auth/sign-out';
+import { usePendingApprovals } from '@/features/approvals/use-pending-approvals';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import { useMemo, useState } from 'react';
@@ -194,6 +197,7 @@ function NavMainItem({
           <Icon />
           <span>{item.title}</span>
         </SidebarMenuButton>
+        {item.badge === 'pendingApprovals' && <PendingApprovalsBadge />}
       </SidebarMenuItem>
     );
   }
@@ -284,5 +288,21 @@ function NavMainItem({
         </SidebarMenuSub>
       )}
     </SidebarMenuItem>
+  );
+}
+
+function PendingApprovalsBadge() {
+  const { t } = useDashboardI18n();
+  const { total } = usePendingApprovals();
+
+  if (total === 0) return null;
+
+  return (
+    <SidebarMenuBadge
+      aria-label={interpolate(t.approvals.waiting, { count: total })}
+      className='bg-destructive rounded-full text-white peer-hover/menu-button:text-white peer-data-active/menu-button:text-white'
+    >
+      {total > 99 ? '99+' : total}
+    </SidebarMenuBadge>
   );
 }

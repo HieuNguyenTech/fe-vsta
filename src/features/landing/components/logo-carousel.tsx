@@ -4,7 +4,6 @@ import Image from 'next/image';
 import { useQuery } from '@tanstack/react-query';
 import { getLogos } from '@/features/logos/api/service';
 import type { Logo } from '@/features/logos/api/types';
-import { useI18n } from '@/i18n/provider';
 
 /** At most this many logos are visible at once (fewer on small screens). */
 const MAX_VISIBLE = 6;
@@ -38,11 +37,6 @@ function LogoItem({ logo }: { logo: Logo }) {
 }
 
 export function LogoCarousel() {
-  const {
-    t: {
-      home: { partners: t }
-    }
-  } = useI18n();
   const logos = useQuery({ queryKey: ['landing', 'logos'], queryFn: getLogos });
   const items = [...(logos.data ?? [])].sort((a, b) => a.order - b.order);
   if (items.length === 0) return null;
@@ -52,10 +46,6 @@ export function LogoCarousel() {
 
   return (
     <section className='border-y py-10 lg:py-14'>
-      <div className='mx-auto mb-8 flex max-w-[760px] flex-col gap-3 px-4 text-center'>
-        <h2 className='text-xl/[1.3] font-bold text-vsta-fg-950 lg:text-[26px]/[1.3]'>{t.title}</h2>
-        <p className='text-[15px]/[1.6] text-vsta-fg-700 lg:text-base/[1.6]'>{t.description}</p>
-      </div>
       <div className='mx-auto max-w-[1392px] px-4 [--n:3] md:[--n:4] lg:px-24 lg:[--n:6]'>
         <div className='[container-type:inline-size]'>
           {scrolls ? (

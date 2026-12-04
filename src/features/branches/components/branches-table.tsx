@@ -32,7 +32,7 @@ import { BranchMembersSheet } from './branch-members-sheet';
 const COLUMN_COUNT = 8;
 
 /** Lower case without Vietnamese accents, so `song hong` finds `Sông Hồng`. */
-const toSearchText = (value: string) =>
+export const toSearchText = (value: string) =>
   value
     .normalize('NFD')
     .replace(/\p{M}/gu, '')

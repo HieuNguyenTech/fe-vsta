@@ -1,5 +1,7 @@
 'use client';
 
+import { VisibilityConfirm } from '@/features/approvals/components/visibility-confirm';
+import { ContentLocaleTabs, pickText, useContentLocale } from '@/components/content-locale-tabs';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
 import { LOCALE_TAGS } from '@/i18n/config';
@@ -15,8 +17,15 @@ import { DataTableSkeleton } from '@/components/data-table/data-table-skeleton';
 import { Icons } from '@/components/icons';
 import { AlertModal } from '@/components/modal/alert-modal';
 import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu';
 import { LoadingButton } from '@/components/ui/loading-button';
 import {
   Select,
@@ -26,6 +35,10 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select';
+import {
+  RecordApprovalCell,
+  useRecordDecision
+} from '@/features/approvals/components/record-approval';
 import { useDataTable } from '@/hooks/use-data-table';
 import type { DataTableFeatures } from '@/lib/data-table-features';
 import { blogCategoryQueries, blogPostMutations, blogPostQueries } from '../api/queries';
@@ -35,8 +48,7 @@ const ALL = 'all';
 
 export function PostsTable() {
   const { locale, t } = useDashboardI18n();
-  // Content is shown in the dashboard's language first.
-  const other = locale === 'vi' ? 'en' : 'vi';
+  const [contentLocale] = useContentLocale();
   const [params, setParams] = useQueryStates({
     page: parseAsInteger.withDefault(1),
     perPage: parseAsInteger.withDefault(10),
@@ -76,7 +88,9 @@ export function PostsTable() {
           <Subscribe source={table.atoms.rowSelection}>
             {() => (
               <Checkbox
-                aria-label={interpolate(t.blog.selectPost, { name: row.original.title[locale] })}
+                aria-label={interpolate(t.blog.selectPost, {
+                  name: pickText(row.original.title, contentLocale)
+                })}
                 checked={row.getIsSelected()}
                 onCheckedChange={(checked) => row.toggleSelected(checked)}
               />
@@ -110,11 +124,8 @@ export function PostsTable() {
                   href={`/dashboard/blog/${post.id}`}
                   className='line-clamp-2 font-medium hover:underline'
                 >
-                  {post.title[locale]}
+                  {pickText(post.title, contentLocale)}
                 </Link>
-                <span className='text-muted-foreground line-clamp-1 text-xs'>
-                  {post.title[other]}
-                </span>
               </div>
             </div>
           );
@@ -125,17 +136,39 @@ export function PostsTable() {
         header: t.blog.category,
         cell: ({ row }) =>
           categories.data?.find((category) => category.id === row.original.categoryId)?.name[
-            locale
+            contentLocale
           ] ?? '—'
       },
       {
-        id: 'status',
-        header: t.common.status,
+        id: 'description',
+        header: t.approvals.recordFields.description,
+        cell: ({ row: { original: post } }) => (
+          <span
+            className='line-clamp-2 min-w-56 max-w-80 whitespace-normal'
+            title={pickText(post.description, contentLocale)}
+          >
+            {pickText(post.description, contentLocale) || t.common.none}
+          </span>
+        )
+      },
+      {
+        id: 'approval',
+        header: t.approvals.approvalState,
+        cell: ({ row }) => <RecordApprovalCell record={row.original} />
+      },
+      {
+        id: 'public',
+        header: t.approvals.publicState,
         cell: ({ row }) => (
-          <Badge variant={row.original.status === 'published' ? 'default' : 'secondary'}>
+          <Badge variant={row.original.status === 'published' ? 'default' : 'outline'}>
             {t.blog.status[row.original.status]}
           </Badge>
         )
+      },
+      {
+        id: 'createdAt',
+        header: t.events.createdAt,
+        cell: ({ row }) => new Date(row.original.createdAt).toLocaleDateString(LOCALE_TAGS[locale])
       },
       {
         id: 'updatedAt',
@@ -144,11 +177,12 @@ export function PostsTable() {
       },
       {
         id: 'actions',
+        size: 64,
         header: () => <span className='sr-only'>{t.common.actions}</span>,
         cell: ({ row }) => <PostActions post={row.original} />
       }
     ],
-    [categories.data, locale, other, t]
+    [categories.data, contentLocale, locale, t]
   );
 
   const { table } = useDataTable({
@@ -156,7 +190,8 @@ export function PostsTable() {
     columns,
     pageCount: posts.data?.meta.totalPages ?? -1,
     getRowId: (post) => post.id,
-    shallow: true
+    shallow: true,
+    initialState: { columnPinning: { start: [], end: ['actions'] } }
   });
 
   // A bulk action must only touch posts that are on screen.
@@ -179,13 +214,14 @@ export function PostsTable() {
     { value: ALL, label: t.blog.allCategories },
     ...(categories.data ?? []).map((category) => ({
       value: category.id,
-      label: category.name[locale]
+      label: category.name[contentLocale]
     }))
   ];
 
   return (
     <div className='flex flex-1 flex-col gap-4'>
       <div className='flex flex-wrap gap-2'>
+        <ContentLocaleTabs />
         <FilterSelect
           label={t.blog.filterByStatus}
           items={statusItems}
@@ -220,9 +256,10 @@ export function PostsTable() {
       {posts.error ? (
         <p role='alert'>{posts.error.message}</p>
       ) : !posts.data ? (
-        <DataTableSkeleton columnCount={6} rowCount={10} filterCount={0} />
+        <DataTableSkeleton columnCount={8} rowCount={10} filterCount={0} />
       ) : (
-        <DataTable table={table} />
+        // Its rows are memoized: another language needs them drawn again.
+        <DataTable key={contentLocale} table={table} />
       )}
     </div>
   );
@@ -289,6 +326,7 @@ function BulkActions({
 }) {
   const { t } = useDashboardI18n();
   const statusMutation = useStatusMutation();
+  const [asked, setAsked] = useState<BlogPostStatus | null>(null);
 
   const change = (status: BlogPostStatus) =>
     statusMutation.mutate(
@@ -296,7 +334,10 @@ function BulkActions({
         ids: posts.filter((post) => post.status !== status).map((post) => post.id),
         status
       },
-      { onSuccess: ({ failed }) => onDone(failed.map((item) => item.id)) }
+      {
+        onSuccess: ({ failed }) => onDone(failed.map((item) => item.id)),
+        onSettled: () => setAsked(null)
+      }
     );
   const pendingStatus = statusMutation.isPending ? statusMutation.variables.status : undefined;
 
@@ -308,7 +349,7 @@ function BulkActions({
       <LoadingButton
         loading={pendingStatus === 'published'}
         disabled={statusMutation.isPending || posts.every((post) => post.status === 'published')}
-        onClick={() => change('published')}
+        onClick={() => setAsked('published')}
       >
         <Icons.send className='mr-2 h-4 w-4' /> {t.blog.publish}
       </LoadingButton>
@@ -316,13 +357,21 @@ function BulkActions({
         variant='outline'
         loading={pendingStatus === 'draft'}
         disabled={statusMutation.isPending || posts.every((post) => post.status === 'draft')}
-        onClick={() => change('draft')}
+        onClick={() => setAsked('draft')}
       >
         <Icons.undo className='mr-2 h-4 w-4' /> {t.blog.unpublish}
       </LoadingButton>
       <Button variant='ghost' disabled={statusMutation.isPending} onClick={() => onDone([])}>
         {t.blog.clearSelection}
       </Button>
+      <VisibilityConfirm
+        open={asked !== null}
+        publishing={asked === 'published'}
+        name={interpolate(t.blog.selectedCount, { count: posts.length })}
+        loading={statusMutation.isPending}
+        onClose={() => setAsked(null)}
+        onConfirm={() => asked && change(asked)}
+      />
     </div>
   );
 }
@@ -330,11 +379,14 @@ function BulkActions({
 function PostActions({ post }: { post: BlogPostSummary }) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const queryClient = useQueryClient();
-  const { locale, t } = useDashboardI18n();
-  const title = post.title[locale];
+  const { t } = useDashboardI18n();
+  const [contentLocale] = useContentLocale();
+  const title = pickText(post.title, contentLocale);
   const statusMutation = useStatusMutation();
   const isPublished = post.status === 'published';
   const statusLabel = isPublished ? t.blog.unpublish : t.blog.publish;
+  const decision = useRecordDecision(post);
+  const [toggleOpen, setToggleOpen] = useState(false);
   const deleteMutation = useMutation({
     ...blogPostMutations.delete(),
     onSuccess: () => toast.success(t.blog.deleted),
@@ -346,40 +398,61 @@ function PostActions({ post }: { post: BlogPostSummary }) {
   });
 
   return (
-    <div className='flex items-center justify-end gap-1'>
-      <LoadingButton
-        variant='outline'
-        size='sm'
-        // As wide for both labels, so the buttons line up down the column.
-        className='min-w-32'
-        aria-label={`${statusLabel}: ${title}`}
+    <div className='flex justify-end'>
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger
+          render={
+            <Button variant='ghost' size='icon' aria-label={`${t.common.openMenu}: ${title}`} />
+          }
+        >
+          <Icons.ellipsis aria-hidden className='h-4 w-4' />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align='end' className='w-52'>
+          <DropdownMenuGroup>
+            {decision.items}
+            <DropdownMenuItem
+              disabled={statusMutation.isPending}
+              onClick={() => setToggleOpen(true)}
+            >
+              {isPublished ? (
+                <Icons.eyeOff aria-hidden className='mr-2 h-4 w-4' />
+              ) : (
+                <Icons.eye aria-hidden className='mr-2 h-4 w-4' />
+              )}
+              {statusLabel}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              render={
+                <Link
+                  href={`/dashboard/blog/${post.id}`}
+                  aria-label={interpolate(t.common.editItem, { name: title })}
+                />
+              }
+            >
+              <Icons.edit aria-hidden className='mr-2 h-4 w-4' />
+              {t.common.update}
+            </DropdownMenuItem>
+            <DropdownMenuItem variant='destructive' onClick={() => setDeleteOpen(true)}>
+              <Icons.trash aria-hidden className='mr-2 h-4 w-4' />
+              {t.common.delete}
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {decision.dialog}
+      <VisibilityConfirm
+        open={toggleOpen}
+        publishing={!isPublished}
+        name={title}
         loading={statusMutation.isPending}
-        onClick={() =>
-          statusMutation.mutate({ ids: [post.id], status: isPublished ? 'draft' : 'published' })
+        onClose={() => setToggleOpen(false)}
+        onConfirm={() =>
+          statusMutation.mutate(
+            { ids: [post.id], status: isPublished ? 'draft' : 'published' },
+            { onSettled: () => setToggleOpen(false) }
+          )
         }
-      >
-        {isPublished ? (
-          <Icons.undo className='mr-1 h-4 w-4' />
-        ) : (
-          <Icons.send className='mr-1 h-4 w-4' />
-        )}
-        {statusLabel}
-      </LoadingButton>
-      <Link
-        href={`/dashboard/blog/${post.id}`}
-        aria-label={interpolate(t.common.editItem, { name: title })}
-        className={buttonVariants({ variant: 'ghost', size: 'icon' })}
-      >
-        <Icons.edit className='h-4 w-4' />
-      </Link>
-      <Button
-        variant='ghost'
-        size='icon'
-        aria-label={interpolate(t.common.deleteItem, { name: title })}
-        onClick={() => setDeleteOpen(true)}
-      >
-        <Icons.trash className='h-4 w-4' />
-      </Button>
+      />
       <AlertModal
         isOpen={deleteOpen}
         onClose={() => setDeleteOpen(false)}

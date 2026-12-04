@@ -7,7 +7,6 @@ import {
   getEvents,
   getRegistrationEvents,
   getRegistrations,
-  getSpeakerOptions,
   setEventStatus,
   setRegistrationStatus,
   submitRegistration,
@@ -39,12 +38,6 @@ export const eventQueries = {
       // The editor reads the event once, so it must never start from a cached copy.
       gcTime: 0,
       refetchOnWindowFocus: false
-    }),
-  speakerOptions: (search: string) =>
-    queryOptions({
-      queryKey: [...eventQueries.all(), 'speaker-options', search] as const,
-      queryFn: () => getSpeakerOptions(search),
-      placeholderData: keepPreviousData
     }),
   registrations: (eventId: string, filters: RegistrationFilters) =>
     queryOptions({

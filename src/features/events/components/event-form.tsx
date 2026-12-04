@@ -12,10 +12,13 @@ import { FieldGroup } from '@/components/ui/field';
 import { LoadingButton } from '@/components/ui/loading-button';
 import { Tabs } from '@/components/ui/tabs';
 import { slugify } from '@/features/blog/utils/slugify';
+import { PROVINCES } from '@/features/landing/constants/provinces';
 import { LOCALES, type Locale } from '@/i18n/config';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
 import { useAppForm } from '@/lib/form';
+import { myContentMutations } from '@/features/my-content/api';
+import { omitOfficeFields } from '@/features/my-content/kinds';
 import { eventMutations, eventQueries } from '../api/queries';
 import type { EventDetail, EventPayload } from '../api/types';
 import { getEventSchema } from '../schemas/event';
@@ -27,7 +30,9 @@ import { SpeakersEditor } from './speakers-editor';
 const LIST_URL = '/dashboard/events';
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
-export function EventForm({ event }: { event?: EventDetail }) {
+/** `portal`: a member writes the event; the office keeps the status. */
+export function EventForm({ event, portal = false }: { event?: EventDetail; portal?: boolean }) {
+  const listUrl = portal ? '/portal/events' : LIST_URL;
   const router = useRouter();
   const queryClient = useQueryClient();
   const [lang, setLang] = useState<Locale>(LOCALES[0]);
@@ -42,17 +47,23 @@ export function EventForm({ event }: { event?: EventDetail }) {
   const handlers = {
     onSuccess: () => {
       toast.success(event ? t.events.updated : t.events.created);
-      router.push(LIST_URL);
+      router.push(listUrl);
     },
     onError: (error: Error) => toast.error(error.message),
     onSettled: () => queryClient.invalidateQueries({ queryKey: eventQueries.all() })
   };
+  const ownMutation = useMutation({ ...myContentMutations.save('event'), ...handlers });
   const createMutation = useMutation({ ...eventMutations.create(), ...handlers });
   const updateMutation = useMutation({ ...eventMutations.update(), ...handlers });
   const uploadMutation = useMutation({
     ...eventMutations.uploadImage(),
     onError: (error) => toast.error(error.message)
   });
+
+  // A city written before it was picked from the list stays selectable.
+  const cityOptions = [...new Set([event?.city.vi, event?.city.en, ...PROVINCES])]
+    .filter((city): city is string => Boolean(city))
+    .map((city) => ({ value: city, label: city }));
 
   const form = useAppForm({
     defaultValues: eventFormDefaults(event),
@@ -89,10 +100,23 @@ export function EventForm({ event }: { event?: EventDetail }) {
         formApi.setFieldValue('coverImageUrl', coverImageUrl);
         formApi.setFieldValue('coverFile', undefined);
       }
+      const speakers = [...value.speakers];
+      for (const [index, speaker] of speakers.entries()) {
+        const picture = speaker.avatarFile?.[0];
+        if (!picture) continue;
+        try {
+          const avatarUrl = await uploadMutation.mutateAsync(picture);
+          speakers[index] = { ...speaker, avatarUrl, avatarFile: [] };
+          formApi.setFieldValue(`speakers[${index}]`, speakers[index]);
+        } catch {
+          return;
+        }
+      }
       // Parsing applies the trimming that the validator only checks, and drops the file.
-      const parsed = eventSchema.parse({ ...value, coverImageUrl });
+      const parsed = eventSchema.parse({ ...value, coverImageUrl, speakers });
       const values: EventPayload = {
         ...parsed,
+        speakers: parsed.speakers.map(({ avatarFile: _, ...speaker }) => speaker),
         startAt: fromVietnamInput(parsed.startAt),
         endAt: fromVietnamInput(parsed.endAt),
         // `null` removes the limit.
@@ -100,7 +124,10 @@ export function EventForm({ event }: { event?: EventDetail }) {
       };
       try {
         // Awaited, so the save button stays busy until the request ends.
-        if (event) await updateMutation.mutateAsync({ id: event.id, values });
+        if (portal) {
+          const payload = omitOfficeFields('event', values);
+          await ownMutation.mutateAsync({ payload, id: event?.id });
+        } else if (event) await updateMutation.mutateAsync({ id: event.id, values });
         else await createMutation.mutateAsync(values);
       } catch {
         // Already reported by the mutation.
@@ -130,7 +157,7 @@ export function EventForm({ event }: { event?: EventDetail }) {
           </form.Subscribe>
         </Tabs>
         <div className='flex gap-2'>
-          <Button type='button' variant='outline' onClick={() => router.push(LIST_URL)}>
+          <Button type='button' variant='outline' onClick={() => router.push(listUrl)}>
             {t.common.cancel}
           </Button>
           <form.Subscribe selector={(state) => state.isSubmitting}>
@@ -167,20 +194,22 @@ export function EventForm({ event }: { event?: EventDetail }) {
                     />
                   )}
                 </form.Subscribe>
-                <form.AppField
-                  name='status'
-                  children={(field) => (
-                    <field.ComboboxField
-                      label={t.common.status}
-                      description={t.events.statusHint}
-                      searchPlaceholder={t.events.searchStatus}
-                      options={Object.entries(t.events.status).map(([value, label]) => ({
-                        value,
-                        label
-                      }))}
-                    />
-                  )}
-                />
+                {!portal && (
+                  <form.AppField
+                    name='status'
+                    children={(field) => (
+                      <field.ComboboxField
+                        label={t.common.status}
+                        description={t.events.statusHint}
+                        searchPlaceholder={t.events.searchStatus}
+                        options={Object.entries(t.events.status).map(([value, label]) => ({
+                          value,
+                          label
+                        }))}
+                      />
+                    )}
+                  />
+                )}
                 <form.AppField
                   name='startAt'
                   children={(field) => (
@@ -325,12 +354,18 @@ export function EventForm({ event }: { event?: EventDetail }) {
                       />
                       <form.AppField
                         name={`city.${locale}`}
+                        listeners={{
+                          // A proper name: the same in every language.
+                          onChange: ({ value }) => {
+                            for (const other of LOCALES) {
+                              if (form.getFieldValue(`city.${other}`) !== value) {
+                                form.setFieldValue(`city.${other}`, value);
+                              }
+                            }
+                          }
+                        }}
                         children={(field) => (
-                          <field.TextField
-                            label={t.events.city}
-                            maxLength={200}
-                            placeholder={t.events.cityPlaceholder}
-                          />
+                          <field.ComboboxField label={t.events.city} options={cityOptions} />
                         )}
                       />
                       <form.AppField

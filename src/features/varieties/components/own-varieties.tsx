@@ -19,6 +19,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useDataTable } from '@/hooks/use-data-table';
 import { LOCALE_TAGS } from '@/i18n/config';
+import { RequestSheet, type RequestAction } from '@/features/approvals/components/request-sheet';
+import { myContentQueries } from '@/features/my-content/api';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
 import type { DataTableFeatures } from '@/lib/data-table-features';
@@ -32,16 +34,12 @@ import { VarietyStatusBadge } from './variety-status-badge';
 export function OwnVarieties() {
   const { locale, t } = useDashboardI18n();
   const queryClient = useQueryClient();
+  const [action, setAction] = useState<RequestAction | null>(null);
+  const requests = useQuery(myContentQueries.requests());
   const [editing, setEditing] = useState<ReviewedVariety | null>(null);
   const [viewing, setViewing] = useState<ReviewedVariety | null>(null);
   const [removing, setRemoving] = useState<ReviewedVariety | null>(null);
   const { data, error } = useQuery(varietyQueries.own());
-  const submit = useMutation({
-    ...varietyMutations.submitOwn(),
-    onSuccess: () => toast.success(t.varieties.submitted),
-    onError: (failure) => toast.error(failure.message),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: varietyQueries.all() })
-  });
   const remove = useMutation({
     ...varietyMutations.deleteOwn(),
     onSuccess: () => toast.success(t.varieties.deleted),
@@ -137,27 +135,57 @@ export function OwnVarieties() {
                     <Icons.post className='mr-2 h-4 w-4' /> {t.varieties.viewDocument}
                   </DropdownMenuItem>
                 )}
-                {row.original.status === 'draft' && (
+                {(row.original.status === 'draft' || row.original.status === 'rejected') && (
                   <DropdownMenuItem
-                    disabled={submit.isPending}
-                    onClick={() => submit.mutate(row.original.id)}
+                    onClick={() =>
+                      setAction({
+                        kind: 'send',
+                        type: 'product',
+                        targetId: row.original.id,
+                        title: row.original.name,
+                        label: t.varieties.submit
+                      })
+                    }
                   >
                     <Icons.check className='mr-2 h-4 w-4' /> {t.varieties.submit}
                   </DropdownMenuItem>
                 )}
-                <DropdownMenuItem onClick={() => setEditing(row.original)}>
-                  <Icons.edit className='mr-2 h-4 w-4' /> {t.common.update}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setRemoving(row.original)}>
-                  <Icons.trash className='mr-2 h-4 w-4' /> {t.common.delete}
-                </DropdownMenuItem>
+                {(row.original.status === 'draft' || row.original.status === 'rejected') && (
+                  <>
+                    <DropdownMenuItem onClick={() => setEditing(row.original)}>
+                      <Icons.edit className='mr-2 h-4 w-4' /> {t.common.update}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setRemoving(row.original)}>
+                      <Icons.trash className='mr-2 h-4 w-4' /> {t.common.delete}
+                    </DropdownMenuItem>
+                  </>
+                )}
+                {row.original.status === 'pending' && (
+                  <DropdownMenuItem
+                    // The request is needed to take it back.
+                    disabled={!requests.data}
+                    onClick={() => {
+                      const request = requests.data?.find(
+                        (item) => item.targetId === row.original.id && item.status === 'pending'
+                      );
+                      if (request) {
+                        setAction({ kind: 'withdraw', id: request.id, title: row.original.name });
+                      }
+                    }}
+                  >
+                    <Icons.checks className='mr-2 h-4 w-4' /> {t.approvals.withdraw}
+                  </DropdownMenuItem>
+                )}
+                {row.original.status === 'approved' && !row.original.documentName && (
+                  <DropdownMenuItem disabled>{t.approvals.locked}</DropdownMenuItem>
+                )}
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
         )
       }
     ],
-    [locale, t, submit]
+    [locale, t, requests.data]
   );
 
   const { table } = useDataTable({
@@ -189,6 +217,7 @@ export function OwnVarieties() {
           onClose={() => setViewing(null)}
         />
       )}
+      {action && <RequestSheet action={action} onClose={() => setAction(null)} />}
       {editing && <VarietyFormDialog variety={editing} onClose={() => setEditing(null)} />}
       <AlertModal
         isOpen={removing !== null}

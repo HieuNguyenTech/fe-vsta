@@ -9,7 +9,9 @@ import * as z from 'zod';
 import { Icons } from '@/components/icons';
 import { LocaleTabsList } from '@/components/forms/locale-tabs-list';
 import { RepeatedRows } from '@/components/forms/repeated-rows';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -27,6 +29,9 @@ import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
 import { VideoFileDropzone } from '@/features/videos/components/video-file-dropzone';
 import { useAppForm } from '@/lib/form';
+import { uploadImage } from '@/lib/upload-image';
+import { myContentMutations } from '@/features/my-content/api';
+import { omitOfficeFields } from '@/features/my-content/kinds';
 import { researchMutations, researchQueries } from '../api/queries';
 import { MAX_RESEARCH_FILE_SIZE } from '../api/service';
 import type { ResearchProject, ResearchProjectPayload } from '../api/types';
@@ -44,11 +49,23 @@ interface ResearchFormDialogProps {
   project?: ResearchProject;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** A member writes the project: the office keeps what is shown and what is related. */
+  portal?: boolean;
 }
 
-export function ResearchFormDialog({ project, open, onOpenChange }: ResearchFormDialogProps) {
+/** What the upload of the member area takes. */
+const MAX_MEMBER_FILE_SIZE = 5 * 1024 * 1024;
+
+export function ResearchFormDialog({
+  project,
+  open,
+  onOpenChange,
+  portal = false
+}: ResearchFormDialogProps) {
   const isEdit = !!project;
   const queryClient = useQueryClient();
+  // What someone who may approve writes needs no review.
+  const mayApprove = useAuth().can(PERMISSIONS.researchApprove) && !portal;
   const { t } = useDashboardI18n();
   const schema = getResearchProjectSchema(t.validation);
   const [progress, setProgress] = useState(0);
@@ -58,7 +75,7 @@ export function ResearchFormDialog({ project, open, onOpenChange }: ResearchForm
   const [lang, setLang] = useState<Locale>(LOCALES[0]);
 
   // Every other project of the system can be picked as related.
-  const all = useQuery(researchQueries.list());
+  const all = useQuery({ ...researchQueries.list(), enabled: !portal });
   const relatedOptions = (all.data ?? [])
     .filter((item) => item.id !== project?.id)
     .map((item) => ({
@@ -72,7 +89,8 @@ export function ResearchFormDialog({ project, open, onOpenChange }: ResearchForm
 
   const handlers = {
     onSuccess: () => {
-      toast.success(isEdit ? t.research.updated : t.research.created);
+      const created = mayApprove ? t.research.createdApproved : t.research.created;
+      toast.success(isEdit ? t.research.updated : created);
       onOpenChange(false);
     },
     onError: (error: Error) => toast.error(error.message),
@@ -86,7 +104,10 @@ export function ResearchFormDialog({ project, open, onOpenChange }: ResearchForm
     ...researchMutations.update(),
     ...handlers
   });
-  const uploadMutation = useMutation({ ...researchMutations.uploadFile() });
+  const ownMutation = useMutation({ ...myContentMutations.save('research'), ...handlers });
+  const officeUpload = useMutation({ ...researchMutations.uploadFile() });
+  const memberUpload = useMutation({ mutationFn: (file: File) => uploadImage(file, 'research') });
+  const uploading = officeUpload.isPending || memberUpload.isPending;
 
   const form = useAppForm({
     defaultValues: {
@@ -112,12 +133,12 @@ export function ResearchFormDialog({ project, open, onOpenChange }: ResearchForm
     onSubmit: async ({ value }) => {
       try {
         const values = schema.parse(value);
-        const pdf = value.pdfFile
-          ? await uploadMutation.mutateAsync({
-              file: value.pdfFile,
-              onProgress: setProgress
-            })
-          : pdfUrl;
+        let pdf = pdfUrl;
+        if (value.pdfFile) {
+          pdf = portal
+            ? await memberUpload.mutateAsync(value.pdfFile)
+            : await officeUpload.mutateAsync({ file: value.pdfFile, onProgress: setProgress });
+        }
         const payload: ResearchProjectPayload = {
           ...values,
           startYear: values.startYear ? Number(values.startYear) : null,
@@ -128,7 +149,10 @@ export function ResearchFormDialog({ project, open, onOpenChange }: ResearchForm
           })),
           pdfUrl: pdf
         };
-        if (project) updateMutation.mutate({ id: project.id, values: payload });
+        if (portal) {
+          const own = omitOfficeFields('research', payload);
+          ownMutation.mutate({ payload: own, id: project?.id });
+        } else if (project) updateMutation.mutate({ id: project.id, values: payload });
         else createMutation.mutate(payload);
       } catch (error) {
         toast.error(
@@ -143,7 +167,7 @@ export function ResearchFormDialog({ project, open, onOpenChange }: ResearchForm
   });
 
   const isPending =
-    createMutation.isPending || updateMutation.isPending || uploadMutation.isPending;
+    createMutation.isPending || updateMutation.isPending || ownMutation.isPending || uploading;
   const formId = `research-form-${project?.id ?? 'new'}`;
   const statusOptions = RESEARCH_PROJECT_STATUSES.map((value) => ({
     value,
@@ -336,7 +360,7 @@ export function ResearchFormDialog({ project, open, onOpenChange }: ResearchForm
                     <VideoFileDropzone
                       file={field.state.value}
                       onChange={field.handleChange}
-                      maxSize={MAX_RESEARCH_FILE_SIZE}
+                      maxSize={portal ? MAX_MEMBER_FILE_SIZE : MAX_RESEARCH_FILE_SIZE}
                       accept='application/pdf'
                       prompt={t.research.pdfPrompt}
                       hint={t.research.fileHint}
@@ -348,53 +372,100 @@ export function ResearchFormDialog({ project, open, onOpenChange }: ResearchForm
                 />
               </div>
 
-              <form.AppField
-                name='related'
-                mode='array'
-                children={(field) =>
-                  relatedOptions.length === 0 ? (
-                    <p className='text-muted-foreground text-sm'>{t.research.noRelated}</p>
-                  ) : (
-                    <div className='space-y-2'>
-                      <Input
-                        type='search'
-                        value={relatedSearch}
-                        onChange={(e) => setRelatedSearch(e.target.value)}
-                        placeholder={t.research.relatedSearch}
-                        aria-label={t.research.relatedSearch}
-                      />
-                      <p className='text-muted-foreground text-xs' aria-live='polite'>
-                        {interpolate(t.research.relatedSelected, {
-                          count: field.state.value.length
-                        })}
-                      </p>
-                      {shownRelated.length === 0 ? (
-                        <p className='text-muted-foreground rounded-md border p-3 text-sm'>
-                          {t.research.relatedNoMatch}
-                        </p>
-                      ) : (
-                        <field.CheckboxGroupField
-                          label={t.research.related}
-                          description={t.research.relatedHint}
-                          options={shownRelated}
-                          className='grid max-h-56 gap-2 overflow-y-auto rounded-md border p-3'
+              {!portal && (
+                <>
+                  <form.AppField
+                    name='related'
+                    mode='array'
+                    children={(field) => (
+                      <section className='overflow-hidden rounded-xl border'>
+                        <div className='flex flex-wrap items-start justify-between gap-2 p-4'>
+                          <div className='space-y-1'>
+                            <h3 id={`${formId}-related`} className='text-sm font-medium'>
+                              {t.research.related}
+                            </h3>
+                            <p className='text-muted-foreground text-sm'>
+                              {t.research.relatedHint}
+                            </p>
+                          </div>
+                          <Badge variant='secondary' aria-live='polite'>
+                            {interpolate(t.research.relatedSelected, {
+                              count: field.state.value.length
+                            })}
+                          </Badge>
+                        </div>
+                        {relatedOptions.length === 0 ? (
+                          <p className='text-muted-foreground border-t p-4 text-center text-sm'>
+                            {t.research.noRelated}
+                          </p>
+                        ) : (
+                          <>
+                            <div className='bg-muted/40 relative border-y p-3'>
+                              <Icons.search
+                                aria-hidden
+                                className='text-muted-foreground absolute top-1/2 left-6 size-4 -translate-y-1/2'
+                              />
+                              <Input
+                                type='search'
+                                className='bg-background pl-9'
+                                value={relatedSearch}
+                                onChange={(e) => setRelatedSearch(e.target.value)}
+                                placeholder={t.research.relatedSearch}
+                                aria-label={t.research.relatedSearch}
+                              />
+                            </div>
+                            {shownRelated.length === 0 ? (
+                              <p className='text-muted-foreground p-4 text-center text-sm'>
+                                {t.research.relatedNoMatch}
+                              </p>
+                            ) : (
+                              <div
+                                role='group'
+                                aria-labelledby={`${formId}-related`}
+                                className='max-h-56 divide-y overflow-y-auto'
+                              >
+                                {shownRelated.map((option) => (
+                                  <label
+                                    key={option.value}
+                                    className='hover:bg-muted/50 has-data-checked:bg-primary/5 flex cursor-pointer items-center gap-3 px-4 py-3 text-sm'
+                                  >
+                                    <Checkbox
+                                      checked={field.state.value.includes(option.value)}
+                                      onCheckedChange={(checked) =>
+                                        field.handleChange(
+                                          checked === true
+                                            ? [...field.state.value, option.value]
+                                            : field.state.value.filter(
+                                                (item) => item !== option.value
+                                              )
+                                        )
+                                      }
+                                    />
+                                    <span className='min-w-0 wrap-anywhere'>{option.label}</span>
+                                  </label>
+                                ))}
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </section>
+                    )}
+                  />
+
+                  <div className='rounded-xl border p-4'>
+                    <form.AppField
+                      name='isPublished'
+                      children={(field) => (
+                        <field.SwitchField
+                          label={t.research.isPublished}
+                          description={t.research.isPublishedHint}
                         />
                       )}
-                    </div>
-                  )
-                }
-              />
-
-              <form.AppField
-                name='isPublished'
-                children={(field) => (
-                  <field.SwitchField
-                    label={t.research.isPublished}
-                    description={t.research.isPublishedHint}
-                  />
-                )}
-              />
-              {project && (
+                    />
+                  </div>
+                </>
+              )}
+              {project && !portal && !mayApprove && (
                 <p className='text-muted-foreground text-xs'>
                   {t.research.approval}: {t.research.approvals[project.approvalStatus]}.{' '}
                   {t.research.approvalHint}
@@ -404,7 +475,7 @@ export function ResearchFormDialog({ project, open, onOpenChange }: ResearchForm
           </form>
         </div>
 
-        {uploadMutation.isPending && (
+        {officeUpload.isPending && (
           <div className='space-y-1 px-4' role='status'>
             <div className='bg-muted h-2 overflow-hidden rounded-full'>
               <div

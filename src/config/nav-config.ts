@@ -31,6 +31,19 @@ export const getNavGroups = (t: DashboardDictionary['nav']): NavGroup[] => [
     ]
   },
   {
+    label: t.groups.approvals,
+    items: [
+      {
+        title: t.approvals,
+        url: '/dashboard/approvals',
+        icon: 'checks',
+        shortcut: ['d', 'y'],
+        items: [],
+        badge: 'pendingApprovals'
+      }
+    ]
+  },
+  {
     label: t.groups.content,
     items: [
       {
@@ -208,7 +221,12 @@ export const getPortalNavGroups = (t: DashboardDictionary['portal']): NavGroup[]
         url: '/portal/varieties',
         icon: 'sprout',
         items: []
-      }
+      },
+      { title: t.tabs.blog, url: '/portal/blog', icon: 'post', items: [] },
+      { title: t.tabs.events, url: '/portal/events', icon: 'calendar', items: [] },
+      { title: t.tabs.research, url: '/portal/research', icon: 'page', items: [] },
+      { title: t.tabs.branches, url: '/portal/branches', icon: 'building', items: [] },
+      { title: t.tabs.approvals, url: '/portal/approvals', icon: 'checks', items: [] }
     ]
   }
 ];

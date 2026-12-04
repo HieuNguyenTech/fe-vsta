@@ -1,7 +1,10 @@
 'use client';
 
+import { stickyActions } from '@/components/sticky-actions';
+import { LOCALE_TAGS } from '@/i18n/config';
+import { VisibilityConfirm } from '@/features/approvals/components/visibility-confirm';
+import { ContentLocaleTabs, pickText, useContentLocale } from '@/components/content-locale-tabs';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
-import { interpolate } from '@/i18n/format';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -10,6 +13,13 @@ import { AlertModal } from '@/components/modal/alert-modal';
 import { Pager } from '@/components/pager/pager';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -47,17 +57,24 @@ export function ResearchList() {
   const { page, items } = paginate(projects.data, requestedPage, limit);
 
   return (
-    <div>
+    <div className='flex flex-col gap-3'>
+      <ContentLocaleTabs />
       <div className='overflow-x-auto rounded-lg border'>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>{t.research.name}</TableHead>
               <TableHead>{t.research.code}</TableHead>
+              <TableHead>{t.research.name}</TableHead>
+              <TableHead>{t.research.objective}</TableHead>
+              <TableHead>{t.research.field}</TableHead>
+              <TableHead>{t.research.leader}</TableHead>
+              <TableHead>{t.research.hostOrganization}</TableHead>
+              <TableHead>{t.approvals.period}</TableHead>
               <TableHead>{t.research.status}</TableHead>
-              <TableHead>{t.research.approval}</TableHead>
-              <TableHead>{t.research.isPublished}</TableHead>
-              <TableHead className='w-32 text-right'>{t.common.actions}</TableHead>
+              <TableHead>{t.approvals.approvalState}</TableHead>
+              <TableHead>{t.approvals.publicState}</TableHead>
+              <TableHead>{t.approvals.updatedAt}</TableHead>
+              <TableHead className={stickyActions}>{t.common.actions}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -102,12 +119,29 @@ function ResearchRow({ project }: { project: ResearchProject }) {
   const [editOpen, setEditOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [toggleOpen, setToggleOpen] = useState(false);
   const queryClient = useQueryClient();
   const { can } = useAuth();
-  const { t } = useDashboardI18n();
+  const { locale, t } = useDashboardI18n();
   const canApprove = can(PERMISSIONS.researchApprove);
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: researchQueries.all() });
+  const approved = project.approvalStatus === 'approved';
+  // Visitors see a project only when it is approved and switched on.
+  const isPublic = approved && project.isPublished;
+  const [contentLocale] = useContentLocale();
+  const title = pickText(project.title, contentLocale);
+  const objective = pickText(project.objective, contentLocale);
+
+  const visibility = useMutation({
+    ...researchMutations.update(),
+    onSuccess: () => toast.success(isPublic ? t.approvals.hidden : t.approvals.shown),
+    onError: (error) => toast.error(error.message),
+    onSettled: () => {
+      setToggleOpen(false);
+      return invalidate();
+    }
+  });
   const deleteMutation = useMutation({
     ...researchMutations.delete(),
     onSuccess: () => toast.success(t.research.deleted),
@@ -120,62 +154,100 @@ function ResearchRow({ project }: { project: ResearchProject }) {
 
   return (
     <TableRow>
-      <TableCell className='font-medium'>
-        {project.title.vi}
-        <span className='text-muted-foreground block text-xs font-normal'>
-          {[project.leader, project.hostOrganization.vi].filter(Boolean).join(' · ')}
+      <TableCell className='whitespace-nowrap'>{project.code || t.common.none}</TableCell>
+      <TableCell className='min-w-56 max-w-80 font-medium whitespace-normal'>{title}</TableCell>
+      <TableCell className='min-w-56 max-w-80 whitespace-normal'>
+        <span className='line-clamp-2' title={objective}>
+          {objective || t.common.none}
         </span>
-        {project.approvalStatus === 'rejected' && project.approvalNote && (
-          <span className='text-destructive block text-xs font-normal'>{project.approvalNote}</span>
-        )}
       </TableCell>
-      <TableCell>{project.code || '—'}</TableCell>
-      <TableCell>
-        <Badge variant='secondary'>{t.research.statuses[project.status]}</Badge>
+      <TableCell className='max-w-48 whitespace-normal'>
+        {pickText(project.field, contentLocale) || t.common.none}
       </TableCell>
-      <TableCell>
+      <TableCell className='max-w-48 whitespace-normal'>
+        {project.leader || t.common.none}
+      </TableCell>
+      <TableCell className='max-w-56 whitespace-normal'>
+        {pickText(project.hostOrganization, contentLocale) || t.common.none}
+      </TableCell>
+      <TableCell className='tabular-nums'>
+        {[project.startYear, project.endYear].filter(Boolean).join(' – ') || t.common.none}
+      </TableCell>
+      <TableCell>{t.research.statuses[project.status]}</TableCell>
+      <TableCell className='max-w-64 whitespace-normal'>
         <Badge variant={APPROVAL_VARIANT[project.approvalStatus]}>
           {t.research.approvals[project.approvalStatus]}
         </Badge>
+        {project.approvalStatus === 'rejected' && project.approvalNote && (
+          <p className='text-destructive mt-1 text-xs'>{project.approvalNote}</p>
+        )}
       </TableCell>
       <TableCell>
-        <Badge variant={project.isPublished ? 'default' : 'outline'}>
-          {project.isPublished ? t.research.publishedState : t.research.hiddenState}
+        <Badge variant={isPublic ? 'default' : 'outline'}>
+          {isPublic ? t.research.publishedState : t.research.hiddenState}
         </Badge>
       </TableCell>
-      <TableCell className='text-right whitespace-nowrap'>
-        {canApprove && (
-          <Button
-            variant='ghost'
-            size='icon'
-            aria-label={interpolate(t.research.reviewLabel, {
-              name: project.title.vi
-            })}
-            onClick={() => setReviewOpen(true)}
+      <TableCell>
+        {project.updatedAt
+          ? new Date(project.updatedAt).toLocaleDateString(LOCALE_TAGS[locale])
+          : t.common.none}
+      </TableCell>
+      <TableCell className={stickyActions}>
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger
+            render={
+              <Button variant='ghost' size='icon' aria-label={`${t.common.openMenu}: ${title}`} />
+            }
           >
-            <Icons.check className='h-4 w-4' />
-          </Button>
-        )}
-        <Button
-          variant='ghost'
-          size='icon'
-          aria-label={interpolate(t.research.editLabel, {
-            name: project.title.vi
-          })}
-          onClick={() => setEditOpen(true)}
-        >
-          <Icons.edit className='h-4 w-4' />
-        </Button>
-        <Button
-          variant='ghost'
-          size='icon'
-          aria-label={interpolate(t.research.deleteLabel, {
-            name: project.title.vi
-          })}
-          onClick={() => setDeleteOpen(true)}
-        >
-          <Icons.trash className='h-4 w-4' />
-        </Button>
+            <Icons.ellipsis aria-hidden className='h-4 w-4' />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align='end' className='w-52'>
+            <DropdownMenuGroup>
+              {canApprove && !approved && (
+                <DropdownMenuItem onClick={() => setReviewOpen(true)}>
+                  <Icons.check aria-hidden className='mr-2 h-4 w-4' />
+                  {t.research.reviewTitle}
+                </DropdownMenuItem>
+              )}
+              {approved && (
+                <DropdownMenuItem
+                  disabled={visibility.isPending}
+                  onClick={() => setToggleOpen(true)}
+                >
+                  {isPublic ? (
+                    <Icons.eyeOff aria-hidden className='mr-2 h-4 w-4' />
+                  ) : (
+                    <Icons.eye aria-hidden className='mr-2 h-4 w-4' />
+                  )}
+                  {isPublic ? t.approvals.hide : t.approvals.show}
+                </DropdownMenuItem>
+              )}
+              {project.pdfUrl && (
+                <DropdownMenuItem
+                  render={
+                    <a
+                      href={project.pdfUrl}
+                      target='_blank'
+                      rel='noreferrer'
+                      aria-label={t.approvals.viewPdf}
+                    />
+                  }
+                >
+                  <Icons.post aria-hidden className='mr-2 h-4 w-4' />
+                  {t.approvals.viewPdf}
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onClick={() => setEditOpen(true)}>
+                <Icons.edit aria-hidden className='mr-2 h-4 w-4' />
+                {t.common.update}
+              </DropdownMenuItem>
+              <DropdownMenuItem variant='destructive' onClick={() => setDeleteOpen(true)}>
+                <Icons.trash aria-hidden className='mr-2 h-4 w-4' />
+                {t.common.delete}
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
         {/* Mounted on demand, so the form always starts from the latest data. */}
         {editOpen && (
           <ResearchFormDialog project={project} open={editOpen} onOpenChange={setEditOpen} />
@@ -183,6 +255,16 @@ function ResearchRow({ project }: { project: ResearchProject }) {
         {reviewOpen && (
           <ResearchReviewDialog project={project} open={reviewOpen} onOpenChange={setReviewOpen} />
         )}
+        <VisibilityConfirm
+          open={toggleOpen}
+          publishing={!isPublic}
+          name={title}
+          loading={visibility.isPending}
+          onClose={() => setToggleOpen(false)}
+          onConfirm={() =>
+            visibility.mutate({ id: project.id, values: { isPublished: !isPublic } })
+          }
+        />
         <AlertModal
           isOpen={deleteOpen}
           onClose={() => setDeleteOpen(false)}

@@ -5,6 +5,7 @@ import { refreshSession } from '@/features/auth/server/refresh';
 
 /** Only these backend resources are reachable from the browser. Add new modules here. */
 const ALLOWED = new Set([
+  'approvals',
   'users',
   'roles',
   'permissions',

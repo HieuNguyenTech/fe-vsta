@@ -45,12 +45,12 @@ export default async function HomePage() {
       <h1 className='sr-only'>{t.home.meta.title}</h1>
       <HeroSlider />
       <StatsStrip />
-      <LogoCarousel />
       <NewsBoard />
       <LookupAndAbout />
       <LookupLegal />
       <EventsMembers />
       <ScienceLibrary />
+      <LogoCarousel />
       <NewsletterBand />
     </>
   );
