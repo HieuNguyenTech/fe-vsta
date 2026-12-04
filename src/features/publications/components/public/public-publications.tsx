@@ -6,8 +6,8 @@ import { getDictionary } from '@/i18n/server';
 import { cn } from '@/lib/utils';
 import { PUBLICATION_KINDS, type PublicationKind } from '../../kinds';
 import { getPublicPublications } from '../../server';
-import { findBookPublication } from '../../book';
 import { PublicationCard, type PublicationLabels } from './publication-card';
+import { SpecialPublication } from './special-publication';
 
 export async function PublicPublications({
   emptyText,
@@ -17,8 +17,7 @@ export async function PublicPublications({
   page: requestedPage,
   limit,
   kind,
-  path,
-  bookPath
+  path
 }: {
   emptyText: string;
   labels: PublicationLabels;
@@ -31,16 +30,19 @@ export async function PublicPublications({
   kind?: PublicationKind;
   /** Address of the list page, which the page links and detail addresses are built on. */
   path: string;
-  /** Address of the page of the special publication, which is not read under `path`. */
-  bookPath: string;
 }) {
-  const [all, { memberPage: t }] = await Promise.all([getPublicPublications(), getDictionary()]);
+  const [all, { memberPage: t, contentPage }] = await Promise.all([
+    getPublicPublications(),
+    getDictionary()
+  ]);
   if (all.length === 0) {
     return <p className='py-8 text-center text-sm text-vsta-fg-700'>{emptyText}</p>;
   }
 
-  const book = findBookPublication(all);
-  const publications = kind ? all.filter((item) => item.kind === kind) : all;
+  const matching = kind ? all.filter((item) => item.kind === kind) : all;
+  // The special publications are shown as banners under the list, not as cards in it.
+  const specials = matching.filter((item) => item.kind === 'special');
+  const publications = matching.filter((item) => item.kind !== 'special');
   // Only the kinds that have a publication are offered as a filter.
   const present = PUBLICATION_KINDS.filter((item) => all.some((one) => one.kind === item));
   const { page, items } = paginate(publications, requestedPage, limit);
@@ -75,15 +77,16 @@ export async function PublicPublications({
           ))}
         </nav>
       )}
-      {publications.length === 0 ? (
+      {matching.length === 0 && (
         <p className='py-8 text-center text-sm text-vsta-fg-700'>{emptyText}</p>
-      ) : (
+      )}
+      {publications.length > 0 && (
         <ul className='grid gap-4 lg:grid-cols-2'>
           {items.map((publication) => (
             <li key={publication.id}>
               <PublicationCard
                 publication={publication}
-                href={publication.id === book?.id ? bookPath : `${path}/${publication.slug}`}
+                href={`${path}/${publication.slug}`}
                 labels={labels}
               />
             </li>
@@ -110,6 +113,18 @@ export async function PublicPublications({
           }}
         />
       )}
+      {specials.map((publication) => (
+        <SpecialPublication
+          key={publication.id}
+          publication={publication}
+          href={`${path}/${publication.slug}`}
+          labels={{
+            ...labels,
+            readBook: contentPage.publicationReadBook,
+            viewContents: contentPage.publicationViewContents
+          }}
+        />
+      ))}
     </div>
   );
 }

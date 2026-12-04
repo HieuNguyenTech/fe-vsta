@@ -27,8 +27,7 @@ const PAGE_ICONS: Record<string, Icon> = {
   'legal.protection': Icons.lock,
   'library.photos': Icons.media,
   'library.videos': Icons.video,
-  'library.publications': Icons.archive,
-  'library.book': Icons.post
+  'library.publications': Icons.archive
 };
 
 /** Summaries of the backend's pages by URL. The cards do without them when the backend fails. */

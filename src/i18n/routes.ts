@@ -63,8 +63,7 @@ export const SECTION_ROUTES = {
     pages: {
       photos: slug('thu-vien-anh', 'photos'),
       videos: slug('video-phong-su', 'videos'),
-      publications: slug('ky-yeu-bao-cao-an-pham', 'publications'),
-      book: slug('sach-75-nam', '75-years-book')
+      publications: slug('ky-yeu-bao-cao-an-pham', 'publications')
     }
   },
   contact: {

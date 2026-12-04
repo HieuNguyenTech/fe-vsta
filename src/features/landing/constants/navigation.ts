@@ -33,7 +33,11 @@ export type MenuGroup = MenuPage & {
 
 type MenuText = Dictionary['common']['menu'];
 
-type SectionText = { label: string; mobileLabel?: string; pages?: Record<string, string> };
+type SectionText = {
+  label: string;
+  mobileLabel?: string;
+  pages?: Record<string, string>;
+};
 
 /**
  * URLs come from `i18n/routes`, labels from `i18n/locales`. The pages in `backend` are the
@@ -43,15 +47,27 @@ function toGroup(id: SectionId, text: MenuText, locale: Locale, backend: MenuPag
   const { label, mobileLabel, pages: pageLabels = {} }: SectionText = text[id];
   const href = localePath(locale, id);
   const pages =
-    backend[id]?.map((page) => ({ label: page.name[locale], slug: page.slug })) ??
+    backend[id]?.map((page) => ({
+      label: page.name[locale],
+      slug: page.slug
+    })) ??
     Object.entries(getSectionRoute(id).pages).map(([pageId, slug]) => ({
       pageId,
       label: pageLabels[pageId],
       slug
     }));
-  const items = pages.map(({ slug, ...page }) => ({ ...page, href: `${href}/${slug[locale]}` }));
+  const items = pages.map(({ slug, ...page }) => ({
+    ...page,
+    href: `${href}/${slug[locale]}`
+  }));
 
-  return { id, label, mobileLabel, href, items: items.length ? items : undefined };
+  return {
+    id,
+    label,
+    mobileLabel,
+    href,
+    items: items.length ? items : undefined
+  };
 }
 
 /** The whole menu, home included, in the language of `text`. */
@@ -62,7 +78,11 @@ export function getMenu(text: MenuText, locale: Locale, backend: MenuPages): Men
       const group = toGroup(id, text, locale, backend);
       // The variety lookup is one page in the menu; its other pages are filters of it.
       return id === 'varieties'
-        ? { ...group, href: localePath(locale, 'varieties.byName'), items: undefined }
+        ? {
+            ...group,
+            href: localePath(locale, 'varieties.byName'),
+            items: undefined
+          }
         : group;
     })
   ];

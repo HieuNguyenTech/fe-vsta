@@ -29,6 +29,8 @@ export function Logo({ theme = 'light' }: { theme?: 'light' | 'dark' }) {
         className='h-auto w-12 shrink-0 object-contain sm:w-[66px]'
       />
       <span
+        lang='vi'
+        translate='no'
         className={cn(
           'flex min-w-0 flex-col gap-0.5 text-xs/[1.4] font-semibold sm:text-sm/[1.4] lg:font-bold xl:text-base/[1.4]',
           dark ? 'text-vsta-bg-50' : 'text-vsta-primary-800'

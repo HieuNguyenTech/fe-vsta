@@ -34,12 +34,14 @@ export async function deleteOwnVariety(id: string) {
   await apiClient(`${OWN}/${id}`, { method: 'DELETE' });
 }
 
-export function getManagedVarieties({ page, limit, status }: VarietyFilters) {
+export function getManagedVarieties({ page, limit, ...filters }: VarietyFilters) {
   const query = new URLSearchParams({
     page: String(page),
     limit: String(limit)
   });
-  if (status) query.set('status', status);
+  for (const [name, value] of Object.entries(filters)) {
+    if (value) query.set(name, value);
+  }
   return apiClient<PaginatedResponse<ReviewedVariety>>(`${MANAGE}?${query}`);
 }
 
@@ -47,6 +49,21 @@ export async function reviewVariety({ id, ...review }: VarietyReview) {
   await apiClient(`${MANAGE}/${id}`, {
     method: 'PATCH',
     body: JSON.stringify(review)
+  });
+}
+
+export async function setVarietyVisibility({
+  id,
+  isPublished,
+  own
+}: {
+  id: string;
+  isPublished: boolean;
+  own: boolean;
+}) {
+  await apiClient(`${own ? OWN : MANAGE}/${id}/visibility`, {
+    method: 'PATCH',
+    body: JSON.stringify({ isPublished })
   });
 }
 

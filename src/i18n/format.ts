@@ -24,6 +24,11 @@ export function formatDate(date: string, locale: Locale) {
   }).format(new Date(date));
 }
 
+/** A dash when the figure could not be read. */
+export function formatOptionalCount(value: number | null | undefined, locale: Locale) {
+  return value === null || value === undefined ? '—' : formatCount(value, locale);
+}
+
 export function formatCount(value: number, locale: Locale) {
   return new Intl.NumberFormat(LOCALE_TAGS[locale]).format(value);
 }

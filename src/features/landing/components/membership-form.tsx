@@ -20,7 +20,6 @@ const controlClass =
   'w-full min-w-0 rounded-[6px] border border-vsta-bg-300 bg-vsta-bg-100 px-3 text-sm text-vsta-fg-900 outline-none placeholder:text-vsta-fg-600 focus:border-vsta-primary-500 focus:ring-2 focus:ring-vsta-primary-500/20 aria-invalid:border-vsta-danger-600';
 const labelClass = 'text-[13px]/[1.5] font-medium text-vsta-fg-950';
 
-const APPLICANT_TYPES = ['organization', 'individual'] as const;
 const FIELD_IDS = ['breeding', 'production', 'trading', 'trade', 'other'] as const;
 
 /** The longest values the backend accepts. */
@@ -32,7 +31,6 @@ const MAX_LENGTHS = {
 };
 
 const defaultValues: MembershipValues = {
-  applicantType: 'organization',
   name: '',
   taxCode: '',
   email: '',
@@ -58,11 +56,11 @@ export function MembershipForm() {
     validationLogic: revalidateLogic(),
     validators: { onDynamic: createMembershipSchema(t) },
     onSubmit: async ({ value }) => {
-      const { agree, taxCode, ...details } = value;
+      const { agree, ...details } = value;
       try {
         await application.mutateAsync({
           ...details,
-          ...(details.applicantType === 'organization' && { taxCode }),
+          applicantType: 'organization',
           agreeToCharter: agree
         });
         form.reset();
@@ -181,57 +179,14 @@ export function MembershipForm() {
     >
       <h2 className='text-lg/[1.4] font-bold text-vsta-fg-950'>{t.title}</h2>
 
-      <form.Field
-        name='applicantType'
-        children={(field) => (
-          <fieldset className='flex flex-col gap-2'>
-            <legend className={cn(labelClass, 'mb-2')}>{t.applicantType} *</legend>
-            <div className='flex flex-wrap gap-2'>
-              {APPLICANT_TYPES.map((type) => (
-                <label
-                  key={type}
-                  className='cursor-pointer rounded-full bg-vsta-bg-100 px-4 py-1.5 text-[13px]/[1.5] font-medium text-vsta-fg-900 transition-colors hover:bg-vsta-bg-200 has-checked:bg-vsta-primary-500 has-checked:text-vsta-bg-50 has-focus-visible:ring-2 has-focus-visible:ring-vsta-primary-400 has-focus-visible:ring-offset-2'
-                >
-                  <input
-                    type='radio'
-                    name={field.name}
-                    value={type}
-                    checked={field.state.value === type}
-                    onChange={() => field.handleChange(type)}
-                    className='sr-only'
-                  />
-                  {t[type]}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        )}
-      />
-
       <div className='grid gap-4 sm:grid-cols-2'>
-        <form.Subscribe
-          selector={(state) => state.values.applicantType === 'organization'}
-          children={(isOrganization) => (
-            <>
-              {isOrganization ? (
-                <>
-                  {textField('name', t.companyName, t.companyNamePlaceholder, {
-                    required: true,
-                    autoComplete: 'organization'
-                  })}
-                  {textField('taxCode', t.taxCode, t.taxCodePlaceholder, {
-                    required: true
-                  })}
-                </>
-              ) : (
-                textField('name', t.fullName, t.fullNamePlaceholder, {
-                  required: true,
-                  autoComplete: 'name'
-                })
-              )}
-            </>
-          )}
-        />
+        {textField('name', t.companyName, t.companyNamePlaceholder, {
+          required: true,
+          autoComplete: 'organization'
+        })}
+        {textField('taxCode', t.taxCode, t.taxCodePlaceholder, {
+          required: true
+        })}
         {textField('email', t.email, t.emailPlaceholder, {
           required: true,
           type: 'email',
@@ -256,108 +211,92 @@ export function MembershipForm() {
         )}
       </div>
 
-      <form.Subscribe
-        selector={(state) => state.values.applicantType === 'organization'}
-        children={(isOrganization) => (
-          <>
-            <form.Field
-              name='introduction'
-              children={(field) => (
-                <FieldFrame
-                  id={field.name}
-                  label={isOrganization ? t.companyIntro : t.personalIntro}
-                >
-                  <textarea
-                    maxLength={5000}
-                    id={field.name}
-                    name={field.name}
-                    placeholder={
-                      isOrganization ? t.companyIntroPlaceholder : t.personalIntroPlaceholder
-                    }
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    className={cn(controlClass, 'min-h-[72px] resize-y py-2.5')}
-                  />
-                </FieldFrame>
-              )}
+      <form.Field
+        name='introduction'
+        children={(field) => (
+          <FieldFrame id={field.name} label={t.companyIntro}>
+            <textarea
+              maxLength={5000}
+              id={field.name}
+              name={field.name}
+              placeholder={t.companyIntroPlaceholder}
+              value={field.state.value}
+              onBlur={field.handleBlur}
+              onChange={(e) => field.handleChange(e.target.value)}
+              className={cn(controlClass, 'min-h-[72px] resize-y py-2.5')}
             />
-
-            <form.Field
-              name='attachments'
-              children={(field) => {
-                const error = field.state.meta.isTouched
-                  ? field.state.meta.errors[0]?.message
-                  : undefined;
-                const files = field.state.value;
-
-                return (
-                  <FieldFrame id={field.name} label={t.attachments} required error={error}>
-                    <Dropzone
-                      accept={{ 'application/pdf': ['.pdf'] }}
-                      onDrop={(accepted, rejected) => {
-                        setHasRejectedFile(rejected.length > 0);
-                        if (accepted.length) field.handleChange([...files, ...accepted]);
-                      }}
-                    >
-                      {({ getRootProps, getInputProps, isDragActive }) => (
-                        <div
-                          {...getRootProps()}
-                          className={cn(
-                            'flex cursor-pointer items-center gap-3 rounded-[6px] border bg-vsta-bg-100 px-3 py-3 text-[13px]/[1.5] text-vsta-fg-700 transition-colors hover:border-vsta-primary-500',
-                            error ? 'border-vsta-danger-600' : 'border-vsta-bg-300',
-                            isDragActive && 'border-vsta-primary-500 bg-vsta-secondary-100',
-                            focusRing
-                          )}
-                        >
-                          <input {...getInputProps({ id: field.name })} />
-                          <Icons.upload aria-hidden className='size-4 shrink-0' />
-                          <span>
-                            {isOrganization ? t.companyAttachmentsHint : t.personalAttachmentsHint}
-                          </span>
-                        </div>
-                      )}
-                    </Dropzone>
-                    {hasRejectedFile && (
-                      <p
-                        role='alert'
-                        className='animate-vsta-shake flex items-center gap-2 text-[13px]/[1.5] font-medium text-vsta-danger-600 motion-reduce:animate-none'
-                      >
-                        <Icons.warning aria-hidden className='size-4 shrink-0' />
-                        {t.pdfOnly}
-                      </p>
-                    )}
-                    {files.length > 0 && (
-                      <ul className='flex flex-col gap-1'>
-                        {files.map((file, index) => (
-                          <li
-                            key={`${file.name}-${index}`}
-                            className='flex items-center justify-between gap-3 text-[13px]/[1.5] text-vsta-fg-900'
-                          >
-                            <span className='min-w-0 truncate'>{file.name}</span>
-                            <button
-                              type='button'
-                              aria-label={`${t.removeFile}: ${file.name}`}
-                              onClick={() =>
-                                field.handleChange(files.filter((_, i) => i !== index))
-                              }
-                              className={cn(
-                                'shrink-0 cursor-pointer rounded-[4px] p-1 text-vsta-fg-600 hover:text-vsta-danger-600',
-                                focusRing
-                              )}
-                            >
-                              <Icons.close aria-hidden className='size-4' />
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </FieldFrame>
-                );
-              }}
-            />
-          </>
+          </FieldFrame>
         )}
+      />
+
+      <form.Field
+        name='attachments'
+        children={(field) => {
+          const error = field.state.meta.isTouched
+            ? field.state.meta.errors[0]?.message
+            : undefined;
+          const files = field.state.value;
+
+          return (
+            <FieldFrame id={field.name} label={t.attachments} required error={error}>
+              <Dropzone
+                accept={{ 'application/pdf': ['.pdf'] }}
+                onDrop={(accepted, rejected) => {
+                  setHasRejectedFile(rejected.length > 0);
+                  if (accepted.length) field.handleChange([...files, ...accepted]);
+                }}
+              >
+                {({ getRootProps, getInputProps, isDragActive }) => (
+                  <div
+                    {...getRootProps()}
+                    className={cn(
+                      'flex cursor-pointer items-center gap-3 rounded-[6px] border bg-vsta-bg-100 px-3 py-3 text-[13px]/[1.5] text-vsta-fg-700 transition-colors hover:border-vsta-primary-500',
+                      error ? 'border-vsta-danger-600' : 'border-vsta-bg-300',
+                      isDragActive && 'border-vsta-primary-500 bg-vsta-secondary-100',
+                      focusRing
+                    )}
+                  >
+                    <input {...getInputProps({ id: field.name })} />
+                    <Icons.upload aria-hidden className='size-4 shrink-0' />
+                    <span>{t.companyAttachmentsHint}</span>
+                  </div>
+                )}
+              </Dropzone>
+              {hasRejectedFile && (
+                <p
+                  role='alert'
+                  className='animate-vsta-shake flex items-center gap-2 text-[13px]/[1.5] font-medium text-vsta-danger-600 motion-reduce:animate-none'
+                >
+                  <Icons.warning aria-hidden className='size-4 shrink-0' />
+                  {t.pdfOnly}
+                </p>
+              )}
+              {files.length > 0 && (
+                <ul className='flex flex-col gap-1'>
+                  {files.map((file, index) => (
+                    <li
+                      key={`${file.name}-${index}`}
+                      className='flex items-center justify-between gap-3 text-[13px]/[1.5] text-vsta-fg-900'
+                    >
+                      <span className='min-w-0 truncate'>{file.name}</span>
+                      <button
+                        type='button'
+                        aria-label={`${t.removeFile}: ${file.name}`}
+                        onClick={() => field.handleChange(files.filter((_, i) => i !== index))}
+                        className={cn(
+                          'shrink-0 cursor-pointer rounded-[4px] p-1 text-vsta-fg-600 hover:text-vsta-danger-600',
+                          focusRing
+                        )}
+                      >
+                        <Icons.close aria-hidden className='size-4' />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </FieldFrame>
+          );
+        }}
       />
 
       {application.isError && (

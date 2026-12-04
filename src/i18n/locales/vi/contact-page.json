@@ -32,5 +32,7 @@
     "error": "Không thể gửi liên hệ. Vui lòng thử lại.",
     "submit": "Gửi liên hệ",
     "submitting": "Đang gửi..."
-  }
+  },
+  "mapTitle": "Bản đồ đến Hiệp hội",
+  "openMap": "Mở trong Google Maps"
 }

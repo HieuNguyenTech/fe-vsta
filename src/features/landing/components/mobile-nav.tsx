@@ -16,7 +16,7 @@ import { Logo } from './logo';
 import { buttonStyles, focusRing } from './primitives';
 
 const barClass =
-  'flex h-16 shrink-0 items-center justify-between gap-2 border-b border-vsta-bg-200 bg-vsta-bg-50 px-4';
+  'flex h-[74px] shrink-0 items-center justify-between gap-2 border-b border-vsta-bg-200 bg-vsta-bg-50 px-4';
 const menuButtonClass = cn(
   'flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-[6px] bg-vsta-primary-500 text-vsta-bg-50',
   focusRing
@@ -87,7 +87,10 @@ export function MobileNav() {
                     </Accordion.Header>
                     <Accordion.Panel className='bg-vsta-primary-900 py-1 pr-4 pl-7'>
                       {[
-                        { label: t.common.mobileNav.overview, href: group.href },
+                        {
+                          label: t.common.mobileNav.overview,
+                          href: group.href
+                        },
                         ...group.items
                       ].map((item) => (
                         <Link

@@ -1059,7 +1059,6 @@
     "description": "What the website shows and the server that sends email.",
     "tabs": {
       "site": "Website",
-      "contact": "Contact",
       "mail": "Email"
     },
     "saved": "Settings saved.",
@@ -1067,25 +1066,30 @@
     "errors": {
       "invalidEmail": "Invalid email address.",
       "invalidUrl": "The address must start with http:// or https://.",
-      "invalidPort": "The port must be a number from 1 to 65535."
+      "invalidPort": "The port must be a number from 1 to 65535.",
+      "invalidLink": "Enter an https:// link, an email or a phone number.",
+      "invalidMapEmbed": "Paste the embed code from Google Maps (Share → Embed a map)."
     },
     "site": {
       "logo": "Logo",
       "logoHint": "Image up to 2 MB.",
-      "nameLine1": "Name, line 1",
-      "nameLine2": "Name, line 2",
-      "tagline": "English name under the logo",
-      "slogan": "Slogan",
-      "copyright": "Copyright",
-      "about": "Short introduction in the footer",
-      "description": "Description for search engines"
+      "socialLinks": "Footer channels",
+      "socialLinksHint": "Pick an icon, then enter a link, email or phone number. An empty list shows the default ones.",
+      "addLink": "Add channel",
+      "removeLink": "Remove channel",
+      "icon": "Icon",
+      "link": "Link / email / phone"
     },
     "contact": {
       "address": "Address",
       "phone": "Phone",
       "fax": "Fax",
       "email": "Email",
-      "website": "Website"
+      "website": "Website",
+      "mapUrl": "Google Maps link",
+      "mapUrlHint": "Clicking the address on the website opens this link. Empty: the address is searched for.",
+      "mapEmbed": "Google Maps embed code",
+      "mapEmbedHint": "In Google Maps: Share → Embed a map → Copy HTML, then paste it here. Empty: the address is searched for."
     },
     "mail": {
       "sources": {
@@ -1191,7 +1195,7 @@
     "add": "Add a variety",
     "edit": "Edit variety",
     "empty": "You have not added any variety.",
-    "reviewHint": "A variety is saved as a draft. Submit it for review; only an approved variety appears on the website. Every change makes it a draft again, to be submitted again.",
+    "reviewHint": "A variety is saved as a draft. Send it for approval; once approved, you choose to show or hide it on the website. Every change makes it a draft again.",
     "submit": "Submit for review",
     "submitted": "Submitted, waiting for review.",
     "save": "Save",
@@ -1200,7 +1204,7 @@
     "approve": "Approve",
     "reject": "Reject",
     "unpublish": "Remove from website",
-    "approved": "Approved, the variety is on the website.",
+    "approved": "Approved. The variety is on the website once it is published.",
     "rejected": "Rejected.",
     "rejectReason": "Reason for rejection",
     "rejectPlaceholder": "Tell the member what to change (required to reject).",
@@ -1248,7 +1252,12 @@
       "invalidFile": "Only PDF files up to 5 MB."
     },
     "viewDocument": "View decision file",
-    "viewDetails": "View details"
+    "viewDetails": "View details",
+    "search": "Search by name, code or species",
+    "allStatuses": "All statuses",
+    "allCategories": "All categories",
+    "allForms": "All forms",
+    "allValidities": "All validities"
   },
   "branches": {
     "contact": "Contact",

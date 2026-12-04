@@ -1,25 +1,54 @@
 import Link from 'next/link';
 import { Icons } from '@/components/icons';
-import { formatCount } from '@/i18n/format';
+import { formatOptionalCount, interpolate } from '@/i18n/format';
 import { localePath } from '@/i18n/routes';
 import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
+import {
+  getExpiredTotal,
+  getHomeBranches,
+  getHomeMembers,
+  getProtectedTotal,
+  getRecognisedTotal,
+  getSelfDeclaredTotal
+} from '../server';
 import { buttonStyles, containerClass, focusRing, Responsive } from './primitives';
 import { SearchForm } from './search-form';
 
 const LOOKUP_TYPES = [
-  { id: 'recognised', count: 2006, route: 'varieties.recognised' },
-  { id: 'selfDeclared', count: 796, route: 'varieties.selfDeclared' },
-  { id: 'protected', count: 412, route: 'varieties.protected' },
-  { id: 'expired', count: 214, route: 'varieties.expired' }
+  { id: 'recognised', route: 'varieties.recognised' },
+  { id: 'selfDeclared', route: 'varieties.selfDeclared' },
+  { id: 'protected', route: 'varieties.protected' },
+  { id: 'expired', route: 'varieties.expired' }
 ] as const;
 
 const eyebrowClass = 'text-xs/[1.4] font-semibold tracking-[2px] uppercase';
 const titleClass = 'text-xl/[1.3] font-bold lg:text-[26px]/[1.3]';
 
 export async function LookupAndAbout() {
-  const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
-  const facts = Object.values(t.home.about.facts);
+  const [locale, t, recognised, selfDeclared, protectedTotal, expired, members, branches] =
+    await Promise.all([
+      getLocale(),
+      getDictionary(),
+      getRecognisedTotal(),
+      getSelfDeclaredTotal(),
+      getProtectedTotal(),
+      getExpiredTotal(),
+      getHomeMembers(),
+      getHomeBranches()
+    ]);
+  const counts = {
+    recognised,
+    selfDeclared,
+    protected: protectedTotal,
+    expired
+  };
+  // A figure that could not be read is left out rather than guessed.
+  const facts = [
+    t.home.about.facts.term,
+    members && interpolate(t.home.about.facts.members, { count: members.meta.total }),
+    branches && interpolate(t.home.about.facts.branches, { count: branches.length })
+  ].filter((fact) => typeof fact === 'string');
 
   return (
     <section className='py-8 lg:py-14'>
@@ -66,7 +95,7 @@ export async function LookupAndAbout() {
                     />
                   </span>
                   <span className='text-[13px]/[1.5] font-medium text-vsta-fg-700'>
-                    {formatCount(type.count, locale)}
+                    {formatOptionalCount(counts[type.id], locale)}
                   </span>
                   <Icons.chevronRight className='size-4 text-vsta-fg-400 max-lg:hidden' />
                 </Link>

@@ -2,7 +2,7 @@ import { Icons } from '@/components/icons';
 import { getSiteInfo } from '@/features/settings/server';
 import { getDictionary } from '@/i18n/server';
 import { cn } from '@/lib/utils';
-import { containerClass } from './primitives';
+import { containerClass, focusRing } from './primitives';
 import { ContactForm } from './contact-form';
 
 export async function ContactPage() {
@@ -35,14 +35,21 @@ export async function ContactPage() {
       <section
         className={cn(
           containerClass,
-          'grid gap-6 py-10 lg:grid-cols-[349px_minmax(0,1fr)] lg:py-10'
+          'grid items-start gap-6 py-10 lg:grid-cols-[349px_minmax(0,1fr)] lg:py-10'
         )}
       >
         <aside className='rounded-[6px] border border-vsta-bg-300 bg-vsta-bg-50 p-5'>
           <h2 className='mb-4 text-base font-bold text-vsta-fg-950'>{t.infoTitle}</h2>
           <div className='divide-y divide-vsta-bg-200'>
             <ContactRow icon={Icons.mapPin} label={t.address}>
-              {contact.address}
+              <a
+                href={contact.mapUrl}
+                target='_blank'
+                rel='noopener noreferrer'
+                className={cn('rounded-[4px] hover:underline', focusRing)}
+              >
+                {contact.address}
+              </a>
             </ContactRow>
             <ContactRow icon={Icons.phone} label={t.phone}>
               {contact.phone}
@@ -57,6 +64,25 @@ export async function ContactPage() {
               {contact.websiteLabel}
             </ContactRow>
           </div>
+          <iframe
+            src={contact.mapEmbedUrl}
+            title={t.mapTitle}
+            loading='lazy'
+            referrerPolicy='no-referrer-when-downgrade'
+            className='mt-4 h-64 w-full rounded-[6px] border border-vsta-bg-300'
+          />
+          <a
+            href={contact.mapUrl}
+            target='_blank'
+            rel='noopener noreferrer'
+            className={cn(
+              'mt-3 inline-flex items-center gap-1.5 rounded-[4px] text-sm font-medium text-vsta-primary-700 hover:underline',
+              focusRing
+            )}
+          >
+            <Icons.mapPin className='size-4' />
+            {t.openMap}
+          </a>
         </aside>
 
         <div className='rounded-[6px] border border-vsta-bg-300 bg-vsta-bg-50 p-6'>

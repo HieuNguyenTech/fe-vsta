@@ -9,7 +9,10 @@ function reveal(node: HTMLElement | null) {
   if (!node) return;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   node.focus({ preventScroll: true });
-  node.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+  node.scrollIntoView({
+    behavior: reduced ? 'auto' : 'smooth',
+    block: 'center'
+  });
 }
 
 /** Takes the place of the form once the application is sent. */

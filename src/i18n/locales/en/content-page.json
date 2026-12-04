@@ -63,8 +63,7 @@
       "pages": {
         "photos": "Pictures of activities, events and plant varieties.",
         "videos": "Videos and reports about the seed industry.",
-        "publications": "Proceedings, reports and other publications.",
-        "book": "The book marking 75 years of crop production in Vietnam."
+        "publications": "Proceedings, reports and other publications."
       }
     }
   },
@@ -107,6 +106,8 @@
   "publicationReadOnline": "Read online",
   "publicationDownloadPdf": "Download PDF",
   "publicationDownloadPdfLong": "Download the PDF",
+  "publicationReadBook": "Read the book online",
+  "publicationViewContents": "View contents",
   "publicationViewDetail": "View details",
   "publicationAboutEyebrow": "About",
   "publicationAbout": "About this publication",

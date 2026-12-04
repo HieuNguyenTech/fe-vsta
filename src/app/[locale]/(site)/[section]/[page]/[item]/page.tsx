@@ -2,8 +2,7 @@ import type { Metadata } from 'next';
 import { pickText } from '@/features/members/localized';
 import { notFound, redirect } from 'next/navigation';
 import { PublicationDetailPage } from '@/features/publications/components/public/publication-detail';
-import { findBookPublication } from '@/features/publications/book';
-import { getPublicPublication, getPublicPublications } from '@/features/publications/server';
+import { getPublicPublication } from '@/features/publications/server';
 import { LegalDocumentDetailPage } from '@/features/legal-documents/components/public/legal-document-detail';
 import { getPublicLegalDocument } from '@/features/legal-documents/server';
 import { ResearchDetailPage } from '@/features/research/components/public/research-detail';
@@ -35,12 +34,7 @@ async function findPublication(params: Props['params']) {
   const [{ section, page, item }, locale] = await Promise.all([params, getLocale()]);
   const library = getSectionRoute('library');
   if (section !== library.slug[locale] || page !== library.pages.publications[locale]) return null;
-  const publication = await getPublicPublication(item);
-  // The special publication is read on its own page.
-  if (publication && publication.id === (await findBook())?.id) {
-    redirect(localePath(locale, 'library.book'));
-  }
-  return publication;
+  return getPublicPublication(item);
 }
 
 /** The legal document of the address, under the library of legal documents. */
@@ -57,10 +51,6 @@ async function findResearchProject(params: Props['params']) {
   const science = getSectionRoute('science');
   if (section !== science.slug[locale] || page !== science.pages.projects[locale]) return null;
   return getPublicResearchProject(item);
-}
-
-async function findBook() {
-  return findBookPublication(await getPublicPublications());
 }
 
 async function findBranch(params: Props['params']) {

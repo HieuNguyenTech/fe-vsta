@@ -1,29 +1,47 @@
 import { Icons } from '@/components/icons';
-import { formatCount } from '@/i18n/format';
+import { formatOptionalCount } from '@/i18n/format';
 import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
+import {
+  getHomeLegalDocuments,
+  getHomeMembers,
+  getHomeResearchProjects,
+  getVarietyTotal
+} from '../server';
 import { containerClass, Eyebrow, Responsive } from './primitives';
 
 const STATS = [
-  { id: 'varieties', icon: Icons.sprout, value: 3428 },
-  { id: 'documents', icon: Icons.scale, value: 1264 },
-  { id: 'members', icon: Icons.building, value: 218 },
-  { id: 'projects', icon: Icons.flask, value: 86 }
+  { id: 'varieties', icon: Icons.sprout },
+  { id: 'documents', icon: Icons.scale },
+  { id: 'members', icon: Icons.building },
+  { id: 'projects', icon: Icons.flask }
 ] as const;
 
 export async function StatsStrip() {
-  const [locale, t] = await Promise.all([getLocale(), getDictionary()]);
+  const [locale, t, varieties, documents, members, projects] = await Promise.all([
+    getLocale(),
+    getDictionary(),
+    getVarietyTotal(),
+    getHomeLegalDocuments(),
+    getHomeMembers(),
+    getHomeResearchProjects()
+  ]);
+  const values = {
+    varieties,
+    documents: documents?.length,
+    members: members?.meta.total,
+    projects: projects?.length
+  };
 
   return (
-    <section id='thong-ke' className='scroll-mt-16 border-b border-vsta-bg-200 py-8 lg:py-10'>
+    <section id='thong-ke' className='scroll-mt-[74px] border-b border-vsta-bg-200 py-8 lg:py-10'>
       <div className={cn(containerClass, 'flex flex-col gap-4 lg:gap-6')}>
-        <div className='flex items-center justify-between gap-4'>
+        <div>
           <h2>
             <Eyebrow>
               <Responsive full={t.home.stats.heading} short={t.home.stats.shortHeading} />
             </Eyebrow>
           </h2>
-          <p className='text-[13px]/[1.5] text-vsta-fg-700 max-lg:hidden'>{t.home.stats.source}</p>
         </div>
         <ul className='grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6'>
           {STATS.map((stat) => (
@@ -35,7 +53,7 @@ export async function StatsStrip() {
                 <stat.icon className='size-5' />
               </span>
               <span className='text-[32px]/none font-bold text-vsta-primary-800'>
-                {formatCount(stat.value, locale)}
+                {formatOptionalCount(values[stat.id], locale)}
               </span>
               <span className='min-h-[45px] text-base/[1.4] font-bold text-vsta-fg-950'>
                 <Responsive

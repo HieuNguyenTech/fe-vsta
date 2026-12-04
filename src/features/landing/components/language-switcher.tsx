@@ -8,7 +8,10 @@ import { cn } from '@/lib/utils';
 import { useMenuPages } from './menu-pages-provider';
 import { focusRing } from './primitives';
 
-const NATIVE_NAMES: Record<Locale, string> = { vi: 'Tiếng Việt', en: 'English' };
+const NATIVE_NAMES: Record<Locale, string> = {
+  vi: 'Tiếng Việt',
+  en: 'English'
+};
 
 export function LanguageSwitcher({
   className,
