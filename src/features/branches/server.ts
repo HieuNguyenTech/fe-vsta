@@ -20,7 +20,7 @@ export type PublicBranchMember = {
   name: string;
   province?: string;
   activity?: { vi: string; en: string };
-  branch?: string;
+  branches?: string[];
   joinedYear?: number;
 };
 

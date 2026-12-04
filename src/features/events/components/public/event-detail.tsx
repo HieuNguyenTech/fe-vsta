@@ -164,12 +164,23 @@ export async function EventDetailPage({ event }: { event: EventDetail }) {
                     key={`${index}-${speaker.memberId}`}
                     className='flex flex-col items-center gap-2 rounded-[8px] border border-vsta-bg-300 bg-vsta-bg-50 px-3 py-4 text-center'
                   >
-                    <span
-                      aria-hidden
-                      className='flex size-11 items-center justify-center rounded-full bg-vsta-secondary-100 font-bold text-vsta-primary-800'
-                    >
-                      {speakerInitials(speaker.name)}
-                    </span>
+                    {speaker.avatarUrl ? (
+                      <Image
+                        src={speaker.avatarUrl}
+                        alt=''
+                        width={44}
+                        height={44}
+                        unoptimized
+                        className='size-11 rounded-full object-cover'
+                      />
+                    ) : (
+                      <span
+                        aria-hidden
+                        className='flex size-11 items-center justify-center rounded-full bg-vsta-secondary-100 font-bold text-vsta-primary-800'
+                      >
+                        {speakerInitials(speaker.name)}
+                      </span>
+                    )}
                     <span className='text-sm/[1.4] font-bold break-words text-vsta-fg-950'>
                       {speaker.name}
                     </span>

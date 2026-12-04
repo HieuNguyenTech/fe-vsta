@@ -220,10 +220,12 @@ function Candidates({ branch, onAdded }: { branch: Branch; onAdded: () => void }
                   onCheckedChange={(next) => toggle(member.id, next === true)}
                 />
                 <MemberSummary member={member} />
-                {member.branch && (
+                {Boolean(member.branches?.length) && (
                   <Badge variant='outline' className='max-w-40'>
                     <span className='truncate'>
-                      {interpolate(t.branches.currentBranch, { branch: member.branch })}
+                      {interpolate(t.branches.currentBranch, {
+                        branch: member.branches?.join(', ') ?? ''
+                      })}
                     </span>
                   </Badge>
                 )}

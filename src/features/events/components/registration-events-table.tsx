@@ -17,6 +17,7 @@ import {
   TableRow
 } from '@/components/ui/table';
 import { useDebounce } from '@/hooks/use-debounce';
+import { ContentLocaleTabs, pickText, useContentLocale } from '@/components/content-locale-tabs';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { formatCount, interpolate } from '@/i18n/format';
 import { cn } from '@/lib/utils';
@@ -68,16 +69,19 @@ export function RegistrationEventsTable() {
 
   return (
     <div className='flex flex-1 flex-col gap-4'>
-      <Input
-        type='search'
-        aria-label={t.registrations.searchEvents}
-        placeholder={t.registrations.searchEvents}
-        maxLength={MAX_SEARCH_LENGTH}
-        className='w-full sm:max-w-xs'
-        value={params.search}
-        // Another search has other pages: start from the first one.
-        onChange={(e) => void setParams({ search: e.target.value || null, page: 1 })}
-      />
+      <div className='flex flex-wrap items-center gap-2'>
+        <Input
+          type='search'
+          aria-label={t.registrations.searchEvents}
+          placeholder={t.registrations.searchEvents}
+          maxLength={MAX_SEARCH_LENGTH}
+          className='w-full sm:max-w-xs'
+          value={params.search}
+          // Another search has other pages: start from the first one.
+          onChange={(e) => void setParams({ search: e.target.value || null, page: 1 })}
+        />
+        <ContentLocaleTabs />
+      </div>
 
       {events.error ? (
         <p role='alert'>{events.error.message}</p>
@@ -141,7 +145,8 @@ function EventRows({
   onToggle: () => void;
 }) {
   const { locale, t } = useDashboardI18n();
-  const title = event.title[locale];
+  const [contentLocale] = useContentLocale();
+  const title = pickText(event.title, contentLocale);
   const panelId = `participants-${event.id}`;
   const taken = formatCount(event.registeredCount, locale);
 

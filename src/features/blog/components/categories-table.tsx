@@ -1,5 +1,6 @@
 'use client';
 
+import { ContentLocaleTabs, pickText, useContentLocale } from '@/components/content-locale-tabs';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
 import { useState } from 'react';
@@ -17,7 +18,6 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table';
-import { LOCALES } from '@/i18n/config';
 import { localePath } from '@/i18n/routes';
 import { blogCategoryMutations, blogCategoryQueries } from '../api/queries';
 import type { BlogCategory } from '../api/types';
@@ -31,29 +31,32 @@ export function CategoriesTable() {
   if (categories.error) return <p role='alert'>{categories.error.message}</p>;
 
   return (
-    <div className='overflow-x-auto rounded-lg border'>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className='w-20'>{t.common.order}</TableHead>
-            <TableHead>{t.categories.name}</TableHead>
-            <TableHead>{t.common.slug}</TableHead>
-            <TableHead className='w-24 text-right'>{t.common.actions}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {categories.data.length === 0 && (
+    <div className='flex flex-col gap-3'>
+      <ContentLocaleTabs />
+      <div className='overflow-x-auto rounded-lg border'>
+        <Table>
+          <TableHeader>
             <TableRow>
-              <TableCell colSpan={4} className='text-muted-foreground h-24 text-center'>
-                {t.categories.empty}
-              </TableCell>
+              <TableHead className='w-20'>{t.common.order}</TableHead>
+              <TableHead>{t.categories.name}</TableHead>
+              <TableHead>{t.common.slug}</TableHead>
+              <TableHead className='w-24 text-right'>{t.common.actions}</TableHead>
             </TableRow>
-          )}
-          {categories.data.map((category) => (
-            <CategoryRow key={category.id} category={category} />
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {categories.data.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={4} className='text-muted-foreground h-24 text-center'>
+                  {t.categories.empty}
+                </TableCell>
+              </TableRow>
+            )}
+            {categories.data.map((category) => (
+              <CategoryRow key={category.id} category={category} />
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }
@@ -62,10 +65,9 @@ function CategoryRow({ category }: { category: BlogCategory }) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const queryClient = useQueryClient();
-  const { locale, t } = useDashboardI18n();
-  // Content is shown in the dashboard's language first.
-  const other = locale === 'vi' ? 'en' : 'vi';
-  const name = category.name[locale];
+  const { t } = useDashboardI18n();
+  const [contentLocale] = useContentLocale();
+  const name = pickText(category.name, contentLocale);
   const deleteMutation = useMutation({
     ...blogCategoryMutations.delete(),
     onSuccess: () => toast.success(t.categories.deleted),
@@ -82,12 +84,11 @@ function CategoryRow({ category }: { category: BlogCategory }) {
       <TableCell>
         <div className='flex flex-col'>
           <span className='font-medium'>{name}</span>
-          <span className='text-muted-foreground text-xs'>{category.name[other]}</span>
         </div>
       </TableCell>
       <TableCell>
         <div className='text-muted-foreground flex flex-col text-xs'>
-          {LOCALES.map((locale) => {
+          {[contentLocale].map((locale) => {
             const path = `${localePath(locale, 'news')}/${category.slug[locale]}`;
             return (
               <a

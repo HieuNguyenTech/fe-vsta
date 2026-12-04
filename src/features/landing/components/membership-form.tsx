@@ -1,5 +1,6 @@
 'use client';
 
+import { revalidateLogic } from '@tanstack/react-form';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import Dropzone from 'react-dropzone';
@@ -53,7 +54,9 @@ export function MembershipForm() {
   const [hasRejectedFile, setHasRejectedFile] = useState(false);
   const form = useAppForm({
     defaultValues,
-    validators: { onSubmit: createMembershipSchema(t) },
+    // Validates on submit, then again on every change so errors stay accurate.
+    validationLogic: revalidateLogic(),
+    validators: { onDynamic: createMembershipSchema(t) },
     onSubmit: async ({ value }) => {
       const { agree, taxCode, ...details } = value;
       try {

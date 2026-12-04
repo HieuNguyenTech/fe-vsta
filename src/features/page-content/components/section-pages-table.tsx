@@ -12,7 +12,7 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table';
-import { LOCALES } from '@/i18n/config';
+import { ContentLocaleTabs, pickText, useContentLocale } from '@/components/content-locale-tabs';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
 import { localePath } from '@/i18n/routes';
@@ -25,22 +25,25 @@ export function SectionPagesTable({ pageKeys }: { pageKeys: readonly ContentPage
   const { t } = useDashboardI18n();
 
   return (
-    <div className='overflow-x-auto rounded-lg border'>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{t.pageContent.page}</TableHead>
-            <TableHead>{t.common.description}</TableHead>
-            <TableHead>{t.common.slug}</TableHead>
-            <TableHead className='w-24 text-right'>{t.common.actions}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {pageKeys.map((key) => (
-            <PageRow key={key} pageKey={key} />
-          ))}
-        </TableBody>
-      </Table>
+    <div className='flex flex-col gap-3'>
+      <ContentLocaleTabs />
+      <div className='overflow-x-auto rounded-lg border'>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t.pageContent.page}</TableHead>
+              <TableHead>{t.common.description}</TableHead>
+              <TableHead>{t.common.slug}</TableHead>
+              <TableHead className='w-24 text-right'>{t.common.actions}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {pageKeys.map((key) => (
+              <PageRow key={key} pageKey={key} />
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }
@@ -48,14 +51,15 @@ export function SectionPagesTable({ pageKeys }: { pageKeys: readonly ContentPage
 function PageRow({ pageKey }: { pageKey: ContentPageKey }) {
   const [editOpen, setEditOpen] = useState(false);
   const page = useQuery(pageContentQueries.detail(pageKey));
-  const { locale, t } = useDashboardI18n();
+  const { t } = useDashboardI18n();
+  const [contentLocale] = useContentLocale();
   const name = t.pageContent.names[pageKey];
 
   function summary() {
     if (page.isPending) return '…';
     if (page.isError) return page.error.message;
     if (!page.data.updatedAt) return t.pageContent.notWritten;
-    return page.data.description[locale] || t.introduction.noDescription;
+    return pickText(page.data.description, contentLocale) || t.introduction.noDescription;
   }
 
   return (
@@ -71,9 +75,7 @@ function PageRow({ pageKey }: { pageKey: ContentPageKey }) {
       </TableCell>
       <TableCell>
         <div className='text-muted-foreground flex flex-col text-xs'>
-          {LOCALES.map((item) => (
-            <span key={item}>{localePath(item, pageKey)}</span>
-          ))}
+          <span>{localePath(contentLocale, pageKey)}</span>
         </div>
       </TableCell>
       <TableCell className='text-right'>

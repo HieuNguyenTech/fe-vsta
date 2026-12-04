@@ -122,7 +122,11 @@ export async function MemberProfilePage({
             <div className='flex min-w-0 flex-1 flex-col gap-2'>
               <div className='flex flex-wrap gap-2'>
                 <Badge variant='valid'>{t.official}</Badge>
-                {member.branch && <Badge variant='valid'>{member.branch}</Badge>}
+                {member.branches?.map((name) => (
+                  <Badge key={name} variant='valid'>
+                    {name}
+                  </Badge>
+                ))}
                 {member.joinedYear && (
                   <Badge variant='dark'>
                     {interpolate(t.memberSince, { year: member.joinedYear })}

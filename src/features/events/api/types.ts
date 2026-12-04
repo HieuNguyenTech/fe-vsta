@@ -1,3 +1,4 @@
+import type { RecordApproval } from '@/features/approvals/api/types';
 import type { LocalizedText } from '@/features/blog/api/types';
 
 export type { LocalizedText };
@@ -10,18 +11,17 @@ export type AgendaItem = {
   title: LocalizedText;
 };
 
-/** A member who speaks, with the name and organisation shown on the event. */
+/** Someone who speaks, with the name and organisation shown on the event. */
 export type Speaker = {
-  memberId: string;
+  /** Only for a speaker who was copied from a member. */
+  memberId?: string;
   name: string;
   organization: LocalizedText;
+  avatarUrl?: string;
 };
 
-/** A member that can be picked as a speaker. */
-export type SpeakerOption = Speaker & { applicantType: 'organization' | 'individual' };
-
 /** An event in a list, without its content. */
-export type EventSummary = {
+export type EventSummary = RecordApproval & {
   id: string;
   status: EventStatus;
   title: LocalizedText;

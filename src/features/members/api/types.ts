@@ -59,7 +59,7 @@ export type DirectoryMember = {
   name: string;
   province?: string;
   activity?: LocalizedText;
-  branch?: string;
+  branches?: string[];
   /** The fields below are shown when the backend sends them. */
   joinedYear?: number;
   taxCode?: string;
@@ -75,7 +75,7 @@ export type PublicProfile = {
   taxCode?: string;
   province?: string;
   introduction?: string;
-  branch?: string;
+  branches?: string[];
   joinedYear?: number;
   profile: MemberProfile;
   /** Other members of the same branch. */
@@ -104,7 +104,7 @@ export type Member = {
   invitationStatus?: InvitationStatus;
   invitationSentAt?: string;
   /** Set by the office, like `joinedYear`. */
-  branch?: string;
+  branches?: string[];
   joinedYear?: number;
   createdAt: string;
   updatedAt: string;
@@ -121,7 +121,7 @@ export type MemberFilters = {
 export type MemberChanges = {
   status?: MemberStatus;
   note?: string;
-  branch?: string;
+  branches?: string[];
   /** `null` goes back to the year of the approval. */
   joinedYear?: number | null;
 };

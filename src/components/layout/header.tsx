@@ -1,3 +1,4 @@
+import { ApprovalCenter } from '@/features/approvals/components/approval-center';
 import { Separator } from '../ui/separator';
 import { Breadcrumbs } from '../breadcrumbs';
 import SearchInput from '../search-input';
@@ -19,6 +20,7 @@ export default function Header() {
 
       <div className='flex shrink-0 items-center gap-1'>
         <SearchInput />
+        <ApprovalCenter />
         <DashboardLanguageSwitcher />
         <ThemeModeToggle />
       </div>

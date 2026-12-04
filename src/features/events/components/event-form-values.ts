@@ -22,7 +22,12 @@ export function eventFormDefaults(event?: EventDetail): EventFormState {
     organizer: event?.organizer ?? emptyText(),
     fee: event?.fee ?? emptyText(),
     agenda: event?.agenda ?? [],
-    speakers: event?.speakers ?? [],
+    speakers: (event?.speakers ?? []).map((speaker) => ({
+      ...speaker,
+      avatarUrl: speaker.avatarUrl ?? '',
+      // Always a list, so the uploader never keeps a picture of its own when rows move.
+      avatarFile: [] as File[]
+    })),
     registrationEnabled: event?.registrationEnabled ?? false,
     registrationNote: event?.registrationNote ?? emptyText(),
     registrationDeadline: event?.registrationDeadline ?? '',

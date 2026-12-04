@@ -6,15 +6,8 @@ import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { AlertModal } from '@/components/modal/alert-modal';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '@/components/ui/select';
 import {
   Sheet,
   SheetContent,
@@ -93,20 +86,21 @@ function MemberDetail({
   const canManage = can(PERMISSIONS.memberManage);
   const queryClient = useQueryClient();
   const [note, setNote] = useState(member.note ?? '');
-  const [branch, setBranch] = useState(member.branch ?? '');
+  const [chosen, setChosen] = useState(member.branches ?? []);
   const [joinedYear, setJoinedYear] = useState(member.joinedYear?.toString() ?? '');
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const branches = useQuery({
     ...branchQueries.list(),
     enabled: canManage && isMember
   });
-  // The saved one stays a choice while the list loads.
-  const branchNames = new Set(branches.data?.map((item) => item.name));
-  if (member.branch) branchNames.add(member.branch);
-  const branchItems = [
-    { value: null, label: t.common.none },
-    ...[...branchNames].map((name) => ({ value: name, label: name }))
-  ];
+  // The saved ones stay choices while the list loads.
+  const branchNames = new Set([
+    ...(member.branches ?? []),
+    ...(branches.data?.map((item) => item.name) ?? [])
+  ]);
+  const branchesChanged =
+    chosen.length !== (member.branches ?? []).length ||
+    chosen.some((name) => !member.branches?.includes(name));
 
   const settle = () => {
     setConfirmation(null);
@@ -251,28 +245,27 @@ function MemberDetail({
         {canManage && isMember && (
           <section className='grid gap-3 sm:grid-cols-[minmax(0,1fr)_130px]'>
             <div className='flex flex-col gap-2 text-sm font-medium'>
-              <span aria-hidden>{t.members.branch}</span>
-              <Select
-                items={branchItems}
-                value={branch || null}
-                onValueChange={(next) => setBranch(next ?? '')}
+              <span>{t.members.branch}</span>
+              <div
+                role='group'
+                aria-label={t.members.branch}
+                className='flex max-h-48 flex-col gap-2 overflow-y-auto rounded-md border p-3 font-normal'
               >
-                <SelectTrigger
-                  aria-label={t.members.branch}
-                  className='w-full px-3 font-normal data-[size=default]:h-11'
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {branchItems.map((item) => (
-                      <SelectItem key={item.value ?? ''} value={item.value}>
-                        {item.label}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
+                {branchNames.size === 0 && <span>{t.common.none}</span>}
+                {[...branchNames].map((name) => (
+                  <label key={name} className='flex items-center gap-2'>
+                    <Checkbox
+                      checked={chosen.includes(name)}
+                      onCheckedChange={(next) =>
+                        setChosen((names) =>
+                          next === true ? [...names, name] : names.filter((item) => item !== name)
+                        )
+                      }
+                    />
+                    {name}
+                  </label>
+                ))}
+              </div>
               {branches.error && (
                 <span role='alert' className='text-destructive font-normal'>
                   {branches.error.message}
@@ -294,16 +287,14 @@ function MemberDetail({
               size='sm'
               className='w-fit'
               disabled={
-                busy ||
-                (branch === (member.branch ?? '') &&
-                  joinedYear === (member.joinedYear?.toString() ?? ''))
+                busy || (!branchesChanged && joinedYear === (member.joinedYear?.toString() ?? ''))
               }
               onClick={() =>
                 update.mutate({
                   id: member.id,
                   changes: {
-                    // Only when changed, so that saving the year never moves the member.
-                    branch: branch === (member.branch ?? '') ? undefined : branch,
+                    // Only when changed, so that saving the year never changes the branches.
+                    branches: branchesChanged ? chosen : undefined,
                     joinedYear: joinedYear ? Number(joinedYear) : null
                   }
                 })

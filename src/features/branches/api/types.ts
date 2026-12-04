@@ -58,8 +58,8 @@ export type BranchMember = {
   email: string;
   phone: string;
   province?: string;
-  /** The branch the member is in now. */
-  branch?: string;
+  /** The branches the member is in now. */
+  branches?: string[];
 };
 
 export type BranchMemberFilters = { page: number; limit: number; search?: string };

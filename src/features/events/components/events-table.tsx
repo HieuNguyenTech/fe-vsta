@@ -22,16 +22,19 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
-import { Spinner } from '@/components/ui/spinner';
-import { Switch } from '@/components/ui/switch';
+import {
+  RecordApprovalCell,
+  useRecordDecision
+} from '@/features/approvals/components/record-approval';
 import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
 import { useDataTable } from '@/hooks/use-data-table';
+import { VisibilityConfirm } from '@/features/approvals/components/visibility-confirm';
+import { ContentLocaleTabs, pickText, useContentLocale } from '@/components/content-locale-tabs';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
 import { ApiError } from '@/lib/api-client';
 import type { DataTableFeatures } from '@/lib/data-table-features';
-import { cn } from '@/lib/utils';
 import { eventMutations, eventQueries } from '../api/queries';
 import type { EventStatus, EventSummary } from '../api/types';
 import { formatStart } from '../utils/format';
@@ -43,8 +46,7 @@ const MAX_PAGE_SIZE = 100;
 
 export function EventsTable() {
   const { locale, t } = useDashboardI18n();
-  // Content is shown in the dashboard's language first.
-  const other = locale === 'vi' ? 'en' : 'vi';
+  const [contentLocale] = useContentLocale();
   const [params, setParams] = useQueryStates({
     page: parseAsInteger.withDefault(1),
     perPage: parseAsInteger.withDefault(10),
@@ -106,7 +108,7 @@ export function EventsTable() {
       },
       {
         id: 'title',
-        accessorFn: (event) => event.title[locale],
+        accessorFn: (event) => pickText(event.title, contentLocale),
         header: t.events.event,
         meta: { label: t.events.event },
         size: 280,
@@ -116,22 +118,34 @@ export function EventsTable() {
             href={`/dashboard/events/${event.id}`}
             className='line-clamp-2 font-medium whitespace-normal hover:underline'
           >
-            {event.title[locale]}
+            {pickText(event.title, contentLocale)}
           </Link>
         )
       },
       {
+        id: 'approval',
+        accessorFn: (event) => event.approvalStatus,
+        header: t.approvals.approvalState,
+        meta: { label: t.approvals.approvalState },
+        size: 170,
+        cell: ({ row }) => <RecordApprovalCell record={row.original} />
+      },
+      {
         id: 'status',
         accessorFn: (event) => event.status,
-        header: t.common.status,
-        meta: { label: t.common.status },
+        header: t.approvals.publicState,
+        meta: { label: t.approvals.publicState },
         size: 170,
-        cell: ({ row }) => <EventStatusSwitch event={row.original} />
+        cell: ({ row }) => (
+          <Badge variant={row.original.status === 'published' ? 'default' : 'outline'}>
+            {t.events.status[row.original.status]}
+          </Badge>
+        )
       },
       textColumn('startAt', t.events.startAt, 180, (event) => formatStart(event.startAt, locale)),
       textColumn('endAt', t.events.endAt, 180, (event) => formatStart(event.endAt, locale)),
-      textColumn('venue', t.events.venue, 240, (event) => event.venue[locale]),
-      textColumn('city', t.events.city, 150, (event) => event.city[locale]),
+      textColumn('venue', t.events.venue, 240, (event) => pickText(event.venue, contentLocale)),
+      textColumn('city', t.events.city, 150, (event) => pickText(event.city, contentLocale)),
       {
         id: 'registration',
         accessorFn: (event) => event.registrationOpen,
@@ -146,8 +160,9 @@ export function EventsTable() {
           </Badge>
         )
       },
-      textColumn('description', t.events.summary, 300, (event) => event.description[locale]),
-      textColumn('translatedTitle', t.events.translatedTitle, 260, (event) => event.title[other]),
+      textColumn('description', t.events.summary, 300, (event) =>
+        pickText(event.description, contentLocale)
+      ),
       textColumn('createdAt', t.events.createdAt, 180, (event) =>
         formatStart(event.createdAt, locale)
       ),
@@ -161,7 +176,7 @@ export function EventsTable() {
         cell: ({ row }) => <EventActions event={row.original} />
       }
     ];
-  }, [locale, other, t]);
+  }, [contentLocale, locale, t]);
 
   const { table } = useDataTable({
     data: events.data?.data ?? [],
@@ -194,47 +209,17 @@ export function EventsTable() {
             void setParams({ status: value === ALL ? null : (value as EventStatus), page: 1 })
           }
         />
+        <ContentLocaleTabs />
         <DataTableViewOptions table={table} />
       </div>
       {events.error ? (
         <p role='alert'>{events.error.message}</p>
       ) : !events.data ? (
-        <DataTableSkeleton columnCount={8} rowCount={10} filterCount={0} />
+        <DataTableSkeleton columnCount={9} rowCount={10} filterCount={0} />
       ) : (
-        <DataTable table={table} />
+        // Its rows are memoized: another language needs them drawn again.
+        <DataTable key={contentLocale} table={table} />
       )}
-    </div>
-  );
-}
-
-/** Publishes the event when switched on, and moves it back to draft when switched off. */
-function EventStatusSwitch({ event }: { event: EventSummary }) {
-  const queryClient = useQueryClient();
-  const { locale, t } = useDashboardI18n();
-  const statusMutation = useMutation({
-    ...eventMutations.setStatus(),
-    onSuccess: (_, { status }) =>
-      toast.success(status === 'published' ? t.events.published : t.events.unpublished),
-    onError: (error) => toast.error(error.message),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: eventQueries.all() })
-  });
-  // Shows the requested status while saving; a failure falls back to the saved one.
-  const status = statusMutation.isPending ? statusMutation.variables.status : event.status;
-
-  return (
-    <div className='flex items-center gap-2'>
-      <Switch
-        aria-label={`${t.events.publish}: ${event.title[locale]}`}
-        checked={status === 'published'}
-        disabled={statusMutation.isPending}
-        onCheckedChange={(checked) =>
-          statusMutation.mutate({ id: event.id, status: checked ? 'published' : 'draft' })
-        }
-      />
-      <span className={cn('text-sm', status === 'draft' && 'text-muted-foreground')}>
-        {t.events.status[status]}
-      </span>
-      {statusMutation.isPending && <Spinner />}
     </div>
   );
 }
@@ -243,8 +228,22 @@ function EventActions({ event }: { event: EventSummary }) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const queryClient = useQueryClient();
   const { can } = useAuth();
-  const { locale, t } = useDashboardI18n();
-  const title = event.title[locale];
+  const { t } = useDashboardI18n();
+  const [contentLocale] = useContentLocale();
+  const title = pickText(event.title, contentLocale);
+  const decision = useRecordDecision(event);
+  const [toggleOpen, setToggleOpen] = useState(false);
+  const isPublished = event.status === 'published';
+  const statusMutation = useMutation({
+    ...eventMutations.setStatus(),
+    onSuccess: (_, { status }) =>
+      toast.success(status === 'published' ? t.events.published : t.events.unpublished),
+    onError: (error) => toast.error(error.message),
+    onSettled: () => {
+      setToggleOpen(false);
+      return queryClient.invalidateQueries({ queryKey: eventQueries.all() });
+    }
+  });
   const deleteMutation = useMutation({
     ...eventMutations.delete(),
     onSuccess: () => toast.success(t.events.deleted),
@@ -273,6 +272,15 @@ function EventActions({ event }: { event: EventSummary }) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end' className='w-52'>
           <DropdownMenuGroup>
+            {decision.items}
+            <DropdownMenuItem onClick={() => setToggleOpen(true)}>
+              {isPublished ? (
+                <Icons.eyeOff aria-hidden className='mr-2 h-4 w-4' />
+              ) : (
+                <Icons.eye aria-hidden className='mr-2 h-4 w-4' />
+              )}
+              {isPublished ? t.approvals.hide : t.approvals.show}
+            </DropdownMenuItem>
             {can(PERMISSIONS.eventRegistrationRead) && (
               <DropdownMenuItem
                 render={
@@ -301,6 +309,17 @@ function EventActions({ event }: { event: EventSummary }) {
           </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
+      {decision.dialog}
+      <VisibilityConfirm
+        open={toggleOpen}
+        publishing={!isPublished}
+        name={title}
+        loading={statusMutation.isPending}
+        onClose={() => setToggleOpen(false)}
+        onConfirm={() =>
+          statusMutation.mutate({ id: event.id, status: isPublished ? 'draft' : 'published' })
+        }
+      />
       <AlertModal
         isOpen={deleteOpen}
         onClose={() => setDeleteOpen(false)}

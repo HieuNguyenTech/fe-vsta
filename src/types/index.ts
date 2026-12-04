@@ -20,6 +20,8 @@ export interface NavItem {
   isActive?: boolean;
   items?: NavItem[];
   access?: PermissionCheck;
+  /** A live count shown beside the item in the sidebar. */
+  badge?: 'pendingApprovals';
 }
 
 export interface NavGroup {

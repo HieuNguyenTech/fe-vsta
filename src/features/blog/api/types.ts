@@ -1,3 +1,4 @@
+import type { RecordApproval } from '@/features/approvals/api/types';
 import type { Locale } from '@/i18n/config';
 
 export type LocalizedText = Record<Locale, string>;
@@ -16,7 +17,7 @@ export type BlogCategory = {
 export type BlogCategoryPayload = Omit<BlogCategory, 'id'>;
 
 /** A post in a list, without its content. */
-export type BlogPostSummary = {
+export type BlogPostSummary = RecordApproval & {
   id: string;
   categoryId: string;
   status: BlogPostStatus;

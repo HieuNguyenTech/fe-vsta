@@ -13,7 +13,7 @@ export type OwnProfile = {
   province?: string;
   field?: MemberField;
   introduction?: string;
-  branch?: string;
+  branches?: string[];
   joinedYear?: number;
   profile: MemberProfile;
 };

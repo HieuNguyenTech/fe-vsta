@@ -277,7 +277,7 @@ function Account({ member }: { member: Profile }) {
     [t.members.phone, member.phone],
     [t.members.province, member.province],
     [t.members.field, member.field && t.members.fields[member.field]],
-    [t.members.branch, member.branch],
+    [t.members.branch, member.branches?.join(', ')],
     [t.members.joinedYear, member.joinedYear]
   ];
 

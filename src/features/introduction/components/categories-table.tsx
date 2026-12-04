@@ -1,5 +1,6 @@
 'use client';
 
+import { ContentLocaleTabs, pickText, useContentLocale } from '@/components/content-locale-tabs';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
 import { useState, type DragEvent } from 'react';
@@ -19,7 +20,6 @@ import {
 } from '@/components/ui/table';
 import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
-import { LOCALES } from '@/i18n/config';
 import { cn } from '@/lib/utils';
 import { introductionMutations, introductionQueries } from '../api/queries';
 import type { IntroductionCategory, LocalizedText } from '../api/types';
@@ -64,54 +64,57 @@ export function CategoriesTable() {
   }
 
   return (
-    <div className='overflow-x-auto rounded-lg border'>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className='w-20'>{t.common.order}</TableHead>
-            <TableHead>{t.categories.name}</TableHead>
-            <TableHead>{t.common.description}</TableHead>
-            <TableHead>{t.common.slug}</TableHead>
-            <TableHead className='w-24 text-right'>{t.common.actions}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {categories.length === 0 && (
+    <div className='flex flex-col gap-3'>
+      <ContentLocaleTabs />
+      <div className='overflow-x-auto rounded-lg border'>
+        <Table>
+          <TableHeader>
             <TableRow>
-              <TableCell colSpan={5} className='text-muted-foreground h-24 text-center'>
-                {t.categories.empty}
-              </TableCell>
+              <TableHead className='w-20'>{t.common.order}</TableHead>
+              <TableHead>{t.categories.name}</TableHead>
+              <TableHead>{t.common.description}</TableHead>
+              <TableHead>{t.common.slug}</TableHead>
+              <TableHead className='w-24 text-right'>{t.common.actions}</TableHead>
             </TableRow>
-          )}
-          {categories.map((category, index) => (
-            <CategoryRow
-              key={category.id}
-              category={category}
-              position={reorderMutation.isPending ? index + 1 : category.order + 1}
-              parentSlug={slug}
-              canReorder={canReorder}
-              isSaving={reorderMutation.isPending}
-              isDragged={draggedId === category.id}
-              isDropTarget={overId === category.id && draggedId !== category.id}
-              onDragStart={() => setDraggedId(category.id)}
-              onDragOver={(event) => {
-                // Anything else being dragged, such as text in the editor, is left alone.
-                if (!draggedId) return;
-                event.preventDefault();
-                setOverId(category.id);
-              }}
-              onDrop={(event) => {
-                if (!draggedId) return;
-                event.preventDefault();
-                move(draggedId, index);
-                endDrag();
-              }}
-              onDragEnd={endDrag}
-              onStep={(step) => move(category.id, index + step)}
-            />
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {categories.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={5} className='text-muted-foreground h-24 text-center'>
+                  {t.categories.empty}
+                </TableCell>
+              </TableRow>
+            )}
+            {categories.map((category, index) => (
+              <CategoryRow
+                key={category.id}
+                category={category}
+                position={reorderMutation.isPending ? index + 1 : category.order + 1}
+                parentSlug={slug}
+                canReorder={canReorder}
+                isSaving={reorderMutation.isPending}
+                isDragged={draggedId === category.id}
+                isDropTarget={overId === category.id && draggedId !== category.id}
+                onDragStart={() => setDraggedId(category.id)}
+                onDragOver={(event) => {
+                  // Anything else being dragged, such as text in the editor, is left alone.
+                  if (!draggedId) return;
+                  event.preventDefault();
+                  setOverId(category.id);
+                }}
+                onDrop={(event) => {
+                  if (!draggedId) return;
+                  event.preventDefault();
+                  move(draggedId, index);
+                  endDrag();
+                }}
+                onDragEnd={endDrag}
+                onStep={(step) => move(category.id, index + step)}
+              />
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }
@@ -149,10 +152,10 @@ function CategoryRow({
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const queryClient = useQueryClient();
-  const { locale, t } = useDashboardI18n();
-  // Content is shown in the dashboard's language first.
-  const other = locale === 'vi' ? 'en' : 'vi';
-  const name = category.name[locale];
+  const { t } = useDashboardI18n();
+  const [contentLocale] = useContentLocale();
+  const name = pickText(category.name, contentLocale);
+  const description = pickText(category.description, contentLocale);
 
   const deleteMutation = useMutation({
     ...introductionMutations.delete(),
@@ -207,34 +210,23 @@ function CategoryRow({
       <TableCell>
         <div className='flex flex-col'>
           <span className='font-medium'>{name}</span>
-          <span className='text-muted-foreground text-xs'>{category.name[other]}</span>
         </div>
       </TableCell>
       <TableCell className='max-w-80 min-w-56 whitespace-normal'>
-        {category.description?.vi || category.description?.en ? (
-          <div className='flex flex-col gap-1 break-words'>
-            {/* The full text shows on hover; the row stays short. */}
-            <p className='line-clamp-2' title={category.description?.[locale]}>
-              {category.description?.[locale]}
-            </p>
-            <p
-              className='text-muted-foreground line-clamp-2 text-xs'
-              title={category.description?.[other]}
-            >
-              {category.description?.[other]}
-            </p>
-          </div>
+        {description ? (
+          // The full text shows on hover; the row stays short.
+          <p className='line-clamp-2 break-words' title={description}>
+            {description}
+          </p>
         ) : (
           <span className='text-muted-foreground text-xs'>{t.introduction.noDescription}</span>
         )}
       </TableCell>
       <TableCell>
         <div className='text-muted-foreground flex flex-col text-xs'>
-          {LOCALES.map((locale) => (
-            <span key={locale}>
-              /{locale}/{parentSlug[locale]}/{category.slug[locale]}
-            </span>
-          ))}
+          <span>
+            /{contentLocale}/{parentSlug[contentLocale]}/{category.slug[contentLocale]}
+          </span>
         </div>
       </TableCell>
       <TableCell className='text-right whitespace-nowrap'>
