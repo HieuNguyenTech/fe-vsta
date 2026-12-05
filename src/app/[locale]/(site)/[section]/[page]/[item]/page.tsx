@@ -13,9 +13,11 @@ import { getPublicBranch } from '@/features/branches/server';
 import { getPublicEvent } from '@/features/events/server';
 import { MemberProfilePage } from '@/features/members/components/public/member-profile';
 import { getMemberVarieties, getPublicProfile } from '@/features/members/server';
-import { LOCALE_TAGS, LOCALES } from '@/i18n/config';
+import { getSiteInfo } from '@/features/settings/server';
+import { LOCALES } from '@/i18n/config';
 import { EVENTS_PAGE_SLUG, eventsPath, getSectionRoute, localePath } from '@/i18n/routes';
 import { getLocale } from '@/i18n/server';
+import { shareMetadata } from '@/lib/seo';
 
 type Props = PageProps<'/[locale]/[section]/[page]/[item]'>;
 
@@ -89,77 +91,48 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = await findEvent(params);
   if (found) {
     const { locale, event } = found;
-    const title = event.title[locale];
-    const description = event.description[locale] || undefined;
-    const images = event.coverImageUrl ? [event.coverImageUrl] : undefined;
-
-    return {
-      title: { absolute: `${title} | VSTA` },
-      description,
-      alternates: {
-        canonical: eventsPath(locale, event.slug[locale]),
-        languages: Object.fromEntries(
-          LOCALES.map((item) => [item, eventsPath(item, event.slug[item])])
-        )
-      },
-      openGraph: {
-        title,
-        description,
-        url: eventsPath(locale, event.slug[locale]),
-        siteName: 'VSTA',
-        type: 'website',
-        locale: LOCALE_TAGS[locale].replace('-', '_'),
-        images
-      },
-      twitter: {
-        card: images ? 'summary_large_image' : 'summary',
-        title,
-        description,
-        images
-      }
-    };
+    return shareMetadata({
+      locale,
+      title: event.title[locale],
+      description: event.description[locale],
+      path: eventsPath(locale, event.slug[locale]),
+      languagePath: (item) => eventsPath(item, event.slug[item]),
+      image: event.coverImageUrl
+    });
   }
+
+  const [{ section, page, item }, locale] = await Promise.all([params, getLocale()]);
+  const path = `${localePath(locale)}/${section}/${page}/${item}`;
+  const share = async (title: string, description?: string, image?: string) =>
+    shareMetadata({
+      locale,
+      title,
+      description: description || (await getSiteInfo()).description,
+      path,
+      image
+    });
 
   const publication = await findPublication(params);
   if (publication) {
-    return {
-      title: { absolute: `${publication.title} | VSTA` },
-      description: publication.description || undefined,
-      openGraph: {
-        title: publication.title,
-        description: publication.description || undefined,
-        images: publication.coverUrl ? [publication.coverUrl] : undefined
-      }
-    };
+    return share(publication.title, publication.description, publication.coverUrl);
   }
 
   const legalDocument = await findLegalDocument(params);
-  if (legalDocument) {
-    return {
-      title: { absolute: `${legalDocument.title} | VSTA` },
-      description: legalDocument.scope.slice(0, 200) || undefined
-    };
-  }
+  if (legalDocument) return share(legalDocument.title, legalDocument.scope);
 
   const researchProject = await findResearchProject(params);
   if (researchProject) {
-    const locale = await getLocale();
-    return {
-      title: { absolute: `${pickText(researchProject.title, locale)} | VSTA` },
-      description: pickText(researchProject.objective, locale).slice(0, 200) || undefined
-    };
+    return share(
+      pickText(researchProject.title, locale),
+      pickText(researchProject.objective, locale)
+    );
   }
 
-  const [member, locale] = await Promise.all([findMember(params), getLocale()]);
-  if (!member) {
-    const branch = await findBranch(params);
-    return branch ? { title: { absolute: `${branch.branch.name} | VSTA` } } : {};
-  }
+  const member = await findMember(params);
+  if (member) return share(member.name, pickText(member.profile.activity, locale));
 
-  return {
-    title: { absolute: `${member.name} | VSTA` },
-    description: pickText(member.profile.activity, locale) || undefined
-  };
+  const branch = await findBranch(params);
+  return branch ? share(branch.branch.name) : {};
 }
 
 export default async function ItemPage({ params, searchParams }: Props) {

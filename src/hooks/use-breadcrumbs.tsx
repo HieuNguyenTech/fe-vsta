@@ -19,6 +19,7 @@ const SEGMENT_LABELS: Record<string, Exclude<keyof DashboardDictionary['nav'], '
   contacts: 'contacts',
   introduction: 'introduction',
   banners: 'banners',
+  logos: 'logos',
   blog: 'blog',
   events: 'events',
   registrations: 'registrations',

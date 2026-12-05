@@ -33,7 +33,8 @@ import { RichContent } from '@/features/landing/components/rich-content';
 import { findSection } from '@/features/landing/constants/navigation';
 import { getContentPageKey } from '@/features/page-content/pages';
 import { getPublicPageContent } from '@/features/page-content/server';
-import { isLocale, LOCALE_TAGS, LOCALES, type Locale } from '@/i18n/config';
+import { getSiteInfo } from '@/features/settings/server';
+import { isLocale, LOCALES, type Locale } from '@/i18n/config';
 import {
   EVENTS_PAGE_SLUG,
   eventsPath,
@@ -42,6 +43,7 @@ import {
   SECTION_IDS
 } from '@/i18n/routes';
 import { getDictionary, getLocale } from '@/i18n/server';
+import { shareMetadata } from '@/lib/seo';
 
 export function generateStaticParams({ params }: { params: { locale: string } }) {
   const { locale } = params;
@@ -199,61 +201,53 @@ export async function generateMetadata({
 }: PageProps<'/[locale]/[section]/[page]'>): Promise<Metadata> {
   const found = await findPage(params);
   if (found) {
-    return {
-      title: { absolute: `${found.page.label} | VSTA` },
-      description: found.body?.description[found.locale] || undefined
-    };
+    const { locale, page, body } = found;
+    return shareMetadata({
+      locale,
+      title: page.label,
+      description: body?.description[locale] || (await getSiteInfo()).description,
+      path: page.href,
+      image: body?.coverImageUrl
+    });
   }
 
   const events = await findEventList(params);
-  if (events) return { title: { absolute: `${events.title} | VSTA` } };
+  if (events) {
+    const locale = await getLocale();
+    return shareMetadata({
+      locale,
+      title: events.title,
+      description: (await getSiteInfo()).description,
+      path: eventsPath(locale),
+      languagePath: (item) => eventsPath(item)
+    });
+  }
 
   const blog = await findBlogPage(params);
   if (!blog) return {};
   const { locale, category, post } = blog;
   if (category) {
     const path = (item: Locale) => `${localePath(item, 'news')}/${category.slug[item]}`;
-    return {
-      title: { absolute: `${category.name[locale]} | VSTA` },
-      description: category.description[locale] || undefined,
-      alternates: {
-        canonical: path(locale),
-        languages: Object.fromEntries(LOCALES.map((item) => [item, path(item)]))
-      }
-    };
+    return shareMetadata({
+      locale,
+      title: category.name[locale],
+      description: category.description[locale] || (await getSiteInfo()).description,
+      path: path(locale),
+      languagePath: path
+    });
   }
-  const title = post.seoTitle[locale] || post.title[locale];
-  const description = post.seoDescription[locale] || post.description[locale] || undefined;
-  const image = post.seoImageUrl || post.featuredImageUrl || post.coverImageUrl;
-  const keywords = post.seoKeywords[locale];
   const href = (item: Locale) => `${localePath(item, 'news')}/${post.slug[item]}`;
 
-  return {
-    title: { absolute: `${title} | VSTA` },
-    description,
-    keywords: keywords.length ? keywords : undefined,
-    alternates: {
-      canonical: href(locale),
-      languages: Object.fromEntries(LOCALES.map((item) => [item, href(item)]))
-    },
-    openGraph: {
-      title,
-      description,
-      url: href(locale),
-      siteName: 'VSTA',
-      type: 'article',
-      locale: LOCALE_TAGS[locale].replace('-', '_'),
-      publishedTime: post.createdAt,
-      modifiedTime: post.updatedAt,
-      images: image ? [image] : undefined
-    },
-    twitter: {
-      card: image ? 'summary_large_image' : 'summary',
-      title,
-      description,
-      images: image ? [image] : undefined
-    }
-  };
+  return shareMetadata({
+    locale,
+    title: post.seoTitle[locale] || post.title[locale],
+    description: post.seoDescription[locale] || post.description[locale],
+    path: href(locale),
+    languagePath: href,
+    image: post.seoImageUrl || post.featuredImageUrl || post.coverImageUrl,
+    keywords: post.seoKeywords[locale],
+    article: { publishedTime: post.createdAt, modifiedTime: post.updatedAt }
+  });
 }
 
 export default async function MenuItemPage({

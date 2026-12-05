@@ -131,7 +131,6 @@
   "members": {
     "eyebrow": "Hội viên",
     "title": "Doanh nghiệp đồng hành cùng Hiệp hội",
-    "description": "Thứ tự hiển thị được luân phiên mỗi lần tải trang nhằm bảo đảm cân bằng giữa các hội viên.",
     "list": "Danh sách hội viên",
     "summary": "{members} doanh nghiệp hội viên · {branches} chi hội",
     "empty": "Chưa có hội viên nào.",

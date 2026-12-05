@@ -7,8 +7,10 @@ import { containerClass } from '@/features/landing/components/primitives';
 import { findSection } from '@/features/landing/constants/navigation';
 import { getMenuPages } from '@/features/landing/menu-pages';
 import { isLocale } from '@/i18n/config';
-import { getSectionRoute, SECTION_IDS } from '@/i18n/routes';
+import { getSiteInfo } from '@/features/settings/server';
+import { getSectionRoute, localePath, SECTION_IDS } from '@/i18n/routes';
 import { getDictionary, getLocale } from '@/i18n/server';
+import { shareMetadata } from '@/lib/seo';
 import { cn } from '@/lib/utils';
 
 export const dynamicParams = false;
@@ -27,9 +29,16 @@ async function findBySlug(params: PageProps<'/[locale]/[section]'>['params']) {
 export async function generateMetadata({
   params
 }: PageProps<'/[locale]/[section]'>): Promise<Metadata> {
-  const section = await findBySlug(params);
+  const [section, locale] = await Promise.all([findBySlug(params), getLocale()]);
   if (!section) return {};
-  return { title: { absolute: `${section.mobileLabel ?? section.label} | VSTA` } };
+  const { description } = await getSiteInfo();
+  return shareMetadata({
+    locale,
+    title: section.mobileLabel ?? section.label,
+    description,
+    path: section.href,
+    languagePath: (item) => localePath(item, section.id)
+  });
 }
 
 export default async function SectionPage({

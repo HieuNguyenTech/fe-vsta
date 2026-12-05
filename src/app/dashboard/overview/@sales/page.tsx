@@ -1,7 +1,9 @@
-import { delay } from '@/constants/mock-api';
-import { RecentSales } from '@/features/overview/components/recent-sales';
+import { getDashboardReport } from '@/features/overview/api/server';
+import { RecentApplications } from '@/features/overview/components/recent-applications';
 
 export default async function Sales() {
-  await delay(3000);
-  return <RecentSales />;
+  const { members } = await getDashboardReport();
+  if (!members) return null;
+
+  return <RecentApplications items={members.recent} />;
 }

@@ -17,7 +17,7 @@ export const CONTENT_KINDS: Record<
     path: '/member-portal/blog-posts',
     approval: 'blog',
     pages: '/portal/blog',
-    officeFields: ['status', 'relatedPostIds']
+    officeFields: ['categoryId', 'status', 'relatedPostIds']
   },
   event: {
     path: '/member-portal/events',

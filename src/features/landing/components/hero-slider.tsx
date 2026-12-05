@@ -10,7 +10,7 @@ import { useI18n } from '@/i18n/provider';
 import { localePath } from '@/i18n/routes';
 import { cn } from '@/lib/utils';
 import { getBanners } from '@/features/banners/api/service';
-import type { Banner } from '@/features/banners/api/types';
+import type { Banner, BannerButton } from '@/features/banners/api/types';
 import { buttonStyles, focusRing, Responsive } from './primitives';
 
 const AUTOPLAY_MS = 5000;
@@ -93,12 +93,41 @@ export function HeroSlider({ initialBanners }: { initialBanners?: Banner[] }) {
     queryFn: getBanners,
     initialData: initialBanners
   });
+  const defaultSlide = ({ id, contentId, image, primary, secondary }: (typeof SLIDES)[number]) => {
+    const content = t.slides[contentId];
+    return {
+      id: id as string,
+      image: image as string,
+      label: content.label as string,
+      title: content.title as string,
+      description: content.description as string,
+      shortDescription: content.shortDescription as string,
+      primary: { text: content.primary as string, href: localePath(locale, primary) },
+      secondary: { text: content.secondary as string, href: localePath(locale, secondary) }
+    };
+  };
+  const button = (value?: BannerButton) => {
+    const text = value?.text[locale];
+    const href = value?.url[locale];
+    return text && href ? { text, href } : null;
+  };
   const slides = banners.data?.length
     ? banners.data.map((banner, index) => {
-        const fallback = SLIDES[index % SLIDES.length];
-        return { ...fallback, id: banner.id, image: banner.imageUrl };
+        const slide = { id: banner.id, image: banner.imageUrl };
+        const title = banner.title?.[locale];
+        // A banner without a title in this language keeps the built-in text.
+        if (!title) return { ...defaultSlide(SLIDES[index % SLIDES.length]), ...slide };
+        return {
+          ...slide,
+          label: banner.label[locale],
+          title,
+          description: banner.description[locale],
+          shortDescription: banner.description[locale],
+          primary: button(banner.primaryButton),
+          secondary: button(banner.secondaryButton)
+        };
       })
-    : SLIDES;
+    : SLIDES.map(defaultSlide);
 
   const go = (step: number) =>
     setActive((current) => (current + step + slides.length) % slides.length);
@@ -156,39 +185,44 @@ export function HeroSlider({ initialBanners }: { initialBanners?: Banner[] }) {
             <div className='absolute inset-0 bg-[linear-gradient(90deg,rgba(0,22,6,0.949)_0%,rgba(0,22,6,0.251)_100%)] max-lg:hidden' />
             <div className='absolute inset-0 bg-[linear-gradient(180deg,rgba(0,22,6,0.251)_0%,rgba(0,22,6,0.702)_45%,rgba(0,22,6,0.949)_100%)] lg:bg-[linear-gradient(180deg,rgba(0,22,6,0.302)_0%,rgba(0,22,6,0.749)_100%)]' />
             <div className='relative mx-auto flex h-full w-full max-w-[1392px] flex-col justify-end gap-4 px-4 pb-[120px] lg:justify-center lg:gap-6 lg:px-24 lg:pb-0'>
-              <p className='flex w-fit items-center gap-2 rounded-full border border-white/25 bg-[rgba(0,22,6,0.3)] px-3 py-1.5 lg:px-3.5'>
-                <span className='size-2 rounded-full bg-vsta-accent-500' />
-                <span className='text-xs/[1.4] font-semibold tracking-[2px] text-vsta-accent-400 uppercase'>
-                  {t.slides[slide.contentId].label}
-                </span>
-              </p>
+              {slide.label && (
+                <p className='flex w-fit items-center gap-2 rounded-full border border-white/25 bg-[rgba(0,22,6,0.3)] px-3 py-1.5 lg:px-3.5'>
+                  <span className='size-2 rounded-full bg-vsta-accent-500' />
+                  <span className='text-xs/[1.4] font-semibold tracking-[2px] text-vsta-accent-400 uppercase'>
+                    {slide.label}
+                  </span>
+                </p>
+              )}
               <h2 className='max-w-[760px] text-[30px]/[1.2] font-bold text-vsta-bg-50 lg:text-[46px]/[1.15] lg:whitespace-pre-line'>
-                {t.slides[slide.contentId].title}
+                {slide.title}
               </h2>
-              <p className='max-w-[640px] text-[15px]/[1.6] text-vsta-bg-200 lg:text-base/[1.6]'>
-                <Responsive
-                  full={t.slides[slide.contentId].description}
-                  short={t.slides[slide.contentId].shortDescription}
-                />
-              </p>
+              {slide.description && (
+                <p className='max-w-[640px] text-[15px]/[1.6] text-vsta-bg-200 lg:text-base/[1.6]'>
+                  <Responsive full={slide.description} short={slide.shortDescription} />
+                </p>
+              )}
               <div className='flex gap-3'>
-                <Link
-                  href={localePath(locale, slide.primary)}
-                  className={cn(buttonStyles({ variant: 'accent', size: 'lg' }), 'max-lg:w-full')}
-                >
-                  {t.slides[slide.contentId].primary}
-                  <Icons.arrowRight className='size-4' />
-                </Link>
-                <Link
-                  href={localePath(locale, slide.secondary)}
-                  className={cn(
-                    buttonStyles({ variant: 'outlineLight', size: 'lg' }),
-                    'max-lg:hidden'
-                  )}
-                >
-                  {t.slides[slide.contentId].secondary}
-                  <Icons.arrowRight className='size-4' />
-                </Link>
+                {slide.primary && (
+                  <Link
+                    href={slide.primary.href}
+                    className={cn(buttonStyles({ variant: 'accent', size: 'lg' }), 'max-lg:w-full')}
+                  >
+                    {slide.primary.text}
+                    <Icons.arrowRight className='size-4' />
+                  </Link>
+                )}
+                {slide.secondary && (
+                  <Link
+                    href={slide.secondary.href}
+                    className={cn(
+                      buttonStyles({ variant: 'outlineLight', size: 'lg' }),
+                      'max-lg:hidden'
+                    )}
+                  >
+                    {slide.secondary.text}
+                    <Icons.arrowRight className='size-4' />
+                  </Link>
+                )}
               </div>
             </div>
           </div>

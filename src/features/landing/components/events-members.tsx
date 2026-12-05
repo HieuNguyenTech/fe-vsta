@@ -59,8 +59,7 @@ export async function EventsMembers() {
           <SectionHeading
             eyebrow={t.home.members.eyebrow}
             title={t.home.members.title}
-            description={t.home.members.description}
-            showDescriptionOnMobile
+            centerLink
             linkLabel={t.home.members.list}
             linkHref={localePath(locale, 'members.directory')}
           />

@@ -63,6 +63,13 @@ export const getNavGroups = (t: DashboardDictionary['nav']): NavGroup[] => [
         access: { permission: PERMISSIONS.associationManage }
       },
       {
+        title: t.logos,
+        url: '/dashboard/logos',
+        icon: 'media',
+        items: [],
+        access: { permission: PERMISSIONS.associationManage }
+      },
+      {
         title: t.legalDocuments,
         url: '/dashboard/legal-documents',
         icon: 'archive',
