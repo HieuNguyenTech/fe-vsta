@@ -64,12 +64,16 @@ export async function LookupAndAbout() {
         >
           <p className={cn(eyebrowClass, 'text-vsta-primary-700')}>{t.home.lookup.eyebrow}</p>
           <h2 className={cn(titleClass, 'text-vsta-fg-950')}>{t.home.lookup.title}</h2>
-          <SearchForm className='flex flex-col gap-4 sm:flex-row sm:gap-2'>
+          <SearchForm
+            action={localePath(locale, 'varieties.byName')}
+            className='flex flex-col gap-4 sm:flex-row sm:gap-2'
+          >
             <label className='flex h-10 min-w-0 shrink-0 items-center gap-2 rounded-[6px] border border-vsta-bg-300 bg-vsta-bg-100 px-3 focus-within:border-vsta-primary-500 focus-within:bg-vsta-bg-50 sm:flex-1'>
               <Icons.search className='size-4 shrink-0 text-vsta-fg-500' />
               <input
                 type='search'
-                name='giong'
+                name='search'
+                maxLength={100}
                 aria-label={t.home.lookup.inputLabel}
                 placeholder={t.home.lookup.placeholder}
                 className='min-w-0 flex-1 bg-transparent text-sm text-vsta-fg-950 outline-none placeholder:text-vsta-fg-600'

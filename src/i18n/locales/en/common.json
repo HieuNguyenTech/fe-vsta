@@ -1,7 +1,6 @@
 {
   "viewAll": "View all",
   "search": "Search",
-  "searchPending": "Search is not available yet.",
   "signIn": "Sign in",
   "joinMember": "Become a member",
   "language": "Language",
@@ -15,6 +14,38 @@
     "searchPlaceholder": "Search varieties, documents, news...",
     "searchSubmit": "Search",
     "mainMenu": "Main menu"
+  },
+  "searchPage": {
+    "title": "Search",
+    "inputLabel": "Search terms",
+    "submit": "Search",
+    "prompt": "Enter a keyword to search varieties, documents, news, events, members, research projects and publications.",
+    "summary": "{count} results for “{query}”",
+    "empty": "No results for “{query}”.",
+    "failed": "The results of this part could not be loaded. Please try again.",
+    "viewAll": "View all {count} results",
+    "count": "{count} results",
+    "scope": "Search scope",
+    "all": "All",
+    "action": "Search",
+    "viewAllIn": "View all {count} results in {group}",
+    "footer": "Press Enter to see all results · Esc to close",
+    "popular": "Popular searches",
+    "recent": "Recent searches",
+    "popularTerms": ["Salt-tolerant rice","Hybrid maize","Law on Crop Production","Self-declared circulation","Seed fair 2027"],
+    "loading": "Searching...",
+    "openPage": "See all results for “{query}”",
+    "close": "Close",
+    "back": "All results",
+    "groups": {
+      "varieties": "Varieties",
+      "news": "News",
+      "events": "Events",
+      "legal": "Legal documents",
+      "members": "Members",
+      "research": "Research projects",
+      "publications": "Publications"
+    }
   },
   "mobileNav": {
     "title": "Menu",

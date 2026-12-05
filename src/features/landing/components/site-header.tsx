@@ -15,7 +15,7 @@ import { LanguageSwitcher } from './language-switcher';
 import { Logo } from './logo';
 import { MobileNav } from './mobile-nav';
 import { buttonStyles, containerClass, focusRing } from './primitives';
-import { SearchForm } from './search-form';
+import { SearchDialog } from '@/features/search/components/search-dialog';
 
 const menuItemClass =
   'relative flex h-[52px] cursor-pointer items-center gap-1 px-3 text-sm/[1.4] font-medium whitespace-nowrap outline-none transition-colors hover:bg-vsta-primary-900 hover:text-vsta-accent-400 focus-visible:bg-vsta-primary-900 focus-visible:text-vsta-accent-400';
@@ -101,23 +101,29 @@ export function SiteHeader() {
       <header className='border-b border-vsta-bg-300 bg-vsta-bg-50 max-lg:hidden'>
         <div className={cn(containerClass, 'flex h-[89px] items-center justify-between gap-6')}>
           <Logo />
-          <SearchForm className='flex h-11 max-w-[400px] min-w-0 flex-1 items-center gap-2 rounded-full border-[1.5px] border-vsta-primary-400 bg-vsta-bg-100 pr-1 pl-4 focus-within:ring-2 focus-within:ring-vsta-primary-400/40'>
-            <Icons.search className='size-4 shrink-0 text-vsta-fg-600' />
-            <input
-              type='search'
-              name='q'
-              aria-label={t.common.search}
-              placeholder={t.common.header.searchPlaceholder}
-              className='min-w-0 flex-1 bg-transparent text-sm text-vsta-fg-950 outline-none placeholder:text-vsta-fg-600'
-            />
-            <button
-              type='submit'
-              className={cn(buttonStyles({ variant: 'accent' }), 'h-9 gap-1.5 rounded-full')}
-            >
-              <Icons.database className='size-4' />
-              {t.common.header.searchSubmit}
-            </button>
-          </SearchForm>
+          <SearchDialog
+            trigger={
+              <button
+                type='button'
+                aria-label={t.common.search}
+                className={cn(
+                  'flex h-11 max-w-[400px] min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-vsta-primary-400 bg-vsta-bg-100 pr-1 pl-4',
+                  focusRing
+                )}
+              >
+                <Icons.search className='size-4 shrink-0 text-vsta-fg-600' />
+                <span className='min-w-0 flex-1 truncate text-sm text-vsta-fg-600'>
+                  {t.common.header.searchPlaceholder}
+                </span>
+                <span
+                  className={cn(buttonStyles({ variant: 'accent' }), 'h-9 gap-1.5 rounded-full')}
+                >
+                  <Icons.database className='size-4' />
+                  {t.common.header.searchSubmit}
+                </span>
+              </button>
+            }
+          />
           <div className='flex shrink-0 items-center gap-4'>
             <LanguageSwitcher
               className='border-vsta-bg-400'

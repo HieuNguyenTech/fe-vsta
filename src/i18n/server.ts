@@ -12,6 +12,11 @@ export const getLocale = cache(async (): Promise<Locale> => {
   return isLocale(value) ? value : DEFAULT_LOCALE;
 });
 
+/** For code that is told the language, such as a route handler. */
+export function dictionaryOf(locale: Locale) {
+  return DICTIONARIES[locale];
+}
+
 /** For Server Components. Client Components use `useI18n`. */
 export async function getDictionary() {
   return DICTIONARIES[await getLocale()];

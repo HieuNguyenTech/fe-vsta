@@ -36,11 +36,14 @@ export async function getPublishedPosts(query: {
   page: number;
   categoryId?: string;
   tag?: string;
+  search?: string;
+  limit?: number;
 }) {
   const params = new URLSearchParams({
     page: String(query.page),
-    limit: String(POSTS_PER_PAGE)
+    limit: String(query.limit ?? POSTS_PER_PAGE)
   });
+  if (query.search) params.set('search', query.search);
   if (query.categoryId) params.set('categoryId', query.categoryId);
   if (query.tag) params.set('tag', query.tag);
   const response = await read(`/blog/posts?${params}`);

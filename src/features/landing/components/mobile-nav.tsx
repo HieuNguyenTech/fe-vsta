@@ -5,6 +5,7 @@ import { Dialog } from '@base-ui/react/dialog';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Icons } from '@/components/icons';
+import { SearchDialog } from '@/features/search/components/search-dialog';
 import { useI18n } from '@/i18n/provider';
 import { localePath } from '@/i18n/routes';
 import { cn } from '@/lib/utils';
@@ -35,16 +36,20 @@ export function MobileNav() {
       <header className={cn(barClass, 'sticky top-0 z-40 lg:hidden')}>
         <Logo />
         <div className='flex shrink-0 gap-2'>
-          <Link
-            href={localePath(locale, 'varieties')}
-            aria-label={t.common.search}
-            className={cn(
-              'flex size-10 items-center justify-center rounded-full bg-vsta-bg-100 text-vsta-fg-700',
-              focusRing
-            )}
-          >
-            <Icons.search className='size-5' />
-          </Link>
+          <SearchDialog
+            trigger={
+              <button
+                type='button'
+                aria-label={t.common.search}
+                className={cn(
+                  'flex size-10 items-center justify-center rounded-full bg-vsta-bg-100 text-vsta-fg-700',
+                  focusRing
+                )}
+              >
+                <Icons.search className='size-5' />
+              </button>
+            }
+          />
           <Dialog.Trigger aria-label={t.common.mobileNav.open} className={menuButtonClass}>
             <Icons.menu className='size-5' />
           </Dialog.Trigger>
