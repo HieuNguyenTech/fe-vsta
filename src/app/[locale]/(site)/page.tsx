@@ -12,8 +12,9 @@ import { ScienceLibrary } from '@/features/landing/components/science-library';
 import { StatsStrip } from '@/features/landing/components/stats-strip';
 import { getHomeBanners, getHomeLogos } from '@/features/landing/server';
 import { getSiteInfo } from '@/features/settings/server';
-import { LOCALE_TAGS } from '@/i18n/config';
+import { localePath } from '@/i18n/routes';
 import { getDictionary, getLocale } from '@/i18n/server';
+import { shareMetadata } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
   const [locale, t, { description }] = await Promise.all([
@@ -21,20 +22,14 @@ export async function generateMetadata(): Promise<Metadata> {
     getDictionary(),
     getSiteInfo()
   ]);
-  const { title } = t.home.meta;
 
-  return {
-    title: { absolute: title },
+  return shareMetadata({
+    locale,
+    title: t.home.meta.title,
     description,
-    openGraph: {
-      title,
-      description,
-      siteName: 'VSTA',
-      type: 'website',
-      locale: LOCALE_TAGS[locale].replace('-', '_')
-    },
-    twitter: { card: 'summary', title, description }
-  };
+    path: localePath(locale),
+    languagePath: (item) => localePath(item)
+  });
 }
 
 export default async function HomePage() {

@@ -62,7 +62,7 @@ function toFormValues(post?: BlogPost): FormValues {
   };
 }
 
-/** `portal`: a member writes the post; the office keeps the status and the related posts. */
+/** `portal`: a member writes the post; the office keeps the category, status and related posts. */
 export function PostForm({ post, portal = false }: { post?: BlogPost; portal?: boolean }) {
   const listUrl = portal ? '/portal/blog' : LIST_URL;
   const router = useRouter();
@@ -71,7 +71,9 @@ export function PostForm({ post, portal = false }: { post?: BlogPost; portal?: b
   const categories = useQuery(blogCategoryQueries.list());
   const formRef = useRef<HTMLFormElement>(null);
   const { locale: uiLocale, t } = useDashboardI18n();
-  const blogPostSchema = getBlogPostSchema(t.validation);
+  const fullSchema = getBlogPostSchema(t.validation);
+  // The backend files a member's post itself.
+  const blogPostSchema = portal ? fullSchema.extend({ categoryId: z.string() }) : fullSchema;
   const formSchema = blogPostSchema.extend({
     coverFile: files,
     featuredFile: files,
@@ -225,22 +227,26 @@ export function PostForm({ post, portal = false }: { post?: BlogPost; portal?: b
             <CardContent>
               <FieldGroup>
                 {imageFields(COVER)}
-                <form.AppField
-                  name='categoryId'
-                  children={(field) => (
-                    <field.ComboboxField
-                      label={t.blog.category}
-                      required
-                      placeholder={categories.isPending ? t.common.loading : t.blog.selectCategory}
-                      searchPlaceholder={t.blog.searchCategory}
-                      emptyMessage={categories.error?.message ?? t.blog.noCategory}
-                      options={(categories.data ?? []).map((category) => ({
-                        value: category.id,
-                        label: category.name[uiLocale]
-                      }))}
-                    />
-                  )}
-                />
+                {!portal && (
+                  <form.AppField
+                    name='categoryId'
+                    children={(field) => (
+                      <field.ComboboxField
+                        label={t.blog.category}
+                        required
+                        placeholder={
+                          categories.isPending ? t.common.loading : t.blog.selectCategory
+                        }
+                        searchPlaceholder={t.blog.searchCategory}
+                        emptyMessage={categories.error?.message ?? t.blog.noCategory}
+                        options={(categories.data ?? []).map((category) => ({
+                          value: category.id,
+                          label: category.name[uiLocale]
+                        }))}
+                      />
+                    )}
+                  />
+                )}
                 {!portal && (
                   <form.AppField
                     name='status'

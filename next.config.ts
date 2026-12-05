@@ -3,6 +3,9 @@ import { withSentryConfig } from '@sentry/nextjs/config';
 
 // Define the base Next.js configuration
 const baseConfig: NextConfig = {
+  // Put the metadata in <head> for every visitor: the crawlers of some apps (Zalo among them) may
+  // not be on the list of Next and would miss metadata streamed into the body.
+  htmlLimitedBots: /.*/,
   output: process.env.BUILD_STANDALONE === 'true' ? 'standalone' : undefined,
   images: {
     // Next 16 refuses to optimize images that resolve to localhost/private IPs,

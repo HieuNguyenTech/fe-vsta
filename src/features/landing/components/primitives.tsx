@@ -76,6 +76,7 @@ export function SectionHeading({
   title,
   description,
   showDescriptionOnMobile = false,
+  centerLink = false,
   linkLabel,
   linkHref
 }: {
@@ -83,11 +84,13 @@ export function SectionHeading({
   title: string;
   description?: string;
   showDescriptionOnMobile?: boolean;
+  /** Level with the middle of the heading rather than its last line. */
+  centerLink?: boolean;
   linkLabel?: string;
   linkHref?: string;
 }) {
   return (
-    <div className='flex items-end justify-between gap-6'>
+    <div className={cn('flex justify-between gap-6', centerLink ? 'items-center' : 'items-end')}>
       <div className='flex flex-col gap-2'>
         <Eyebrow>{eyebrow}</Eyebrow>
         <h2 className='text-xl/[1.3] font-bold text-vsta-fg-950 lg:text-[26px]/[1.3]'>{title}</h2>

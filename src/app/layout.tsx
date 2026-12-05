@@ -4,6 +4,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { fontVariables } from '@/components/themes/font.config';
 import ThemeProvider from '@/components/themes/theme-provider';
 import { isLocale, LOCALE_HEADER } from '@/i18n/config';
+import { DEFAULT_SHARE_IMAGE, SITE_NAME } from '@/lib/seo';
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import NextTopLoader from 'nextjs-toploader';
@@ -16,39 +17,40 @@ const META_THEME_COLORS = {
   dark: '#0b120d'
 };
 
-export const metadata: Metadata = {
-  ...(process.env.NEXT_PUBLIC_APP_URL
-    ? { metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL) }
-    : {}),
-  title: {
-    default: 'Shadcn Dashboard - Next.js Admin Dashboard Template',
-    template: '%s | Shadcn Dashboard'
-  },
-  description:
-    'Free, open source admin dashboard starter built with Next.js 16, shadcn/ui, Tailwind CSS, and TypeScript.',
-  openGraph: {
-    title: 'Shadcn Dashboard - Next.js Admin Dashboard Template',
-    description:
-      'Free, open source admin dashboard starter built with Next.js 16, shadcn/ui, Tailwind CSS, and TypeScript.',
-    siteName: 'Shadcn Dashboard',
-    type: 'website',
-    images: [
-      {
-        url: '/shadcn-dashboard.png',
-        width: 3200,
-        height: 1600,
-        alt: 'Shadcn Dashboard overview page'
-      }
-    ]
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Shadcn Dashboard - Next.js Admin Dashboard Template',
-    description:
-      'Free, open source admin dashboard starter built with Next.js 16, shadcn/ui, Tailwind CSS, and TypeScript.',
-    images: ['/shadcn-dashboard.png']
-  }
-};
+const TITLE = 'Hiệp hội Thương mại Giống cây trồng Việt Nam (VSTA)';
+const DESCRIPTION =
+  'Tra cứu giống cây trồng, văn bản pháp luật, tin tức, sự kiện và danh bạ hội viên của VSTA.';
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    // Link previews need full addresses for the page and its picture.
+    metadataBase: await siteUrl(),
+    title: { default: TITLE, template: `%s | ${SITE_NAME}` },
+    description: DESCRIPTION,
+    openGraph: {
+      title: TITLE,
+      description: DESCRIPTION,
+      siteName: SITE_NAME,
+      type: 'website',
+      images: [DEFAULT_SHARE_IMAGE]
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: TITLE,
+      description: DESCRIPTION,
+      images: [DEFAULT_SHARE_IMAGE]
+    }
+  };
+}
+
+/** The configured public address; without one, the address the visitor asked for. */
+async function siteUrl() {
+  if (process.env.NEXT_PUBLIC_APP_URL) return new URL(process.env.NEXT_PUBLIC_APP_URL);
+  const list = await headers();
+  const first = (name: string) => list.get(name)?.split(',')[0].trim();
+  const host = first('x-forwarded-host') || first('host') || 'localhost:3000';
+  return new URL(`${first('x-forwarded-proto') || 'http'}://${host}`);
+}
 
 export const viewport: Viewport = {
   themeColor: META_THEME_COLORS.light

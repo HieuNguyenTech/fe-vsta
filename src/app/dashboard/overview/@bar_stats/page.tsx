@@ -1,8 +1,9 @@
-import { delay } from '@/constants/mock-api';
+import { getDashboardReport } from '@/features/overview/api/server';
 import { BarGraph } from '@/features/overview/components/bar-graph';
 
 export default async function BarStats() {
-  await delay(1000);
+  const { content } = await getDashboardReport();
+  if (!content.posts && !content.events) return null;
 
-  return <BarGraph />;
+  return <BarGraph posts={content.posts} events={content.events} />;
 }

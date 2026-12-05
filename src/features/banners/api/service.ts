@@ -16,7 +16,7 @@ export async function createBanner(payload: BannerPayload) {
   return apiClient(BANNERS, { method: 'POST', body: JSON.stringify(payload) });
 }
 
-export async function updateBanner(id: string, payload: BannerPayload) {
+export async function updateBanner(id: string, payload: Partial<BannerPayload>) {
   return apiClient(`${BANNERS}/${id}`, { method: 'PATCH', body: JSON.stringify(payload) });
 }
 
@@ -25,9 +25,5 @@ export async function deleteBanner(id: string) {
 }
 
 export async function reorderBanners(banners: Banner[]) {
-  await Promise.all(
-    banners.map((banner, index) =>
-      updateBanner(banner.id, { imageUrl: banner.imageUrl, order: index + 1 })
-    )
-  );
+  await Promise.all(banners.map((banner, index) => updateBanner(banner.id, { order: index + 1 })));
 }

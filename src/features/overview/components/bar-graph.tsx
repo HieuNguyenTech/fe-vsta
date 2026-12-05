@@ -11,89 +11,93 @@ import {
   ChartTooltip,
   ChartTooltipContent
 } from '@/components/ui/chart';
-import { Badge } from '@/components/ui/badge';
-import { Icons } from '@/components/icons';
-
-const chartData = [
-  { month: 0, desktop: 186, mobile: 80 },
-  { month: 1, desktop: 305, mobile: 200 },
-  { month: 2, desktop: 237, mobile: 120 },
-  { month: 3, desktop: 73, mobile: 190 },
-  { month: 4, desktop: 209, mobile: 130 },
-  { month: 5, desktop: 214, mobile: 140 }
-];
+import { EmptyChart } from './empty-chart';
+import type { MonthCount } from '../api/types';
+import { monthLabels } from '../month-label';
 
 const getChartConfig = (t: DashboardDictionary['overview']) =>
   ({
-    desktop: {
-      label: t.desktop,
+    posts: {
+      label: t.posts,
       color: 'var(--chart-1)'
     },
-    mobile: {
-      label: t.mobile,
+    events: {
+      label: t.events,
       color: 'var(--chart-2)'
     }
   }) satisfies ChartConfig;
 
-export function BarGraph() {
+export function BarGraph({
+  posts,
+  events
+}: {
+  /** `null` when the user may not read them. */
+  posts: MonthCount[] | null;
+  events: MonthCount[] | null;
+}) {
   const {
     t: { overview: t }
   } = useDashboardI18n();
   const chartConfig = getChartConfig(t);
-  const data = chartData.map((item) => ({ ...item, month: t.months[item.month] }));
-  const formatTick = (month: string) => t.shortMonths[t.months.indexOf(month)];
+  const data = (posts ?? events ?? []).map(({ month }, index) => ({
+    month: monthLabels(month, t).full,
+    short: monthLabels(month, t).short,
+    posts: posts?.[index]?.total,
+    events: events?.[index]?.total
+  }));
+  const isEmpty = data.every((item) => !item.posts && !item.events);
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>
-          {t.barTitle}
-          <Badge variant='outline'>
-            <Icons.trendingDown />
-            -5.2%
-          </Badge>
-        </CardTitle>
+        <CardTitle>{t.barTitle}</CardTitle>
         <CardDescription>{t.barDescription}</CardDescription>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig}>
-          <BarChart accessibilityLayer data={data}>
-            <rect
-              x='0'
-              y='0'
-              width='100%'
-              height='85%'
-              fill='url(#default-multiple-pattern-dots)'
-            />
-            <defs>
-              <DottedBackgroundPattern />
-            </defs>
-            <XAxis
-              dataKey='month'
-              tickLine={false}
-              tickMargin={10}
-              axisLine={false}
-              tickFormatter={formatTick}
-            />
-            <ChartTooltip
-              cursor={false}
-              content={<ChartTooltipContent indicator='dashed' hideLabel />}
-            />
-            <Bar
-              dataKey='desktop'
-              color='var(--chart-1)'
-              fill='var(--color-desktop)'
-              shape={<CustomHatchedBar isHatched={false} />}
-              radius={4}
-            />
-            <Bar
-              dataKey='mobile'
-              fill='var(--color-mobile)'
-              shape={<CustomHatchedBar />}
-              radius={4}
-            />
-          </BarChart>
-        </ChartContainer>
+        {isEmpty ? (
+          <EmptyChart message={t.empty} />
+        ) : (
+          <ChartContainer config={chartConfig}>
+            <BarChart accessibilityLayer data={data}>
+              <rect
+                x='0'
+                y='0'
+                width='100%'
+                height='85%'
+                fill='url(#default-multiple-pattern-dots)'
+              />
+              <defs>
+                <DottedBackgroundPattern />
+              </defs>
+              <XAxis dataKey='short' tickLine={false} tickMargin={10} axisLine={false} />
+              <ChartTooltip
+                cursor={false}
+                content={
+                  <ChartTooltipContent
+                    indicator='dashed'
+                    labelFormatter={(_, payload) => payload[0]?.payload.month}
+                  />
+                }
+              />
+              {posts && (
+                <Bar
+                  dataKey='posts'
+                  fill='var(--color-posts)'
+                  shape={<CustomHatchedBar isHatched={false} />}
+                  radius={4}
+                />
+              )}
+              {events && (
+                <Bar
+                  dataKey='events'
+                  fill='var(--color-events)'
+                  shape={<CustomHatchedBar />}
+                  radius={4}
+                />
+              )}
+            </BarChart>
+          </ChartContainer>
+        )}
       </CardContent>
     </Card>
   );

@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/table';
 import { bannerMutations, bannerQueries } from '../api/queries';
 import type { Banner } from '../api/types';
-import { BannerFormSheet } from './banner-form-sheet';
+import { BannerFormDialog } from './banner-form-dialog';
 
 export function BannersTable() {
   const { t } = useDashboardI18n();
@@ -51,6 +51,7 @@ export function BannersTable() {
           <TableRow>
             <TableHead className='w-20'>{t.common.order}</TableHead>
             <TableHead className='w-48'>{t.banners.image}</TableHead>
+            <TableHead>{t.banners.heading}</TableHead>
             <TableHead>{t.banners.imageUrl}</TableHead>
             <TableHead className='w-24 text-right'>{t.common.actions}</TableHead>
           </TableRow>
@@ -58,7 +59,7 @@ export function BannersTable() {
         <TableBody>
           {banners.data.length === 0 && (
             <TableRow>
-              <TableCell colSpan={4} className='text-muted-foreground h-24 text-center'>
+              <TableCell colSpan={5} className='text-muted-foreground h-24 text-center'>
                 {t.banners.empty}
               </TableCell>
             </TableRow>
@@ -104,7 +105,7 @@ function BannerRow({
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const queryClient = useQueryClient();
-  const { t } = useDashboardI18n();
+  const { locale, t } = useDashboardI18n();
 
   const deleteMutation = useMutation({
     ...bannerMutations.delete(),
@@ -139,6 +140,9 @@ function BannerRow({
           className='bg-muted h-20 w-40 rounded-md object-cover'
         />
       </TableCell>
+      <TableCell className='min-w-48 whitespace-pre-line'>
+        {banner.title?.[locale] || <span className='text-muted-foreground'>—</span>}
+      </TableCell>
       <TableCell>
         <a
           href={banner.imageUrl}
@@ -167,7 +171,9 @@ function BannerRow({
           <Icons.trash className='h-4 w-4' />
         </Button>
         {/* Mounted on demand, so the form always starts from the latest data. */}
-        {editOpen && <BannerFormSheet banner={banner} open={editOpen} onOpenChange={setEditOpen} />}
+        {editOpen && (
+          <BannerFormDialog banner={banner} open={editOpen} onOpenChange={setEditOpen} />
+        )}
         <AlertModal
           isOpen={deleteOpen}
           onClose={() => setDeleteOpen(false)}

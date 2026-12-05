@@ -25,7 +25,8 @@
     "branches": "Dashboard: Branches",
     "productCategories": "Dashboard: Product categories",
     "legalDocuments": "Dashboard: Legal documents",
-    "research": "Dashboard: Research projects"
+    "research": "Dashboard: Research projects",
+    "logos": "Dashboard: Carousel logos"
   },
   "nav": {
     "groups": {
@@ -58,7 +59,8 @@
     "productCategories": "Product categories",
     "legalDocuments": "Legal documents",
     "research": "Research projects",
-    "approvals": "Approvals"
+    "approvals": "Approvals",
+    "logos": "Carousel logos"
   },
   "layout": {
     "skipToContent": "Skip to content",
@@ -224,36 +226,6 @@
   },
   "overview": {
     "welcome": "Hi, Welcome back 👋",
-    "revenue": {
-      "label": "Total Revenue",
-      "trend": "Trending up this month",
-      "note": "Visitors for the last 6 months"
-    },
-    "customers": {
-      "label": "New Customers",
-      "trend": "Down 20% this period",
-      "note": "Acquisition needs attention"
-    },
-    "accounts": {
-      "label": "Active Accounts",
-      "trend": "Strong user retention",
-      "note": "Engagement exceed targets"
-    },
-    "growth": {
-      "label": "Growth Rate",
-      "trend": "Steady performance increase",
-      "note": "Meets growth projections"
-    },
-    "areaTitle": "Dotted Area Chart",
-    "areaDescription": "Showing total visitors for the last 6 months",
-    "barTitle": "Bar Chart - Multiple",
-    "barDescription": "January - June 2025",
-    "pieTitle": "Pie Chart",
-    "pieDescription": "January - June 2024",
-    "desktop": "Desktop",
-    "mobile": "Mobile",
-    "visitors": "Visitors",
-    "other": "Other",
     "months": [
       "January",
       "February",
@@ -282,16 +254,37 @@
       "Nov",
       "Dec"
     ],
-    "recentSales": "Recent Sales",
-    "salesThisMonth": "You made 265 sales this month.",
     "errorTitle": "Error",
     "statsError": "Failed to load statistics: {message}",
-    "salesError": "Failed to load sales data: {message}",
     "areaError": "Failed to load area statistics: {message}",
     "barError": "Failed to load bar statistics: {message}",
     "pieError": "Failed to load pie statistics: {message}",
     "tryAgain": "Try again",
-    "retrying": "Retrying..."
+    "retrying": "Retrying...",
+    "totalMembers": "Total members",
+    "newThisMonth": "{count} new members this month",
+    "lastMonth": "Last month: {count}",
+    "pendingApplications": "Applications to process",
+    "pendingApprovals": "Requests to approve",
+    "newContacts": "New contacts",
+    "viewDetails": "View details",
+    "nothingWaiting": "Nothing is waiting",
+    "areaTitle": "Applications and new members",
+    "areaDescription": "Last 12 months",
+    "applications": "Applications",
+    "approved": "Approved",
+    "barTitle": "Published content",
+    "barDescription": "Last 6 months, by creation date",
+    "posts": "Posts",
+    "events": "Events",
+    "pieTitle": "Members by field",
+    "pieDescription": "Approved members",
+    "membersUnit": "Members",
+    "unknownField": "Not set",
+    "recentTitle": "Latest applications",
+    "recentDescription": "The 5 sent most recently",
+    "empty": "No data yet",
+    "salesError": "Cannot load the applications: {message}"
   },
   "products": {
     "title": "Products",
@@ -497,10 +490,10 @@
   },
   "banners": {
     "title": "Banners",
-    "description": "Manage banner images and their order.",
+    "description": "Manage banners, their text, buttons and display order.",
     "add": "Add banner",
     "editTitle": "Edit banner",
-    "sheetDescription": "Upload an image and set its display order.",
+    "sheetDescription": "Upload an image, write its text and choose the display order. A language without a title shows the default text.",
     "created": "Banner added",
     "updated": "Banner updated",
     "deleted": "Banner deleted",
@@ -516,10 +509,23 @@
     "editLabel": "Edit banner number {order}",
     "deleteLabel": "Delete banner number {order}",
     "confirmDelete": "Delete this banner?",
-    "heroTab": "Hero banners"
+    "languages": {
+      "vi": "Vietnamese",
+      "en": "English"
+    },
+    "label": "Tag",
+    "heading": "Title",
+    "headingHint": "A line break splits the title on large screens.",
+    "text": "Description",
+    "primaryButton": "Main button",
+    "secondaryButton": "Second button",
+    "buttonText": "Button text",
+    "buttonLink": "Link",
+    "hasErrors": "(has errors)"
   },
   "logos": {
-    "tab": "Logo carousel",
+    "title": "Carousel logos",
+    "description": "Manage the logos of the home page carousel.",
     "add": "Add logo",
     "editTitle": "Edit logo",
     "sheetDescription": "Logos appear in the carousel on the home page.",
@@ -958,7 +964,9 @@
     "yearFormat": "A year has 4 digits (like 2026)",
     "pageCountFormat": "Enter a positive whole number",
     "linkFormat": "Enter an address starting with http://, https:// or /",
-    "tooManyRows": "Too many rows"
+    "tooManyRows": "Too many rows",
+    "buttonTextRequired": "Enter the button text",
+    "buttonLinkRequired": "Enter the button link"
   },
   "noAccess": {
     "title": "This account has no admin access",

@@ -25,7 +25,8 @@
     "branches": "Bảng điều khiển: Chi hội",
     "productCategories": "Bảng điều khiển: Danh mục sản phẩm",
     "legalDocuments": "Bảng điều khiển: Kho văn bản",
-    "research": "Bảng điều khiển: Danh mục đề tài"
+    "research": "Bảng điều khiển: Danh mục đề tài",
+    "logos": "Bảng điều khiển: Logo trình chiếu"
   },
   "nav": {
     "groups": {
@@ -58,7 +59,8 @@
     "productCategories": "Danh mục sản phẩm",
     "legalDocuments": "Kho văn bản",
     "research": "Danh mục đề tài",
-    "approvals": "Duyệt yêu cầu"
+    "approvals": "Duyệt yêu cầu",
+    "logos": "Logo trình chiếu"
   },
   "layout": {
     "skipToContent": "Chuyển đến nội dung",
@@ -224,36 +226,6 @@
   },
   "overview": {
     "welcome": "Xin chào, chào mừng bạn trở lại 👋",
-    "revenue": {
-      "label": "Tổng doanh thu",
-      "trend": "Tăng trong tháng này",
-      "note": "Lượt truy cập trong 6 tháng qua"
-    },
-    "customers": {
-      "label": "Khách hàng mới",
-      "trend": "Giảm 20% trong kỳ này",
-      "note": "Cần chú ý việc thu hút khách hàng"
-    },
-    "accounts": {
-      "label": "Tài khoản hoạt động",
-      "trend": "Giữ chân người dùng tốt",
-      "note": "Mức tương tác vượt mục tiêu"
-    },
-    "growth": {
-      "label": "Tốc độ tăng trưởng",
-      "trend": "Hiệu suất tăng đều",
-      "note": "Đạt dự báo tăng trưởng"
-    },
-    "areaTitle": "Biểu đồ vùng",
-    "areaDescription": "Tổng lượt truy cập trong 6 tháng qua",
-    "barTitle": "Biểu đồ cột",
-    "barDescription": "Tháng 1 - Tháng 6, 2025",
-    "pieTitle": "Biểu đồ tròn",
-    "pieDescription": "Tháng 1 - Tháng 6, 2024",
-    "desktop": "Máy tính",
-    "mobile": "Di động",
-    "visitors": "Lượt truy cập",
-    "other": "Khác",
     "months": [
       "Tháng 1",
       "Tháng 2",
@@ -268,30 +240,38 @@
       "Tháng 11",
       "Tháng 12"
     ],
-    "shortMonths": [
-      "T1",
-      "T2",
-      "T3",
-      "T4",
-      "T5",
-      "T6",
-      "T7",
-      "T8",
-      "T9",
-      "T10",
-      "T11",
-      "T12"
-    ],
-    "recentSales": "Giao dịch gần đây",
-    "salesThisMonth": "Bạn có 265 giao dịch trong tháng này.",
+    "shortMonths": ["T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12"],
     "errorTitle": "Lỗi",
     "statsError": "Không tải được số liệu: {message}",
-    "salesError": "Không tải được dữ liệu bán hàng: {message}",
     "areaError": "Không tải được biểu đồ vùng: {message}",
     "barError": "Không tải được biểu đồ cột: {message}",
     "pieError": "Không tải được biểu đồ tròn: {message}",
     "tryAgain": "Thử lại",
-    "retrying": "Đang thử lại..."
+    "retrying": "Đang thử lại...",
+    "totalMembers": "Tổng hội viên",
+    "newThisMonth": "{count} hội viên mới trong tháng này",
+    "lastMonth": "Tháng trước: {count}",
+    "pendingApplications": "Đơn gia nhập chờ xử lý",
+    "pendingApprovals": "Yêu cầu chờ duyệt",
+    "newContacts": "Liên hệ chưa xử lý",
+    "viewDetails": "Xem chi tiết",
+    "nothingWaiting": "Không có yêu cầu nào đang chờ",
+    "areaTitle": "Đơn gia nhập và hội viên mới",
+    "areaDescription": "12 tháng gần nhất",
+    "applications": "Đơn gia nhập",
+    "approved": "Được duyệt",
+    "barTitle": "Nội dung đã đăng",
+    "barDescription": "6 tháng gần nhất, theo ngày tạo",
+    "posts": "Bài viết",
+    "events": "Sự kiện",
+    "pieTitle": "Hội viên theo lĩnh vực",
+    "pieDescription": "Hội viên đã được duyệt",
+    "membersUnit": "Hội viên",
+    "unknownField": "Chưa phân loại",
+    "recentTitle": "Đơn gia nhập mới nhất",
+    "recentDescription": "5 đơn gửi gần đây nhất",
+    "empty": "Chưa có dữ liệu",
+    "salesError": "Không tải được danh sách đơn gia nhập: {message}"
   },
   "products": {
     "title": "Sản phẩm",
@@ -497,10 +477,10 @@
   },
   "banners": {
     "title": "Ảnh bìa",
-    "description": "Quản lý ảnh bìa và thứ tự hiển thị.",
+    "description": "Quản lý ảnh bìa, nội dung, nút bấm và thứ tự hiển thị.",
     "add": "Thêm ảnh bìa",
     "editTitle": "Sửa ảnh bìa",
-    "sheetDescription": "Tải ảnh lên và chọn thứ tự hiển thị.",
+    "sheetDescription": "Tải ảnh lên, nhập nội dung và chọn thứ tự hiển thị. Ngôn ngữ nào để trống tiêu đề sẽ dùng nội dung mặc định.",
     "created": "Đã thêm ảnh bìa",
     "updated": "Đã cập nhật ảnh bìa",
     "deleted": "Đã xoá ảnh bìa",
@@ -516,10 +496,23 @@
     "editLabel": "Sửa ảnh bìa thứ tự {order}",
     "deleteLabel": "Xoá ảnh bìa thứ tự {order}",
     "confirmDelete": "Xoá ảnh bìa này?",
-    "heroTab": "Ảnh bìa trang chủ"
+    "languages": {
+      "vi": "Tiếng Việt",
+      "en": "Tiếng Anh"
+    },
+    "label": "Nhãn nhỏ",
+    "heading": "Tiêu đề",
+    "headingHint": "Xuống dòng để ngắt tiêu đề trên màn hình lớn.",
+    "text": "Mô tả",
+    "primaryButton": "Nút chính",
+    "secondaryButton": "Nút phụ",
+    "buttonText": "Chữ trên nút",
+    "buttonLink": "Liên kết",
+    "hasErrors": "(có lỗi)"
   },
   "logos": {
-    "tab": "Logo trình chiếu",
+    "title": "Logo trình chiếu",
+    "description": "Quản lý logo trong dải trình chiếu ở trang chủ.",
     "add": "Thêm logo",
     "editTitle": "Sửa logo",
     "sheetDescription": "Logo hiển thị trong dải trình chiếu ở trang chủ.",
@@ -958,7 +951,9 @@
     "yearFormat": "Năm gồm 4 chữ số (ví dụ 2026)",
     "pageCountFormat": "Nhập một số nguyên dương",
     "linkFormat": "Nhập địa chỉ bắt đầu bằng http://, https:// hoặc /",
-    "tooManyRows": "Quá nhiều dòng"
+    "tooManyRows": "Quá nhiều dòng",
+    "buttonTextRequired": "Vui lòng nhập chữ trên nút",
+    "buttonLinkRequired": "Vui lòng nhập liên kết của nút"
   },
   "noAccess": {
     "title": "Tài khoản chưa có quyền quản trị",

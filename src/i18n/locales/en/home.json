@@ -131,7 +131,6 @@
   "members": {
     "eyebrow": "Members",
     "title": "Companies working with the Association",
-    "description": "The display order rotates on every page load to keep members equally visible.",
     "list": "Member list",
     "summary": "Member companies: {members} · Branches: {branches}",
     "empty": "No members yet.",
