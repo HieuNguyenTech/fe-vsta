@@ -1,5 +1,6 @@
 import { keepPreviousData, mutationOptions, queryOptions } from '@tanstack/react-query';
 import {
+  createMember,
   deleteMember,
   getMember,
   getMembers,
@@ -7,7 +8,7 @@ import {
   submitMemberApplication,
   updateMember
 } from './service';
-import type { MemberChanges, MemberFilters } from './types';
+import type { MemberChanges, MemberFilters, MemberPayload } from './types';
 
 export const memberQueries = {
   all: () => ['members'] as const,
@@ -26,6 +27,7 @@ export const memberQueries = {
 
 export const memberMutations = {
   apply: () => mutationOptions({ mutationFn: submitMemberApplication }),
+  create: () => mutationOptions({ mutationFn: (member: MemberPayload) => createMember(member) }),
   update: () =>
     mutationOptions({
       mutationFn: ({ id, changes }: { id: string; changes: MemberChanges }) =>

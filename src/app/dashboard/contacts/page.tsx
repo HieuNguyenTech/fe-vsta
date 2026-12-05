@@ -2,7 +2,7 @@ import { getDashboardDictionary } from '@/i18n/dashboard/server';
 import PageContainer from '@/components/layout/page-container';
 import { PERMISSIONS } from '@/features/auth/permissions';
 import { canAccess } from '@/features/auth/server/current-user';
-import { ContactsTable } from '@/features/contacts/components/contacts-table';
+import { ContactsTabs } from '@/features/contacts/components/contacts-tabs';
 
 export async function generateMetadata() {
   const { meta } = await getDashboardDictionary();
@@ -19,7 +19,7 @@ export default async function ContactsPage() {
       pageTitle={t.contacts.title}
       pageDescription={t.contacts.description}
     >
-      <ContactsTable />
+      <ContactsTabs />
     </PageContainer>
   );
 }

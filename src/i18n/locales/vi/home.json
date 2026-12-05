@@ -173,6 +173,7 @@
     "emailLabel": "Email của bạn",
     "submit": "Đăng ký",
     "invalidEmail": "Vui lòng nhập địa chỉ email hợp lệ.",
-    "pending": "Chức năng đăng ký bản tin đang được hoàn thiện."
+    "success": "Đăng ký nhận bản tin thành công.",
+    "failed": "Chưa đăng ký được. Vui lòng thử lại sau."
   }
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { parseAsInteger, useQueryStates } from 'nuqs';
+import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { DataTable } from '@/components/data-table/data-table';
 import { DataTableSkeleton } from '@/components/data-table/data-table-skeleton';
 import { DataTableToolbar } from '@/components/data-table/data-table-toolbar';
@@ -16,13 +16,15 @@ export function UsersTable() {
   const columns = useUserColumns();
   const [params] = useQueryStates({
     page: parseAsInteger.withDefault(1),
-    perPage: parseAsInteger.withDefault(10)
+    perPage: parseAsInteger.withDefault(10),
+    name: parseAsString
   });
 
   const { data, error } = useQuery(
     userQueries.list({
       page: Math.max(params.page, 1),
-      limit: Math.min(Math.max(params.perPage, 1), MAX_PAGE_SIZE)
+      limit: Math.min(Math.max(params.perPage, 1), MAX_PAGE_SIZE),
+      search: params.name?.trim() || undefined
     })
   );
 
@@ -37,7 +39,7 @@ export function UsersTable() {
   });
 
   if (error) return <p role='alert'>{error.message}</p>;
-  if (!data) return <DataTableSkeleton columnCount={4} rowCount={10} filterCount={0} />;
+  if (!data) return <DataTableSkeleton columnCount={4} rowCount={10} filterCount={1} />;
 
   return (
     <DataTable table={table}>

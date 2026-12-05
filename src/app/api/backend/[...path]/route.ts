@@ -27,12 +27,24 @@ const ALLOWED = new Set([
 
 async function forward(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const { path } = await context.params;
-  if (!ALLOWED.has(path[0]) || path.some((segment) => segment === '.' || segment === '..')) {
+  // Of `/auth`, only what users change about themselves. The rest hands out tokens.
+  const isOwnAccount =
+    path.length === 2 &&
+    path[0] === 'auth' &&
+    ((path[1] === 'me' && request.method === 'PATCH') ||
+      (path[1] === 'password' && request.method === 'PUT'));
+  if (
+    (!ALLOWED.has(path[0]) && !isOwnAccount) ||
+    path.some((segment) => segment === '.' || segment === '..')
+  ) {
     return NextResponse.json({ statusCode: 404, message: 'Not found' }, { status: 404 });
   }
 
+  // The contact form (`/contacts`) and the newsletter sign-up (`/contacts/newsletter`).
   const isPublicContactSubmission =
-    path[0] === 'contacts' && request.method === 'POST' && path.length === 1;
+    path[0] === 'contacts' &&
+    request.method === 'POST' &&
+    (path.length === 1 || (path.length === 2 && path[1] === 'newsletter'));
   const isPublicBannerOrLogoList =
     path[0] === 'association' &&
     (path[1] === 'banners' ||

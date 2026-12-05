@@ -41,3 +41,15 @@ export type ContactReplyPayload = {
   /** The status once the email is sent. Omit to keep the current one. */
   status?: ContactStatus;
 };
+
+export type NewsletterSubscriber = {
+  id: string;
+  email: string;
+  createdAt: string;
+};
+
+export type SubscriberFilters = {
+  page: number;
+  limit: number;
+  search?: string;
+};

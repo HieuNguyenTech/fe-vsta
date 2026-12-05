@@ -1,15 +1,19 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
+import Link from 'next/link';
 import { FieldError, FieldGroup } from '@/components/ui/field';
 import { LoadingButton } from '@/components/ui/loading-button';
 import { useI18n } from '@/i18n/provider';
+import { forgotPasswordPath } from '@/i18n/routes';
 import { apiClient } from '@/lib/api-client';
 import { useAppForm } from '@/lib/form';
 import { createLoginSchema, type LoginValues } from '../schemas/login';
+import { authButtonClass, authInputClass, authLinkClass } from './styles';
 
 export function LoginForm() {
   const {
+    locale,
     t: { login: t }
   } = useI18n();
   const login = useMutation({
@@ -49,7 +53,7 @@ export function LoginForm() {
               type='email'
               autoComplete='username'
               required
-              className='border-vsta-bg-300 bg-white text-vsta-fg-950 placeholder:text-vsta-fg-500 focus-visible:border-vsta-primary-500 focus-visible:ring-vsta-primary-500/30'
+              className={authInputClass}
             />
           )}
         />
@@ -61,16 +65,19 @@ export function LoginForm() {
               type='password'
               autoComplete='current-password'
               required
-              className='border-vsta-bg-300 bg-white text-vsta-fg-950 placeholder:text-vsta-fg-500 focus-visible:border-vsta-primary-500 focus-visible:ring-vsta-primary-500/30'
+              className={authInputClass}
             />
           )}
         />
       </FieldGroup>
+      <Link href={forgotPasswordPath(locale)} className={`self-end ${authLinkClass}`}>
+        {t.forgotPassword}
+      </Link>
       {login.error && <FieldError>{login.error.message}</FieldError>}
       <LoadingButton
         type='submit'
         loading={login.isPending || login.isSuccess}
-        className='bg-vsta-primary-700 text-white hover:bg-vsta-primary-800'
+        className={authButtonClass}
       >
         {t.submit}
       </LoadingButton>

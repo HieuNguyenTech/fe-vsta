@@ -1,16 +1,17 @@
 // Server only: what the search box of the website looks through.
+import { backendFetch } from '@/features/auth/server/backend';
 import { getPublicCategories, getPublishedPosts } from '@/features/blog/server';
 import { searchEvents } from '@/features/events/server';
-import { paginate } from '@/features/gallery/pagination';
 import { formatLegalDate } from '@/features/legal-documents/format';
-import { getPublicLegalDocuments } from '@/features/legal-documents/server';
+import type { LegalDocument } from '@/features/legal-documents/api/types';
 import { getMemberDirectory } from '@/features/members/server';
-import { getPublicPublications } from '@/features/publications/server';
-import { getPublicResearchProjects } from '@/features/research/server';
+import type { Publication } from '@/features/publications/api/types';
+import type { ResearchProject } from '@/features/research/api/types';
 import { searchVarieties } from '@/features/varieties/server';
 import type { Dictionary, Locale } from '@/i18n/config';
 import { formatDate } from '@/i18n/format';
 import { eventsPath, localePath } from '@/i18n/routes';
+import type { PaginatedResponse } from '@/lib/api-client';
 import { SEARCH_GROUPS, type SearchGroup } from './groups';
 
 export { SEARCH_GROUPS, type SearchGroup };
@@ -38,18 +39,12 @@ type Query = {
 const join = (...parts: (string | number | null | undefined)[]) =>
   parts.filter(Boolean).join(' · ');
 
-const normalize = (text: string) => text.normalize('NFC').toLowerCase();
-
-/** For the lists the backend returns whole: filtered and paged here. */
-function filterList<T>(
-  list: T[],
-  { search, page, limit }: Query,
-  text: (item: T) => string,
-  result: (item: T) => SearchResult
-): SearchResults {
-  const needle = normalize(search);
-  const found = list.filter((item) => normalize(text(item)).includes(needle));
-  return { total: found.length, items: paginate(found, page, limit).items.map(result) };
+/** One page of the matches of a list the backend searches. */
+async function searchList<T>(path: string, { search, page, limit }: Query) {
+  const params = new URLSearchParams({ search, page: String(page), limit: String(limit) });
+  const response = await backendFetch(`${path}?${params}`);
+  if (!response.ok) throw new Error(`Cannot search ${path} (${response.status})`);
+  return (await response.json()) as PaginatedResponse<T>;
 }
 
 const SOURCES: Record<SearchGroup, (query: Query) => Promise<SearchResults>> = {
@@ -111,27 +106,27 @@ const SOURCES: Record<SearchGroup, (query: Query) => Promise<SearchResults>> = {
   },
 
   async legal(query) {
+    const { data, meta } = await searchList<LegalDocument>('/legal/documents/search', query);
     const path = localePath(query.locale, 'legal.library');
-    return filterList(
-      await getPublicLegalDocuments(),
-      query,
-      (item) => `${item.title} ${item.number}`,
-      (item) => ({
+    const t = query.t.contentPage.legal;
+    return {
+      total: meta.total,
+      items: data.map((item) => ({
         id: item.id,
         title: item.title,
         href: `${path}/${item.slug}`,
         meta: join(
-          query.t.contentPage.legal.types[item.type],
+          t.types[item.type],
           item.number,
           item.issuer,
           item.issuedDate && formatLegalDate(item.issuedDate)
         ),
         badge: {
-          label: query.t.contentPage.legal.statuses[item.status],
-          tone: item.status === 'effective' ? 'valid' : 'muted'
+          label: t.statuses[item.status],
+          tone: item.status === 'effective' ? ('valid' as const) : ('muted' as const)
         }
-      })
-    );
+      }))
+    };
   },
 
   async members({ search, locale, page, limit }) {
@@ -149,35 +144,33 @@ const SOURCES: Record<SearchGroup, (query: Query) => Promise<SearchResults>> = {
   },
 
   async research(query) {
+    const { data, meta } = await searchList<ResearchProject>('/research/projects/search', query);
     const { locale } = query;
     const path = localePath(locale, 'science.projects');
-    return filterList(
-      await getPublicResearchProjects(),
-      query,
-      (item) => `${item.title.vi} ${item.title.en} ${item.code}`,
-      (item) => ({
+    return {
+      total: meta.total,
+      items: data.map((item) => ({
         id: item.id,
         title: item.title[locale] || item.title.vi,
         href: `${path}/${item.slug}`,
         meta: join(item.code, item.leader, item.hostOrganization[locale])
-      })
-    );
+      }))
+    };
   },
 
   async publications(query) {
+    const { data, meta } = await searchList<Publication>('/association/publications/search', query);
     const path = localePath(query.locale, 'library.publications');
-    return filterList(
-      await getPublicPublications(),
-      query,
-      (item) => `${item.title} ${item.description}`,
-      (item) => ({
+    return {
+      total: meta.total,
+      items: data.map((item) => ({
         id: item.id,
         title: item.title,
         href: `${path}/${item.slug}`,
         meta: join(item.year),
         description: item.description
-      })
-    );
+      }))
+    };
   }
 };
 

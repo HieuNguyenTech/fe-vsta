@@ -173,6 +173,7 @@
     "emailLabel": "Your email",
     "submit": "Subscribe",
     "invalidEmail": "Please enter a valid email address.",
-    "pending": "Newsletter sign-up is not available yet."
+    "success": "You are subscribed to the newsletter.",
+    "failed": "Could not subscribe. Please try again later."
   }
 }

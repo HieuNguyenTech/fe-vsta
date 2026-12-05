@@ -99,6 +99,9 @@ export type Member = {
   status: MemberStatus;
   /** Internal to the office. */
   note?: string;
+  /** Mailed to the applicant when refused. */
+  rejectionReason?: string;
+  rejectionMailStatus?: InvitationStatus;
   approvedAt?: string;
   account?: MemberAccount;
   invitationStatus?: InvitationStatus;
@@ -120,10 +123,33 @@ export type MemberFilters = {
 
 export type MemberChanges = {
   status?: MemberStatus;
+  /** Mailed to the applicant, with a change to `rejected`. */
+  rejectionReason?: string;
+  name?: string;
+  email?: string;
+  phone?: string;
+  /** An empty text erases what was saved, like the ones below. */
+  taxCode?: string;
+  province?: string;
+  introduction?: string;
+  field?: string | null;
   note?: string;
   branches?: string[];
   /** `null` goes back to the year of the approval. */
   joinedYear?: number | null;
+};
+
+/** A member the office adds itself, approved at once. */
+export type MemberPayload = {
+  applicantType: ApplicantType;
+  name: string;
+  taxCode?: string;
+  email: string;
+  phone: string;
+  province?: string;
+  field?: string;
+  introduction?: string;
+  joinedYear?: number;
 };
 
 export type MemberApplicationPayload = {

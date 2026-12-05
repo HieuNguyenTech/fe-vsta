@@ -5,7 +5,7 @@
     "overview": "Bảng điều khiển: Tổng quan",
     "products": "Bảng điều khiển: Sản phẩm",
     "productView": "Bảng điều khiển: Chi tiết sản phẩm",
-    "users": "Bảng điều khiển: Người dùng",
+    "users": "Bảng điều khiển: Quản trị viên",
     "roles": "Bảng điều khiển: Vai trò",
     "contacts": "Bảng điều khiển: Liên hệ",
     "introduction": "Bảng điều khiển: Trang nội dung",
@@ -38,7 +38,7 @@
     },
     "dashboard": "Bảng điều khiển",
     "overview": "Tổng quan",
-    "users": "Người dùng",
+    "users": "Quản trị viên",
     "roles": "Vai trò",
     "contacts": "Liên hệ",
     "introduction": "Trang nội dung",
@@ -72,6 +72,26 @@
     "toggleSidebar": "Ẩn/hiện thanh bên",
     "signOut": "Đăng xuất",
     "signOutFailed": "Không thể đăng xuất. Vui lòng thử lại."
+  },
+  "account": {
+    "menu": "Thay đổi thông tin",
+    "title": "Thông tin tài khoản",
+    "description": "Cập nhật thông tin cá nhân và mật khẩu của bạn.",
+    "profileTab": "Thông tin cá nhân",
+    "passwordTab": "Mật khẩu",
+    "email": "Email đăng nhập",
+    "phone": "Số điện thoại",
+    "phoneInvalid": "Số điện thoại không hợp lệ",
+    "profileSaved": "Đã cập nhật thông tin",
+    "currentPassword": "Mật khẩu hiện tại",
+    "newPassword": "Mật khẩu mới",
+    "confirmPassword": "Nhập lại mật khẩu mới",
+    "passwordHint": "Ít nhất 6 ký tự, có chữ viết hoa và ký tự đặc biệt. Sau khi đổi, bạn cần đăng nhập lại.",
+    "currentPasswordRequired": "Vui lòng nhập mật khẩu hiện tại",
+    "passwordMismatch": "Mật khẩu nhập lại không khớp",
+    "currentPasswordWrong": "Mật khẩu hiện tại không đúng",
+    "passwordChanged": "Đã đổi mật khẩu. Vui lòng đăng nhập lại.",
+    "passwordSubmit": "Đổi mật khẩu"
   },
   "command": {
     "navigation": "Điều hướng",
@@ -388,27 +408,28 @@
     }
   },
   "users": {
-    "title": "Người dùng",
-    "description": "Quản lý tài khoản và vai trò.",
-    "add": "Thêm người dùng",
-    "newTitle": "Người dùng mới",
-    "editTitle": "Sửa người dùng",
-    "newDescription": "Điền thông tin để tạo người dùng mới.",
-    "editDescription": "Cập nhật thông tin người dùng bên dưới.",
-    "created": "Đã tạo người dùng",
-    "updated": "Đã cập nhật người dùng",
-    "deleted": "Đã xoá người dùng",
+    "searchPlaceholder": "Tìm theo tên hoặc email...",
+    "title": "Quản trị viên",
+    "description": "Quản lý tài khoản quản trị hệ thống và vai trò.",
+    "add": "Thêm quản trị viên",
+    "newTitle": "Quản trị viên mới",
+    "editTitle": "Sửa quản trị viên",
+    "newDescription": "Điền thông tin để tạo tài khoản quản trị mới.",
+    "editDescription": "Cập nhật thông tin tài khoản quản trị bên dưới.",
+    "created": "Đã tạo quản trị viên",
+    "updated": "Đã cập nhật quản trị viên",
+    "deleted": "Đã xoá quản trị viên",
     "email": "Email",
     "password": "Mật khẩu",
     "newPassword": "Mật khẩu mới",
     "keepPassword": "Để trống để giữ mật khẩu hiện tại.",
-    "passwordHint": "Ít nhất 12 ký tự.",
+    "passwordHint": "Ít nhất 6 ký tự, có chữ viết hoa và ký tự đặc biệt.",
     "roles": "Vai trò",
     "disabled": "Đã khoá",
-    "disabledHint": "Người dùng bị khoá không thể đăng nhập.",
+    "disabledHint": "Tài khoản bị khoá không thể đăng nhập.",
     "active": "Đang hoạt động",
-    "createSubmit": "Tạo người dùng",
-    "updateSubmit": "Cập nhật người dùng",
+    "createSubmit": "Tạo quản trị viên",
+    "updateSubmit": "Cập nhật quản trị viên",
     "you": "Bạn",
     "assigned": "Đã gán: {count}"
   },
@@ -430,6 +451,16 @@
     "system": "Hệ thống"
   },
   "contacts": {
+    "tabs": {
+      "requests": "Yêu cầu liên hệ",
+      "newsletter": "Đăng ký bản tin"
+    },
+    "newsletter": {
+      "subscribedAt": "Ngày đăng ký",
+      "search": "Tìm theo email",
+      "total": "Tổng: {count} email",
+      "deleted": "Đã xoá email đăng ký"
+    },
     "title": "Liên hệ",
     "description": "Quản lý các yêu cầu liên hệ từ website.",
     "name": "Họ và tên",
@@ -913,6 +944,8 @@
     "noKeyword": "Chưa có từ khóa SEO."
   },
   "validation": {
+    "phoneRequired": "Vui lòng nhập số điện thoại",
+    "yearRange": "Nhập năm từ 1900 đến 2100",
     "max200": "Tối đa 200 ký tự",
     "max500": "Tối đa 500 ký tự",
     "slugTooLong": "Đường dẫn tối đa 100 ký tự",
@@ -932,7 +965,7 @@
     "urlTooLong": "URL quá dài",
     "urlFormat": "Nhập URL bắt đầu bằng http:// hoặc https://",
     "email": "Vui lòng nhập email hợp lệ",
-    "passwordLength": "Mật khẩu phải từ 12 đến 72 ký tự",
+    "passwordRules": "Mật khẩu từ 6 ký tự, có chữ viết hoa và ký tự đặc biệt",
     "roleSlug": "2-50 ký tự: chữ thường, số, - hoặc _, bắt đầu bằng chữ cái",
     "imageRequired": "Vui lòng chọn ảnh.",
     "imageSize": "Dung lượng tối đa 5MB.",
@@ -960,6 +993,20 @@
     "description": "Bạn đã đăng nhập thành công, nhưng tài khoản này không được dùng trang quản trị."
   },
   "members": {
+    "rejectionReason": "Nội dung không duyệt",
+    "rejectionPlaceholder": "Nội dung này được gửi qua email cho người đăng ký.",
+    "rejectionSent": "Đã gửi email nội dung không duyệt tới {email}.",
+    "rejectionFailed": "Gửi email nội dung không duyệt thất bại.",
+    "rejectionNotConfigured": "Chưa gửi được email: máy chủ chưa cấu hình email.",
+    "edit": "Sửa thông tin",
+    "editTitle": "Sửa thông tin hội viên",
+    "emailLocked": "Email là tên đăng nhập của tài khoản nên không đổi được.",
+    "searchBranch": "Tìm chi hội...",
+    "branchSelected": "Đã chọn {count}",
+    "add": "Thêm hội viên",
+    "addDescription": "Hội viên được duyệt ngay. Tài khoản và mật khẩu tạm được gửi tới email đã nhập.",
+    "created": "Đã thêm hội viên.",
+    "duplicate": "Email này đã thuộc về một hội viên.",
     "title": "Hội viên",
     "description": "Quản lý hội viên đã được duyệt.",
     "view": "Xem",
@@ -1018,7 +1065,7 @@
       },
       "reject": {
         "title": "Không duyệt đơn này?",
-        "description": "Đơn chuyển sang mục Không duyệt. Vẫn có thể duyệt lại sau.",
+        "description": "Đơn chuyển sang mục Không duyệt và nội dung bên dưới được gửi tới {email}.",
         "action": "Không duyệt"
       },
       "resend": {
@@ -1033,7 +1080,7 @@
       },
       "revoke": {
         "title": "Huỷ duyệt hội viên này?",
-        "description": "Tài khoản hội viên bị khoá. Hồ sơ chuyển về mục Không duyệt.",
+        "description": "Tài khoản hội viên bị khoá, hồ sơ chuyển về mục Không duyệt và nội dung bên dưới được gửi tới {email}.",
         "action": "Huỷ duyệt"
       },
       "deleteMember": {

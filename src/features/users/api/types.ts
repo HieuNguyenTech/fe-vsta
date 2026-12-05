@@ -6,10 +6,10 @@ export type User = {
   disabled: boolean;
 };
 
-/** The backend list only accepts paging. */
 export type UserFilters = {
   page: number;
   limit: number;
+  search?: string;
 };
 
 export type CreateUserPayload = {

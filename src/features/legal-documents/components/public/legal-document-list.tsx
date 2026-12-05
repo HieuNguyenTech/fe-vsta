@@ -5,6 +5,7 @@ import { Badge, buttonStyles, focusRing } from '@/features/landing/components/pr
 import { GALLERY_PAGE_SIZE, GALLERY_PAGE_SIZES, paginate } from '@/features/gallery/pagination';
 import { getDictionary, getLocale } from '@/i18n/server';
 import { localePath } from '@/i18n/routes';
+import { foldText } from '@/lib/fold-text';
 import { cn } from '@/lib/utils';
 import { formatLegalDate } from '../../format';
 import { LEGAL_DOCUMENT_TYPES, type LegalDocumentType } from '../../kinds';
@@ -31,11 +32,11 @@ export async function PublicLegalDocuments({
   const pager = dictionary.memberPage;
   const path = localePath(locale, 'legal.library');
 
-  const needle = search?.toLowerCase();
+  const needle = search && foldText(search);
   const documents = all.filter(
     (item) =>
       (!type || item.type === type) &&
-      (!needle || `${item.title} ${item.number}`.toLowerCase().includes(needle))
+      (!needle || foldText(`${item.title} ${item.number}`).includes(needle))
   );
   // Only the types that have a document are offered as a filter.
   const present = LEGAL_DOCUMENT_TYPES.filter((item) => all.some((one) => one.type === item));

@@ -1,7 +1,7 @@
 'use client';
 
 import { Dialog } from '@base-ui/react/dialog';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { Command } from 'cmdk';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -13,7 +13,7 @@ import { formatCount, interpolate } from '@/i18n/format';
 import { useI18n } from '@/i18n/provider';
 import { searchPath } from '@/i18n/routes';
 import { cn } from '@/lib/utils';
-import { searchQueries } from '../api/queries';
+import { searchMutations, searchQueries } from '../api/queries';
 import type { QuickSearchGroup } from '../api/types';
 import { SEARCH_GROUPS, type SearchGroup } from '../groups';
 import { readRecentSearches, rememberSearch } from '../recent';
@@ -84,12 +84,18 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
     placeholderData: keepPreviousData
   });
   const pending = query !== search || isFetching;
+  const popular = useQuery(searchQueries.popular());
+  // Until visitors have searched enough, and when the list cannot be read: suggested terms.
+  const popularTerms = popular.data?.length ? popular.data : text.popularTerms;
+  const record = useMutation(searchMutations.record);
   // A group that failed stays, to say so: its matches are unknown, not absent.
   const groups = query ? (data?.filter((item) => item.results?.total !== 0) ?? []) : [];
   const total = groups.reduce((sum, item) => sum + (item.results?.total ?? 0), 0);
 
   const go = (href: string) => {
     if (query) rememberSearch(query);
+    // The backend takes texts of this length, and keeps those its content has.
+    if (query.length >= 2 && query.length <= 50) record.mutate(query);
     onClose();
     router.push(href);
   };
@@ -200,7 +206,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
           <section className='flex flex-col gap-3'>
             <h3 className={headingClass}>{text.popular}</h3>
             <ul className='flex flex-wrap gap-2'>
-              {text.popularTerms.map((term) => (
+              {popularTerms.map((term) => (
                 <li key={term}>
                   <button
                     type='button'

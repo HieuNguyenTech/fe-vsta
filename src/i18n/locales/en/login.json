@@ -11,6 +11,31 @@
   "errors": {
     "email": "Please enter a valid email",
     "passwordRequired": "Password is required",
-    "passwordTooLong": "Password is too long"
+    "passwordTooLong": "Password is too long",
+    "passwordRules": "At least 6 characters, with an uppercase letter and a special character",
+    "passwordMismatch": "The passwords do not match",
+    "tooManyRequests": "Too many attempts. Try again in a minute.",
+    "mailUnavailable": "Email cannot be sent at the moment. Please contact the Association Office.",
+    "failed": "Something went wrong. Please try again."
+  },
+  "forgotPassword": "Forgot password?",
+  "backToLogin": "Back to sign in",
+  "forgot": {
+    "metaTitle": "Forgot password",
+    "title": "Forgot password",
+    "description": "Enter the email of your account and we will send it a link to reset the password.",
+    "submit": "Send link",
+    "sent": "If {email} has an account, a password reset link was sent to it. The link is valid for 30 minutes. Check the spam folder too."
+  },
+  "reset": {
+    "metaTitle": "Reset password",
+    "title": "Set a new password",
+    "description": "At least 6 characters, with an uppercase letter and a special character.",
+    "newPassword": "New password",
+    "confirmPassword": "Repeat the new password",
+    "submit": "Change password",
+    "done": "Your password was changed. You can now sign in with it.",
+    "invalidLink": "This link is invalid or has expired.",
+    "requestAgain": "Send a new link"
   }
 }

@@ -4,13 +4,14 @@ import { useMemo } from 'react';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import type { ColumnDef } from '@tanstack/react-table';
 import { DataTableColumnHeader } from '@/components/data-table/data-table-column-header';
+import { Icons } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import type { DataTableFeatures } from '@/lib/data-table-features';
 import type { User } from '../../api/types';
 import { CellAction } from './cell-action';
 import { RoleBadges } from './role-badges';
 
-// Sorting and filtering are off: the backend list does not support them yet.
+// Sorting is off: the backend list does not support it. The name filter searches names and emails.
 export function useUserColumns() {
   const { t } = useDashboardI18n();
 
@@ -27,7 +28,13 @@ export function useUserColumns() {
             <span className='text-muted-foreground text-xs'>{row.original.email}</span>
           </div>
         ),
-        meta: { label: t.common.name }
+        meta: {
+          label: t.common.name,
+          placeholder: t.users.searchPlaceholder,
+          variant: 'text',
+          icon: Icons.text
+        },
+        enableColumnFilter: true
       },
       {
         id: 'roles',
