@@ -14,7 +14,9 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { DEFAULT_TIME, TimeColumns } from '@/components/ui/time-columns';
 import type { Locale } from '@/i18n/config';
-import { useDashboardI18n } from '@/i18n/dashboard/provider';
+import type { DashboardDictionary } from '@/i18n/dashboard/config';
+import { useOptionalDashboardI18n } from '@/i18n/dashboard/provider';
+import { cn } from '@/lib/utils';
 import {
   MAX_YEAR,
   MIN_YEAR,
@@ -38,6 +40,10 @@ type DateInputProps = Omit<
   value: string;
   onValueChange: (value: string) => void;
   withTime?: boolean;
+  /** Required outside the dashboard, which otherwise provides them. */
+  i18n?: { locale: Locale; labels: DashboardDictionary['form']['datePicker'] };
+  /** For the frame around the input and its button. */
+  groupClassName?: string;
 };
 
 /**
@@ -50,11 +56,16 @@ export function DateInput({
   withTime = false,
   disabled,
   placeholder,
+  i18n,
+  groupClassName,
   ...props
 }: DateInputProps) {
   const [open, setOpen] = React.useState(false);
-  const { locale, t } = useDashboardI18n();
-  const labels = t.form.datePicker;
+  const dashboard = useOptionalDashboardI18n();
+  const text =
+    i18n ?? (dashboard && { locale: dashboard.locale, labels: dashboard.t.form.datePicker });
+  if (!text) throw new Error('DateInput needs `i18n` outside DashboardI18nProvider');
+  const { locale, labels } = text;
   const order = ORDERS[locale];
   const selected = valueToDate(value);
   const time = valueToTime(value);
@@ -68,7 +79,7 @@ export function DateInput({
 
   return (
     // As tall as a plain `Input`; the group alone is shorter.
-    <InputGroup className='h-11'>
+    <InputGroup className={cn('h-11', groupClassName)}>
       <InputGroupInput
         {...props}
         type='text'

@@ -1,4 +1,5 @@
 import { InlineScript } from '@/components/inline-script';
+import { siteUrl } from '@/lib/site-url';
 import Providers from '@/components/layout/providers';
 import { Toaster } from '@/components/ui/sonner';
 import { fontVariables } from '@/components/themes/font.config';
@@ -41,15 +42,6 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [DEFAULT_SHARE_IMAGE]
     }
   };
-}
-
-/** The configured public address; without one, the address the visitor asked for. */
-async function siteUrl() {
-  if (process.env.NEXT_PUBLIC_APP_URL) return new URL(process.env.NEXT_PUBLIC_APP_URL);
-  const list = await headers();
-  const first = (name: string) => list.get(name)?.split(',')[0].trim();
-  const host = first('x-forwarded-host') || first('host') || 'localhost:3000';
-  return new URL(`${first('x-forwarded-proto') || 'http'}://${host}`);
 }
 
 export const viewport: Viewport = {

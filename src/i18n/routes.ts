@@ -74,6 +74,12 @@ export const SECTION_ROUTES = {
 
 export const LOGIN_SLUG = slug('dang-nhap', 'login');
 
+/** Asks for the mail with a link to a new password. */
+export const FORGOT_PASSWORD_SLUG = slug('quen-mat-khau', 'forgot-password');
+
+/** Where that link leads. The backend writes the Vietnamese URL in the mail. */
+export const RESET_PASSWORD_SLUG = slug('dat-lai-mat-khau', 'reset-password');
+
 /** The results of the search box in the header. */
 export const SEARCH_SLUG = slug('tim-kiem', 'search');
 
@@ -107,6 +113,10 @@ export function localePath(locale: Locale, route?: RouteId) {
   return pageId ? `${path}/${section.pages[pageId][locale]}` : path;
 }
 
+export function forgotPasswordPath(locale: Locale) {
+  return `/${locale}/${FORGOT_PASSWORD_SLUG[locale]}`;
+}
+
 export function searchPath(locale: Locale) {
   return `/${locale}/${SEARCH_SLUG[locale]}`;
 }
@@ -130,6 +140,7 @@ export function translatePath(
   const [, , sectionSlug, pageSlug, itemSlug] = pathname.split('/');
   if (sectionSlug === LOGIN_SLUG[from]) return localePath(to, 'login');
   if (sectionSlug === SEARCH_SLUG[from]) return searchPath(to);
+  if (sectionSlug === FORGOT_PASSWORD_SLUG[from]) return forgotPasswordPath(to);
 
   const id = SECTION_IDS.find((item) => getSectionRoute(item).slug[from] === sectionSlug);
   if (!id) return localePath(to);

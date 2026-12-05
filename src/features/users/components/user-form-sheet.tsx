@@ -20,6 +20,7 @@ import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
 import { roleQueries } from '@/features/roles/api/queries';
 import { canGrant } from '@/features/roles/can-grant';
+import { isMemberRole } from '@/features/roles/is-member-role';
 import { useAppForm } from '@/lib/form';
 import { userMutations, userQueries } from '../api/queries';
 import type { User } from '../api/types';
@@ -146,11 +147,15 @@ export function UserFormSheet({ user, open, onOpenChange }: UserFormSheetProps) 
                   children={(field) => (
                     <field.CheckboxGroupField
                       label={t.users.roles}
-                      options={(roles.data ?? []).map((role) => ({
-                        value: role.id,
-                        label: role.name,
-                        disabled: !canGrant(actor, role)
-                      }))}
+                      // The member role comes with approving a member. An account that
+                      // already holds it keeps it: only the checkbox is hidden.
+                      options={(roles.data ?? [])
+                        .filter((role) => !isMemberRole(role))
+                        .map((role) => ({
+                          value: role.id,
+                          label: role.name,
+                          disabled: !canGrant(actor, role)
+                        }))}
                     />
                   )}
                 />

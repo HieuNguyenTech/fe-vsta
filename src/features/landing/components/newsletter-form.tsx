@@ -1,23 +1,32 @@
 'use client';
 
+import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { useI18n } from '@/i18n/provider';
 import { useAppForm } from '@/lib/form';
 import { cn } from '@/lib/utils';
+import { newsletterMutations } from '../api/queries';
 import { createNewsletterSchema, type NewsletterValues } from '../schemas/newsletter';
 import { focusRing } from './primitives';
 
 export function NewsletterForm() {
   const { t } = useI18n();
+  const subscription = useMutation(newsletterMutations.subscribe());
   const form = useAppForm({
     defaultValues: { email: '' } as NewsletterValues,
     validators: {
       onSubmit: createNewsletterSchema(t.home.newsletter.invalidEmail)
     },
-    // There is no subscription endpoint yet: do not report a success that did not happen.
-    onSubmit: () => {
-      toast.info(t.home.newsletter.pending, { position: 'bottom-center' });
+    onSubmit: async ({ value }) => {
+      try {
+        await subscription.mutateAsync(value.email);
+        form.reset();
+        toast.success(t.home.newsletter.success, { position: 'bottom-center' });
+      } catch {
+        // The address stays in the field so the visitor can try again.
+        toast.error(t.home.newsletter.failed, { position: 'bottom-center' });
+      }
     }
   });
 
@@ -62,8 +71,9 @@ export function NewsletterForm() {
                 </label>
                 <button
                   type='submit'
+                  disabled={subscription.isPending}
                   className={cn(
-                    'h-[52px] shrink-0 cursor-pointer rounded-[8px] bg-vsta-primary-500 px-7 text-sm/[1.4] font-semibold text-vsta-bg-50 transition-colors hover:bg-vsta-primary-600',
+                    'h-[52px] shrink-0 cursor-pointer rounded-[8px] bg-vsta-primary-500 px-7 text-sm/[1.4] font-semibold text-vsta-bg-50 transition-colors hover:bg-vsta-primary-600 disabled:cursor-wait disabled:opacity-70',
                     focusRing
                   )}
                 >

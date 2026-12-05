@@ -22,8 +22,13 @@ export function DashboardI18nProvider({
   return <DashboardI18nContext.Provider value={value}>{children}</DashboardI18nContext.Provider>;
 }
 
+/** `null` outside the dashboard, for a component the public website shares. */
+export function useOptionalDashboardI18n() {
+  return useContext(DashboardI18nContext);
+}
+
 export function useDashboardI18n() {
-  const i18n = useContext(DashboardI18nContext);
+  const i18n = useOptionalDashboardI18n();
   if (!i18n) throw new Error('useDashboardI18n must be used inside DashboardI18nProvider');
   return i18n;
 }

@@ -5,7 +5,7 @@
     "overview": "Dashboard: Overview",
     "products": "Dashboard: Products",
     "productView": "Dashboard: Product View",
-    "users": "Dashboard: Users",
+    "users": "Dashboard: Administrators",
     "roles": "Dashboard: Roles",
     "contacts": "Dashboard: Contacts",
     "introduction": "Dashboard: Content pages",
@@ -38,7 +38,7 @@
     },
     "dashboard": "Dashboard",
     "overview": "Overview",
-    "users": "Users",
+    "users": "Administrators",
     "roles": "Roles",
     "contacts": "Contacts",
     "introduction": "Content pages",
@@ -72,6 +72,26 @@
     "toggleSidebar": "Toggle sidebar",
     "signOut": "Sign out",
     "signOutFailed": "Couldn't sign out. Try again."
+  },
+  "account": {
+    "menu": "Edit account",
+    "title": "Your account",
+    "description": "Update your personal details and password.",
+    "profileTab": "Personal details",
+    "passwordTab": "Password",
+    "email": "Login email",
+    "phone": "Phone number",
+    "phoneInvalid": "Enter a valid phone number",
+    "profileSaved": "Details updated",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "passwordHint": "At least 6 characters, with an uppercase letter and a special character. You will need to sign in again.",
+    "currentPasswordRequired": "Please enter your current password",
+    "passwordMismatch": "Passwords do not match",
+    "currentPasswordWrong": "Current password is incorrect",
+    "passwordChanged": "Password changed. Please sign in again.",
+    "passwordSubmit": "Change password"
   },
   "command": {
     "navigation": "Navigation",
@@ -401,27 +421,28 @@
     }
   },
   "users": {
-    "title": "Users",
-    "description": "Manage accounts and their roles.",
-    "add": "Add User",
-    "newTitle": "New User",
-    "editTitle": "Edit User",
-    "newDescription": "Fill in the details to create a new user.",
-    "editDescription": "Update the user details below.",
-    "created": "User created",
-    "updated": "User updated",
-    "deleted": "User deleted successfully",
+    "searchPlaceholder": "Search by name or email...",
+    "title": "Administrators",
+    "description": "Manage administration accounts and their roles.",
+    "add": "Add Administrator",
+    "newTitle": "New Administrator",
+    "editTitle": "Edit Administrator",
+    "newDescription": "Fill in the details to create a new administration account.",
+    "editDescription": "Update the account details below.",
+    "created": "Administrator created",
+    "updated": "Administrator updated",
+    "deleted": "Administrator deleted successfully",
     "email": "Email",
     "password": "Password",
     "newPassword": "New password",
     "keepPassword": "Leave empty to keep the current password.",
-    "passwordHint": "At least 12 characters.",
+    "passwordHint": "At least 6 characters, with an uppercase letter and a special character.",
     "roles": "Roles",
     "disabled": "Disabled",
-    "disabledHint": "A disabled user cannot sign in.",
+    "disabledHint": "A disabled account cannot sign in.",
     "active": "Active",
-    "createSubmit": "Create User",
-    "updateSubmit": "Update User",
+    "createSubmit": "Create Administrator",
+    "updateSubmit": "Update Administrator",
     "you": "You",
     "assigned": "{count} assigned"
   },
@@ -443,6 +464,16 @@
     "system": "System"
   },
   "contacts": {
+    "tabs": {
+      "requests": "Requests",
+      "newsletter": "Newsletter sign-ups"
+    },
+    "newsletter": {
+      "subscribedAt": "Subscribed on",
+      "search": "Search by email",
+      "total": "Total: {count} addresses",
+      "deleted": "Subscriber deleted"
+    },
     "title": "Contacts",
     "description": "Manage contact requests from the website.",
     "name": "Full name",
@@ -926,6 +957,8 @@
     "noKeyword": "No SEO keyword yet."
   },
   "validation": {
+    "phoneRequired": "Please enter a phone number",
+    "yearRange": "Enter a year from 1900 to 2100",
     "max200": "Up to 200 characters",
     "max500": "Up to 500 characters",
     "slugTooLong": "The URL path is limited to 100 characters",
@@ -945,7 +978,7 @@
     "urlTooLong": "The URL is too long",
     "urlFormat": "Enter a URL starting with http:// or https://",
     "email": "Please enter a valid email",
-    "passwordLength": "Password must be 12 to 72 characters",
+    "passwordRules": "Password needs 6+ characters with an uppercase letter and a special character",
     "roleSlug": "2-50 characters: lowercase letters, digits, - or _, starting with a letter",
     "imageRequired": "Image is required.",
     "imageSize": "Max file size is 5MB.",
@@ -973,6 +1006,20 @@
     "description": "You are signed in, but this account cannot use the dashboard."
   },
   "members": {
+    "rejectionReason": "Reason for refusal",
+    "rejectionPlaceholder": "This is emailed to the applicant.",
+    "rejectionSent": "The reason was emailed to {email}.",
+    "rejectionFailed": "The refusal email could not be sent.",
+    "rejectionNotConfigured": "No email was sent: the server has no mail configuration.",
+    "edit": "Edit details",
+    "editTitle": "Edit member details",
+    "emailLocked": "The email is the login of the account and cannot be changed.",
+    "searchBranch": "Search branches...",
+    "branchSelected": "{count} selected",
+    "add": "Add member",
+    "addDescription": "The member is approved at once. An account and temporary password are sent to the email entered.",
+    "created": "Member added.",
+    "duplicate": "A member with this email already exists.",
     "title": "Members",
     "description": "Manage the approved members.",
     "view": "View",
@@ -1031,7 +1078,7 @@
       },
       "reject": {
         "title": "Reject this application?",
-        "description": "It moves to Rejected and can still be approved later.",
+        "description": "The application moves to Not approved and the text below is emailed to {email}.",
         "action": "Reject"
       },
       "resend": {
@@ -1046,7 +1093,7 @@
       },
       "revoke": {
         "title": "Withdraw the approval?",
-        "description": "The member account is disabled. The record moves to Rejected.",
+        "description": "The member account is locked, the record moves to Not approved and the text below is emailed to {email}.",
         "action": "Withdraw"
       },
       "deleteMember": {

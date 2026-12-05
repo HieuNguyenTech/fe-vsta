@@ -45,6 +45,10 @@ const arrowClass = cn(
   focusRing
 );
 
+/** The text of the slide on screen comes in line by line; the delay is set on each line. */
+const enterClass =
+  'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-10 motion-safe:fill-mode-both motion-safe:duration-700 motion-safe:ease-out';
+
 const SCROLL_MS = 900;
 
 /**
@@ -176,7 +180,7 @@ export function HeroSlider({ initialBanners }: { initialBanners?: Banner[] }) {
             aria-label={`${index + 1} / ${slides.length}`}
             inert={index !== active}
             className={cn(
-              'absolute inset-0 transition-opacity duration-300 ease-out',
+              'absolute inset-0 transition-opacity duration-1000 ease-out',
               index === active ? 'opacity-100' : 'opacity-0'
             )}
           >
@@ -187,7 +191,14 @@ export function HeroSlider({ initialBanners }: { initialBanners?: Banner[] }) {
               sizes='100vw'
               loading={index === 0 ? 'eager' : 'lazy'}
               fetchPriority={index === 0 ? 'high' : 'auto'}
-              className='object-cover'
+              // Zooms in slowly while the slide is on screen.
+              className={cn(
+                'object-cover motion-safe:transition-transform motion-safe:ease-out',
+                index === active
+                  ? 'scale-110 motion-safe:duration-[6000ms]'
+                  : 'motion-safe:duration-1000',
+                'motion-reduce:scale-100'
+              )}
             />
             {hasContent(slide) && (
               <>
@@ -195,7 +206,12 @@ export function HeroSlider({ initialBanners }: { initialBanners?: Banner[] }) {
                 <div className='absolute inset-0 bg-[linear-gradient(180deg,rgba(0,22,6,0.251)_0%,rgba(0,22,6,0.702)_45%,rgba(0,22,6,0.949)_100%)] lg:bg-[linear-gradient(180deg,rgba(0,22,6,0.302)_0%,rgba(0,22,6,0.749)_100%)]' />
                 <div className='relative mx-auto flex h-full w-full max-w-[1392px] flex-col justify-end gap-4 px-4 pb-[120px] lg:justify-center lg:gap-6 lg:px-24 lg:pb-0'>
                   {slide.label && (
-                    <p className='flex w-fit items-center gap-2 rounded-full border border-white/25 bg-[rgba(0,22,6,0.3)] px-3 py-1.5 lg:px-3.5'>
+                    <p
+                      className={cn(
+                        'flex w-fit items-center gap-2 rounded-full border border-white/25 bg-[rgba(0,22,6,0.3)] px-3 py-1.5 lg:px-3.5',
+                        index === active && [enterClass, 'motion-safe:delay-150']
+                      )}
+                    >
                       <span className='size-2 rounded-full bg-vsta-accent-500' />
                       <span className='text-xs/[1.4] font-semibold tracking-[2px] text-vsta-accent-400 uppercase'>
                         {slide.label}
@@ -203,16 +219,31 @@ export function HeroSlider({ initialBanners }: { initialBanners?: Banner[] }) {
                     </p>
                   )}
                   {slide.title && (
-                    <h2 className='max-w-[760px] text-[30px]/[1.2] font-bold text-vsta-bg-50 lg:text-[46px]/[1.15] lg:whitespace-pre-line'>
+                    <h2
+                      className={cn(
+                        'max-w-[760px] text-[30px]/[1.2] font-bold text-vsta-bg-50 lg:text-[46px]/[1.15] lg:whitespace-pre-line',
+                        index === active && [enterClass, 'motion-safe:delay-300']
+                      )}
+                    >
                       {slide.title}
                     </h2>
                   )}
                   {slide.description && (
-                    <p className='max-w-[640px] text-[15px]/[1.6] text-vsta-bg-200 lg:text-base/[1.6]'>
+                    <p
+                      className={cn(
+                        'max-w-[640px] text-[15px]/[1.6] text-vsta-bg-200 lg:text-base/[1.6]',
+                        index === active && [enterClass, 'motion-safe:delay-500']
+                      )}
+                    >
                       <Responsive full={slide.description} short={slide.shortDescription} />
                     </p>
                   )}
-                  <div className='flex gap-3'>
+                  <div
+                    className={cn(
+                      'flex gap-3',
+                      index === active && [enterClass, 'motion-safe:delay-700']
+                    )}
+                  >
                     {slide.primary && (
                       <Link
                         href={slide.primary.href}

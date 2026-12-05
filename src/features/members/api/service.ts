@@ -6,7 +6,8 @@ import type {
   MemberApplication,
   MemberApplicationPayload,
   MemberChanges,
-  MemberFilters
+  MemberFilters,
+  MemberPayload
 } from './types';
 
 const MEMBERS = '/members';
@@ -23,6 +24,11 @@ export function getMembers({ page, limit, status, search }: MemberFilters) {
 
 export async function getMember(id: string) {
   return (await apiClient<ApiResponse<Member>>(`${MEMBERS}/${id}`)).data;
+}
+
+export async function createMember(member: MemberPayload) {
+  const options = { method: 'POST', body: JSON.stringify(member) };
+  return (await apiClient<ApiResponse<Member>>(MEMBERS, options)).data;
 }
 
 export async function updateMember(id: string, changes: MemberChanges) {

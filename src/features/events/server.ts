@@ -28,16 +28,42 @@ export async function getManagedEventTitle(id: string) {
   return ((await response.json()) as ApiResponse<EventDetail>).data.title;
 }
 
-/** The events that have not ended, the earliest first. */
-export async function getUpcomingEvents(query: { page?: number; limit?: number }) {
+/**
+ * The events of a period, the earliest first, narrowed by a text when there is one. Without a
+ * period, those that have not ended.
+ */
+export async function getUpcomingEvents(query: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  from?: string;
+  to?: string;
+}) {
   const params = new URLSearchParams({
     page: String(query.page ?? 1),
-    limit: String(query.limit ?? EVENTS_PER_PAGE),
-    from: new Date().toISOString()
+    limit: String(query.limit ?? EVENTS_PER_PAGE)
   });
+  const from = query.from ?? (query.to ? undefined : new Date().toISOString());
+  if (from) params.set('from', from);
+  if (query.to) params.set('to', query.to);
+  if (query.search) params.set('search', query.search);
   const response = await read(`/events?${params}`);
   if (!response.ok) throw new Error(`Cannot load the events (${response.status})`);
   return (await response.json()) as PaginatedResponse<EventSummary>;
+}
+
+/** The published events that take place between two instants, the earliest first. */
+export async function getEventsBetween(from: string, to: string) {
+  const events: EventSummary[] = [];
+  for (let page = 1; page <= 10; page++) {
+    const params = new URLSearchParams({ page: String(page), limit: '50', from, to });
+    const response = await read(`/events?${params}`);
+    if (!response.ok) throw new Error(`Cannot load the events (${response.status})`);
+    const { data, meta } = (await response.json()) as PaginatedResponse<EventSummary>;
+    events.push(...data);
+    if (page >= meta.totalPages) break;
+  }
+  return events;
 }
 
 /** The published events matching a text, ended ones included, the earliest first. */

@@ -35,6 +35,7 @@ import { usePathname } from 'next/navigation';
 import { Icons } from '@/components/icons';
 import { useAuth } from '@/features/auth/components/auth-provider';
 import { signOut } from '@/features/auth/sign-out';
+import { AccountDialog } from '@/features/account/components/account-dialog';
 import { usePendingApprovals } from '@/features/approvals/use-pending-approvals';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
@@ -50,6 +51,7 @@ export default function AppSidebar({
   const pathname = usePathname();
   const { user } = useAuth();
   const { t } = useDashboardI18n();
+  const [accountOpen, setAccountOpen] = useState(false);
   const configuredGroups = useMemo(() => navGroups ?? getNavGroups(t.nav), [navGroups, t]);
   const filteredGroups = useFilteredNavGroups(configuredGroups);
   // `/portal` is a prefix of `/portal/varieties`: only the longest matching link is active
@@ -134,6 +136,10 @@ export default function AppSidebar({
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
+                  <DropdownMenuItem onClick={() => setAccountOpen(true)}>
+                    <Icons.settings className='mr-2 h-4 w-4' />
+                    {t.account.menu}
+                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => signOut(t.layout.signOutFailed)}>
                     <Icons.logout className='mr-2 h-4 w-4' />
                     {t.layout.signOut}
@@ -141,6 +147,7 @@ export default function AppSidebar({
                 </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
+            <AccountDialog open={accountOpen} onOpenChange={setAccountOpen} />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>

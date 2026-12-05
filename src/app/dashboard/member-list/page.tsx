@@ -1,6 +1,7 @@
 import PageContainer from '@/components/layout/page-container';
 import { PERMISSIONS } from '@/features/auth/permissions';
 import { canAccess } from '@/features/auth/server/current-user';
+import { AddMemberButton } from '@/features/members/components/add-member-button';
 import { MembersTable } from '@/features/members/components/members-table';
 import { getDashboardDictionary } from '@/i18n/dashboard/server';
 
@@ -19,6 +20,7 @@ export default async function MemberListPage() {
       access={access}
       pageTitle={t.members.title}
       pageDescription={t.members.description}
+      pageHeaderAction={<AddMemberButton />}
     >
       <MembersTable />
     </PageContainer>

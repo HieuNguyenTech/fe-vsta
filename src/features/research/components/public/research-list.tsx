@@ -6,6 +6,7 @@ import { GALLERY_PAGE_SIZE, GALLERY_PAGE_SIZES, paginate } from '@/features/gall
 import { Badge, buttonStyles, focusRing } from '@/features/landing/components/primitives';
 import { localePath } from '@/i18n/routes';
 import { getDictionary, getLocale } from '@/i18n/server';
+import { foldText } from '@/lib/fold-text';
 import { cn } from '@/lib/utils';
 import { RESEARCH_PROJECT_STATUSES, type ResearchProjectStatus } from '../../kinds';
 import { getPublicResearchProjects } from '../../server';
@@ -37,11 +38,11 @@ export async function PublicResearchProjects({
   const pager = dictionary.memberPage;
   const path = localePath(locale, 'science.projects');
 
-  const needle = search?.toLowerCase();
+  const needle = search && foldText(search);
   const projects = all.filter(
     (item) =>
       (!status || item.status === status) &&
-      (!needle || `${item.title.vi} ${item.title.en} ${item.code}`.toLowerCase().includes(needle))
+      (!needle || foldText(`${item.title.vi} ${item.title.en} ${item.code}`).includes(needle))
   );
   const present = RESEARCH_PROJECT_STATUSES.filter((item) =>
     all.some((one) => one.status === item)

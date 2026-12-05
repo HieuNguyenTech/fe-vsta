@@ -7,9 +7,11 @@ import { formatDate, interpolate } from '@/i18n/format';
 import { eventsPath, localePath } from '@/i18n/routes';
 import { getDictionary, getLocale } from '@/i18n/server';
 import { PUBLIC_BACKEND_URL } from '@/lib/backend-url';
+import { siteUrl } from '@/lib/site-url';
 import { cn } from '@/lib/utils';
 import type { EventDetail } from '../../api/types';
 import { formatEventPeriod, formatStart, speakerInitials } from '../../utils/format';
+import { googleCalendarUrl } from '../../utils/google-calendar';
 import { RegistrationPanel } from './registration-panel';
 
 const headingClass = 'text-lg/[1.4] font-bold text-vsta-fg-950';
@@ -24,6 +26,14 @@ export async function EventDetailPage({ event }: { event: EventDetail }) {
   const venue = event.venue[locale] || event.city[locale];
   const content = event.content[locale];
   const description = event.description[locale];
+  const pageUrl = new URL(eventsPath(locale, event.slug[locale]), await siteUrl()).href;
+  const googleUrl = googleCalendarUrl({
+    title,
+    startAt: event.startAt,
+    endAt: event.endAt,
+    location: [event.venue[locale], event.city[locale]].filter(Boolean).join(', '),
+    details: [description, pageUrl].filter(Boolean).join('\n\n')
+  });
   const note = [
     event.registrationNote[locale],
     event.registrationDeadline &&
@@ -224,13 +234,24 @@ export async function EventDetailPage({ event }: { event: EventDetail }) {
                 </div>
               ))}
             </dl>
-            <a
-              href={`${PUBLIC_BACKEND_URL}/events/${event.id}/calendar.ics?lang=${locale}`}
-              className={cn(buttonStyles({ variant: 'link' }), 'mt-1')}
-            >
-              {text.addToCalendar}
-              <Icons.arrowRight aria-hidden className='size-4' />
-            </a>
+            <div className='mt-4 flex flex-col items-center gap-1'>
+              <a
+                href={googleUrl}
+                target='_blank'
+                rel='noopener noreferrer'
+                className={buttonStyles({ className: 'w-full px-2' })}
+              >
+                <Icons.calendar aria-hidden className='size-4' />
+                {text.addToGoogle}
+              </a>
+              <a
+                href={`${PUBLIC_BACKEND_URL}/events/${event.id}/calendar.ics?lang=${locale}`}
+                className={buttonStyles({ variant: 'link' })}
+              >
+                <Icons.download aria-hidden className='size-4' />
+                {text.downloadIcs}
+              </a>
+            </div>
           </div>
         </aside>
       </div>

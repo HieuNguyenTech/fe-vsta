@@ -8,7 +8,14 @@ import {
 } from '@/features/auth/server/cookies';
 import { refreshSession } from '@/features/auth/server/refresh';
 import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, LOCALE_HEADER, type Locale } from '@/i18n/config';
-import { localePath, LOGIN_SLUG, searchPath, SEARCH_SLUG } from '@/i18n/routes';
+import {
+  FORGOT_PASSWORD_SLUG,
+  localePath,
+  LOGIN_SLUG,
+  RESET_PASSWORD_SLUG,
+  searchPath,
+  SEARCH_SLUG
+} from '@/i18n/routes';
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -43,6 +50,9 @@ export async function proxy(request: NextRequest) {
     return withSession(request, () => showPage(request, first, 'login'));
   }
   if (second === 'login') return redirectTo(request, localePath(first, 'login'));
+
+  if (second === FORGOT_PASSWORD_SLUG[first]) return showPage(request, first, 'forgot-password');
+  if (second === RESET_PASSWORD_SLUG[first]) return showPage(request, first, 'reset-password');
 
   if (second === SEARCH_SLUG[first]) return showPage(request, first, 'search');
   if (second === 'search') return redirectTo(request, searchPath(first));
@@ -93,7 +103,11 @@ function redirectTo(request: NextRequest, pathname: string) {
 }
 
 /** For a page with its own URL in each language, all of which render `app/[locale]/<folder>`. */
-function showPage(request: NextRequest, locale: Locale, folder: 'login' | 'search') {
+function showPage(
+  request: NextRequest,
+  locale: Locale,
+  folder: 'login' | 'search' | 'forgot-password' | 'reset-password'
+) {
   const url = request.nextUrl.clone();
   url.pathname = `/${locale}/${folder}`;
   const init = { request: { headers: request.headers } };

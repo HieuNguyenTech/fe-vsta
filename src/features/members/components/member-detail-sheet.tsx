@@ -21,12 +21,15 @@ import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
 import { branchQueries } from '@/features/branches/api/queries';
+import { toSearchText } from '@/features/branches/components/branches-table';
 import { LOCALE_TAGS } from '@/i18n/config';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
 import { formatBytes } from '@/lib/utils';
 import { memberMutations, memberQueries } from '../api/queries';
 import type { Member, MemberStatus } from '../api/types';
+import { MemberFormDialog } from './member-form-dialog';
+import { MemberRejectDialog } from './member-reject-dialog';
 import { MemberStatusBadge } from './member-status-badge';
 
 const onError = (error: Error) => toast.error(error.message);
@@ -87,6 +90,8 @@ function MemberDetail({
   const queryClient = useQueryClient();
   const [note, setNote] = useState(member.note ?? '');
   const [chosen, setChosen] = useState(member.branches ?? []);
+  const [branchSearch, setBranchSearch] = useState('');
+  const [editing, setEditing] = useState(false);
   const [joinedYear, setJoinedYear] = useState(member.joinedYear?.toString() ?? '');
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const branches = useQuery({
@@ -98,6 +103,10 @@ function MemberDetail({
     ...(member.branches ?? []),
     ...(branches.data?.map((item) => item.name) ?? [])
   ]);
+  const wantedBranch = toSearchText(branchSearch.trim());
+  const shownBranches = [...branchNames].filter((name) =>
+    toSearchText(name).includes(wantedBranch)
+  );
   const branchesChanged =
     chosen.length !== (member.branches ?? []).length ||
     chosen.some((name) => !member.branches?.includes(name));
@@ -126,8 +135,14 @@ function MemberDetail({
       if (changes.status === 'approved') {
         toast.success(t.members.approved);
         announce(saved);
+      } else if (changes.status === 'rejected') {
+        toast.success(t.members.rejected);
+        if (saved.rejectionMailStatus === 'sent')
+          toast.success(interpolate(t.members.rejectionSent, { email: saved.email }));
+        else if (saved.rejectionMailStatus === 'failed') toast.error(t.members.rejectionFailed);
+        else toast.warning(t.members.rejectionNotConfigured);
       } else {
-        toast.success(changes.status === 'rejected' ? t.members.rejected : t.members.saved);
+        toast.success(t.members.saved);
       }
       if (changes.status) onGone();
     },
@@ -154,11 +169,12 @@ function MemberDetail({
 
   function confirm() {
     if (confirmation === 'approve') setStatus('approved');
-    // Withdrawing an approval refuses the application, which closes the account.
-    else if (confirmation === 'reject' || confirmation === 'revoke') setStatus('rejected');
     else if (confirmation === 'resend') resend.mutate(member.id);
     else if (confirmation) remove.mutate(member.id);
   }
+
+  // Withdrawing an approval refuses the application, which closes the account.
+  const refusal = confirmation === 'reject' || confirmation === 'revoke' ? confirmation : null;
 
   const date = (value: string) => new Date(value).toLocaleString(LOCALE_TAGS[locale]);
   const details: [string, string | undefined][] = [
@@ -177,7 +193,32 @@ function MemberDetail({
   return (
     <>
       <div className='flex flex-1 flex-col gap-6 overflow-y-auto px-4'>
-        <MemberStatusBadge status={member.status} />
+        <div className='flex items-center justify-between gap-2'>
+          <MemberStatusBadge status={member.status} />
+          {canManage && isMember && (
+            <Button variant='outline' size='sm' onClick={() => setEditing(true)}>
+              <Icons.edit aria-hidden className='size-4' />
+              {t.members.edit}
+            </Button>
+          )}
+        </div>
+        {member.rejectionReason && (
+          <section className='border-destructive/30 bg-destructive/5 flex flex-col gap-1 rounded-md border p-3 text-sm'>
+            <h3 className='font-medium'>{t.members.rejectionReason}</h3>
+            <p className='break-words whitespace-pre-line'>{member.rejectionReason}</p>
+            {member.rejectionMailStatus && (
+              <p className='text-muted-foreground text-xs'>
+                {member.rejectionMailStatus === 'sent'
+                  ? interpolate(t.members.rejectionSent, { email: member.email })
+                  : member.rejectionMailStatus === 'failed'
+                    ? t.members.rejectionFailed
+                    : t.members.rejectionNotConfigured}
+              </p>
+            )}
+          </section>
+        )}
+        {/* Mounted on demand, so the form starts from the latest data. */}
+        {editing && <MemberFormDialog member={member} onClose={() => setEditing(false)} />}
 
         <dl className='grid gap-x-4 gap-y-3 text-sm sm:grid-cols-[160px_minmax(0,1fr)]'>
           {details
@@ -243,31 +284,59 @@ function MemberDetail({
         )}
 
         {canManage && isMember && (
-          <section className='grid gap-3 sm:grid-cols-[minmax(0,1fr)_130px]'>
-            <div className='flex flex-col gap-2 text-sm font-medium'>
-              <span>{t.members.branch}</span>
-              <div
-                role='group'
-                aria-label={t.members.branch}
-                className='flex max-h-48 flex-col gap-2 overflow-y-auto rounded-md border p-3 font-normal'
-              >
-                {branchNames.size === 0 && <span>{t.common.none}</span>}
-                {[...branchNames].map((name) => (
-                  <label key={name} className='flex items-center gap-2'>
-                    <Checkbox
-                      checked={chosen.includes(name)}
-                      onCheckedChange={(next) =>
-                        setChosen((names) =>
-                          next === true ? [...names, name] : names.filter((item) => item !== name)
-                        )
-                      }
-                    />
-                    {name}
-                  </label>
-                ))}
+          <section className='flex flex-col gap-3'>
+            <div className='flex flex-col gap-2 text-sm'>
+              <div className='flex items-center justify-between gap-2'>
+                <h3 className='font-medium'>{t.members.branch}</h3>
+                <span className='text-muted-foreground text-xs'>
+                  {interpolate(t.members.branchSelected, { count: String(chosen.length) })}
+                </span>
+              </div>
+              <div className='overflow-hidden rounded-md border'>
+                <div className='relative border-b'>
+                  <Icons.search
+                    aria-hidden
+                    className='text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2'
+                  />
+                  <Input
+                    type='search'
+                    aria-label={t.members.searchBranch}
+                    placeholder={t.members.searchBranch}
+                    className='rounded-none border-0 pl-9 shadow-none'
+                    value={branchSearch}
+                    onChange={(e) => setBranchSearch(e.target.value)}
+                  />
+                </div>
+                <div
+                  role='group'
+                  aria-label={t.members.branch}
+                  className='flex max-h-56 flex-col overflow-y-auto p-1'
+                >
+                  {shownBranches.length === 0 && (
+                    <span className='text-muted-foreground px-2 py-3 text-center'>
+                      {wantedBranch ? t.table.noResults : t.common.none}
+                    </span>
+                  )}
+                  {shownBranches.map((name) => (
+                    <label
+                      key={name}
+                      className='hover:bg-muted flex cursor-pointer items-center gap-2 rounded-sm px-2 py-2'
+                    >
+                      <Checkbox
+                        checked={chosen.includes(name)}
+                        onCheckedChange={(next) =>
+                          setChosen((names) =>
+                            next === true ? [...names, name] : names.filter((item) => item !== name)
+                          )
+                        }
+                      />
+                      {name}
+                    </label>
+                  ))}
+                </div>
               </div>
               {branches.error && (
-                <span role='alert' className='text-destructive font-normal'>
+                <span role='alert' className='text-destructive'>
                   {branches.error.message}
                 </span>
               )}
@@ -363,8 +432,20 @@ function MemberDetail({
         </SheetFooter>
       )}
 
+      {refusal && (
+        <MemberRejectDialog
+          action={refusal}
+          email={member.email}
+          loading={busy}
+          onClose={() => setConfirmation(null)}
+          onConfirm={(rejectionReason) =>
+            update.mutate({ id: member.id, changes: { status: 'rejected', rejectionReason } })
+          }
+        />
+      )}
+
       <AlertModal
-        isOpen={confirmation !== null}
+        isOpen={confirmation !== null && !refusal}
         onClose={() => setConfirmation(null)}
         onConfirm={confirm}
         loading={busy}
