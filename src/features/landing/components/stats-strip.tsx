@@ -8,6 +8,7 @@ import {
   getHomeResearchProjects,
   getVarietyTotal
 } from '../server';
+import { CountUp } from './count-up';
 import { containerClass, Eyebrow, Responsive } from './primitives';
 
 const STATS = [
@@ -53,7 +54,11 @@ export async function StatsStrip() {
                 <stat.icon className='size-5' />
               </span>
               <span className='text-[32px]/none font-bold text-vsta-primary-800'>
-                {formatOptionalCount(values[stat.id], locale)}
+                {typeof values[stat.id] === 'number' ? (
+                  <CountUp value={values[stat.id] as number} locale={locale} />
+                ) : (
+                  formatOptionalCount(values[stat.id], locale)
+                )}
               </span>
               <span className='min-h-[45px] text-base/[1.4] font-bold text-vsta-fg-950'>
                 <Responsive

@@ -10,6 +10,7 @@ import { useI18n } from '@/i18n/provider';
 import { localePath } from '@/i18n/routes';
 import { cn } from '@/lib/utils';
 import { getBanners } from '@/features/banners/api/service';
+import type { Banner } from '@/features/banners/api/types';
 import { buttonStyles, focusRing, Responsive } from './primitives';
 
 const AUTOPLAY_MS = 5000;
@@ -44,9 +45,40 @@ const arrowClass = cn(
   focusRing
 );
 
+const SCROLL_MS = 900;
+
+/**
+ * Glides to the section a link points at. Animated here because the browser's own smooth
+ * scrolling is switched off by some system settings.
+ */
+function glideTo(event: React.MouseEvent<HTMLAnchorElement>) {
+  const target = document.querySelector<HTMLElement>(event.currentTarget.hash);
+  if (!target) return;
+  event.preventDefault();
+
+  const from = window.scrollY;
+  const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+  const distance = target.getBoundingClientRect().top - margin;
+  let frame = 0;
+  let start: number | undefined;
+  // Whoever scrolls by hand takes over.
+  const stop = () => cancelAnimationFrame(frame);
+  window.addEventListener('wheel', stop, { once: true, passive: true });
+  window.addEventListener('touchstart', stop, { once: true, passive: true });
+
+  const tick = (now: number) => {
+    start ??= now;
+    const progress = Math.min((now - start) / SCROLL_MS, 1);
+    const eased = progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
+    window.scrollTo({ top: from + distance * eased, behavior: 'instant' });
+    if (progress < 1) frame = requestAnimationFrame(tick);
+  };
+  frame = requestAnimationFrame(tick);
+}
+
 const pad = (value: number) => String(value).padStart(2, '0');
 
-export function HeroSlider() {
+export function HeroSlider({ initialBanners }: { initialBanners?: Banner[] }) {
   const {
     locale,
     t: {
@@ -58,7 +90,8 @@ export function HeroSlider() {
   const touchStart = useRef<number | null>(null);
   const banners = useQuery({
     queryKey: ['landing', 'banners'],
-    queryFn: getBanners
+    queryFn: getBanners,
+    initialData: initialBanners
   });
   const slides = banners.data?.length
     ? banners.data.map((banner, index) => {
@@ -117,6 +150,7 @@ export function HeroSlider() {
               fill
               sizes='100vw'
               loading={index === 0 ? 'eager' : 'lazy'}
+              fetchPriority={index === 0 ? 'high' : 'auto'}
               className='object-cover'
             />
             <div className='absolute inset-0 bg-[linear-gradient(90deg,rgba(0,22,6,0.949)_0%,rgba(0,22,6,0.251)_100%)] max-lg:hidden' />
@@ -203,12 +237,13 @@ export function HeroSlider() {
         </button>
         <a
           href='#thong-ke'
+          onClick={glideTo}
           className={cn(
             'absolute bottom-[18px] left-1/2 flex w-[120px] -translate-x-1/2 flex-col items-center gap-1.5 rounded-[6px] text-[13px]/[1.5] font-medium text-vsta-bg-100 max-lg:hidden',
             focusRing
           )}
         >
-          <span className='flex size-9 items-center justify-center rounded-full border border-white/40'>
+          <span className='flex size-9 animate-bounce items-center justify-center rounded-full border border-white/40'>
             <Icons.arrowDown className='size-4' />
           </span>
           {t.scrollDown}

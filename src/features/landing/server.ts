@@ -1,5 +1,9 @@
 // Server only: the figures and lists of the home page.
 import { cache } from 'react';
+import { backendFetch } from '@/features/auth/server/backend';
+import type { Banner } from '@/features/banners/api/types';
+import type { Logo } from '@/features/logos/api/types';
+import type { ApiResponse } from '@/lib/api-client';
 import { getPublicBranches } from '@/features/branches/server';
 import { getPublicGallery } from '@/features/gallery/server';
 import { getPublicLegalDocuments } from '@/features/legal-documents/server';
@@ -23,6 +27,15 @@ function optional<T>(read: () => Promise<T>) {
     }
   });
 }
+
+async function readList<T>(path: string) {
+  const response = await backendFetch(path);
+  if (!response.ok) throw new Error(`Cannot load ${path} (${response.status})`);
+  return ((await response.json()) as ApiResponse<T[]>).data;
+}
+
+export const getHomeBanners = optional(() => readList<Banner>('/association/banners'));
+export const getHomeLogos = optional(() => readList<Logo>('/association/logos'));
 
 /** The members shown on the home page are drawn from the largest page of the directory. */
 const MEMBER_POOL = 48;

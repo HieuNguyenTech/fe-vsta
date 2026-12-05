@@ -645,6 +645,13 @@
   }
 }
 
+/* In-page links of the public site glide to their section. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.vsta-scope) {
+    scroll-behavior: smooth;
+  }
+}
+
 @keyframes logo-marquee {
   to {
     transform: translateX(-50%);

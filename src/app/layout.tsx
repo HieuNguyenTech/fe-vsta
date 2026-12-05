@@ -62,6 +62,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang={isLocale(locale) ? locale : 'en'}
       className={fontVariables}
+      // Lets Next jump, not glide, when it scrolls on a change of page.
+      data-scroll-behavior='smooth'
       suppressHydrationWarning
     >
       <head>

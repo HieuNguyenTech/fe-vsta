@@ -36,8 +36,12 @@ function LogoItem({ logo }: { logo: Logo }) {
   );
 }
 
-export function LogoCarousel() {
-  const logos = useQuery({ queryKey: ['landing', 'logos'], queryFn: getLogos });
+export function LogoCarousel({ initialLogos }: { initialLogos?: Logo[] }) {
+  const logos = useQuery({
+    queryKey: ['landing', 'logos'],
+    queryFn: getLogos,
+    initialData: initialLogos
+  });
   const items = [...(logos.data ?? [])].sort((a, b) => a.order - b.order);
   if (items.length === 0) return null;
 
