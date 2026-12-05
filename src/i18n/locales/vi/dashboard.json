@@ -480,7 +480,7 @@
     "description": "Quản lý ảnh bìa, nội dung, nút bấm và thứ tự hiển thị.",
     "add": "Thêm ảnh bìa",
     "editTitle": "Sửa ảnh bìa",
-    "sheetDescription": "Tải ảnh lên, nhập nội dung và chọn thứ tự hiển thị. Ngôn ngữ nào để trống tiêu đề sẽ dùng nội dung mặc định.",
+    "sheetDescription": "Tải ảnh lên, nhập nội dung và chọn thứ tự hiển thị. Mục để trống sẽ không hiện trên trang chủ.",
     "created": "Đã thêm ảnh bìa",
     "updated": "Đã cập nhật ảnh bìa",
     "deleted": "Đã xoá ảnh bìa",

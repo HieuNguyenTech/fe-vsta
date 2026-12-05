@@ -74,6 +74,9 @@ export const SECTION_ROUTES = {
 
 export const LOGIN_SLUG = slug('dang-nhap', 'login');
 
+/** The results of the search box in the header. */
+export const SEARCH_SLUG = slug('tim-kiem', 'search');
+
 /** The events are a page of the news section, which lists and shows them itself. */
 export const EVENTS_PAGE_SLUG = slug('lich-su-kien', 'events');
 
@@ -104,6 +107,10 @@ export function localePath(locale: Locale, route?: RouteId) {
   return pageId ? `${path}/${section.pages[pageId][locale]}` : path;
 }
 
+export function searchPath(locale: Locale) {
+  return `/${locale}/${SEARCH_SLUG[locale]}`;
+}
+
 /** The list of events in `locale`, or the page of one of them. */
 export function eventsPath(locale: Locale, eventSlug?: string) {
   const path = `${localePath(locale, 'news')}/${EVENTS_PAGE_SLUG[locale]}`;
@@ -122,6 +129,7 @@ export function translatePath(
 ) {
   const [, , sectionSlug, pageSlug, itemSlug] = pathname.split('/');
   if (sectionSlug === LOGIN_SLUG[from]) return localePath(to, 'login');
+  if (sectionSlug === SEARCH_SLUG[from]) return searchPath(to);
 
   const id = SECTION_IDS.find((item) => getSectionRoute(item).slug[from] === sectionSlug);
   if (!id) return localePath(to);

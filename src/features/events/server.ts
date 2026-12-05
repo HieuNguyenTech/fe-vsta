@@ -40,6 +40,18 @@ export async function getUpcomingEvents(query: { page?: number; limit?: number }
   return (await response.json()) as PaginatedResponse<EventSummary>;
 }
 
+/** The published events matching a text, ended ones included, the earliest first. */
+export async function searchEvents(query: { search: string; page: number; limit: number }) {
+  const params = new URLSearchParams({
+    search: query.search,
+    page: String(query.page),
+    limit: String(query.limit)
+  });
+  const response = await read(`/events?${params}`);
+  if (!response.ok) throw new Error(`Cannot search the events (${response.status})`);
+  return (await response.json()) as PaginatedResponse<EventSummary>;
+}
+
 /** `null` when no published event has this slug. */
 export const getPublicEvent = cache(
   async (locale: Locale, slug: string): Promise<EventDetail | null> => {

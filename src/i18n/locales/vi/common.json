@@ -1,7 +1,6 @@
 {
   "viewAll": "Xem tất cả",
   "search": "Tìm kiếm",
-  "searchPending": "Chức năng tìm kiếm đang được hoàn thiện.",
   "signIn": "Đăng nhập",
   "joinMember": "Đăng ký hội viên",
   "language": "Ngôn ngữ",
@@ -15,6 +14,38 @@
     "searchPlaceholder": "Tìm giống, văn bản, tin tức...",
     "searchSubmit": "Tìm",
     "mainMenu": "Menu chính"
+  },
+  "searchPage": {
+    "title": "Tìm kiếm",
+    "inputLabel": "Từ khóa tìm kiếm",
+    "submit": "Tìm",
+    "prompt": "Nhập từ khóa để tìm giống, văn bản, tin tức, sự kiện, hội viên, đề tài và ấn phẩm.",
+    "summary": "{count} kết quả cho “{query}”",
+    "empty": "Không tìm thấy kết quả cho “{query}”.",
+    "failed": "Chưa tải được kết quả của mục này. Vui lòng thử lại.",
+    "viewAll": "Xem tất cả {count} kết quả",
+    "count": "{count} kết quả",
+    "scope": "Phạm vi tìm kiếm",
+    "all": "Tất cả",
+    "action": "Tìm kiếm",
+    "viewAllIn": "Xem tất cả {count} kết quả trong {group}",
+    "footer": "Nhấn Enter để xem toàn bộ kết quả · Esc để đóng",
+    "popular": "Tìm kiếm phổ biến",
+    "recent": "Tìm gần đây",
+    "popularTerms": ["Lúa chịu mặn","Ngô lai","Luật Trồng trọt","Tự công bố lưu hành","Hội chợ giống 2027"],
+    "loading": "Đang tìm...",
+    "openPage": "Xem tất cả kết quả cho “{query}”",
+    "close": "Đóng",
+    "back": "Tất cả kết quả",
+    "groups": {
+      "varieties": "Giống cây trồng",
+      "news": "Tin tức",
+      "events": "Sự kiện",
+      "legal": "Văn bản pháp luật",
+      "members": "Hội viên",
+      "research": "Đề tài khoa học",
+      "publications": "Ấn phẩm"
+    }
   },
   "mobileNav": {
     "title": "Menu",

@@ -493,7 +493,7 @@
     "description": "Manage banners, their text, buttons and display order.",
     "add": "Add banner",
     "editTitle": "Edit banner",
-    "sheetDescription": "Upload an image, write its text and choose the display order. A language without a title shows the default text.",
+    "sheetDescription": "Upload an image, write its text and choose the display order. Anything left empty is not shown on the home page.",
     "created": "Banner added",
     "updated": "Banner updated",
     "deleted": "Banner deleted",

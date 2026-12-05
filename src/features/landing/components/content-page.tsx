@@ -85,11 +85,7 @@ export async function ContentPage({
 
   return (
     <>
-      <div className='border-b border-vsta-bg-200 bg-vsta-bg-100 py-3'>
-        <div className={containerClass}>
-          <Breadcrumbs section={page ? section : undefined} title={title} tone='light' />
-        </div>
-      </div>
+      <BreadcrumbBar section={page ? section : undefined} title={title} />
 
       <div
         className={cn(
@@ -176,6 +172,17 @@ export async function ContentPage({
         </div>
       </div>
     </>
+  );
+}
+
+/** The strip with the breadcrumbs above the content of a page. */
+export function BreadcrumbBar(props: { section?: MenuGroup; page?: MenuPage; title: string }) {
+  return (
+    <div className='border-b border-vsta-bg-200 bg-vsta-bg-100 py-3'>
+      <div className={containerClass}>
+        <Breadcrumbs {...props} tone='light' />
+      </div>
+    </div>
   );
 }
 
