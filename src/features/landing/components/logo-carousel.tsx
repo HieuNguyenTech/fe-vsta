@@ -19,7 +19,7 @@ function LogoItem({ logo }: { logo: Logo }) {
       width={240}
       height={120}
       loading='lazy'
-      className='h-16 w-full object-contain opacity-80 grayscale transition hover:opacity-100 hover:grayscale-0 lg:h-24'
+      className='h-16 w-full object-contain lg:h-24'
     />
   );
 
