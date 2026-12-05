@@ -41,7 +41,7 @@ const SLIDES = [
 ] as const;
 
 const arrowClass = cn(
-  'absolute top-1/2 flex size-[52px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-white/10 text-vsta-bg-50 transition-colors hover:bg-white/20 max-lg:hidden',
+  'absolute top-1/2 flex size-[52px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/50 bg-black/45 text-vsta-bg-50 transition-colors hover:bg-black/65 max-lg:hidden',
   focusRing
 );
 
@@ -76,6 +76,14 @@ function glideTo(event: React.MouseEvent<HTMLAnchorElement>) {
   frame = requestAnimationFrame(tick);
 }
 
+const hasContent = (slide: {
+  label: string;
+  title: string;
+  description: string;
+  primary: object | null;
+  secondary: object | null;
+}) => !!(slide.label || slide.title || slide.description || slide.primary || slide.secondary);
+
 const pad = (value: number) => String(value).padStart(2, '0');
 
 export function HeroSlider({ initialBanners }: { initialBanners?: Banner[] }) {
@@ -107,22 +115,21 @@ export function HeroSlider({ initialBanners }: { initialBanners?: Banner[] }) {
     };
   };
   const button = (value?: BannerButton) => {
-    const text = value?.text[locale];
-    const href = value?.url[locale];
+    const text = value?.text?.[locale];
+    const href = value?.url?.[locale];
     return text && href ? { text, href } : null;
   };
   const slides = banners.data?.length
-    ? banners.data.map((banner, index) => {
-        const slide = { id: banner.id, image: banner.imageUrl };
-        const title = banner.title?.[locale];
-        // A banner without a title in this language keeps the built-in text.
-        if (!title) return { ...defaultSlide(SLIDES[index % SLIDES.length]), ...slide };
+    ? banners.data.map((banner) => {
+        // Only what was written for the banner is shown: an empty part is hidden.
+        const description = banner.description?.[locale] ?? '';
         return {
-          ...slide,
-          label: banner.label[locale],
-          title,
-          description: banner.description[locale],
-          shortDescription: banner.description[locale],
+          id: banner.id,
+          image: banner.imageUrl,
+          label: banner.label?.[locale] ?? '',
+          title: banner.title?.[locale] ?? '',
+          description,
+          shortDescription: description,
           primary: button(banner.primaryButton),
           secondary: button(banner.secondaryButton)
         };
@@ -182,54 +189,63 @@ export function HeroSlider({ initialBanners }: { initialBanners?: Banner[] }) {
               fetchPriority={index === 0 ? 'high' : 'auto'}
               className='object-cover'
             />
-            <div className='absolute inset-0 bg-[linear-gradient(90deg,rgba(0,22,6,0.949)_0%,rgba(0,22,6,0.251)_100%)] max-lg:hidden' />
-            <div className='absolute inset-0 bg-[linear-gradient(180deg,rgba(0,22,6,0.251)_0%,rgba(0,22,6,0.702)_45%,rgba(0,22,6,0.949)_100%)] lg:bg-[linear-gradient(180deg,rgba(0,22,6,0.302)_0%,rgba(0,22,6,0.749)_100%)]' />
-            <div className='relative mx-auto flex h-full w-full max-w-[1392px] flex-col justify-end gap-4 px-4 pb-[120px] lg:justify-center lg:gap-6 lg:px-24 lg:pb-0'>
-              {slide.label && (
-                <p className='flex w-fit items-center gap-2 rounded-full border border-white/25 bg-[rgba(0,22,6,0.3)] px-3 py-1.5 lg:px-3.5'>
-                  <span className='size-2 rounded-full bg-vsta-accent-500' />
-                  <span className='text-xs/[1.4] font-semibold tracking-[2px] text-vsta-accent-400 uppercase'>
-                    {slide.label}
-                  </span>
-                </p>
-              )}
-              <h2 className='max-w-[760px] text-[30px]/[1.2] font-bold text-vsta-bg-50 lg:text-[46px]/[1.15] lg:whitespace-pre-line'>
-                {slide.title}
-              </h2>
-              {slide.description && (
-                <p className='max-w-[640px] text-[15px]/[1.6] text-vsta-bg-200 lg:text-base/[1.6]'>
-                  <Responsive full={slide.description} short={slide.shortDescription} />
-                </p>
-              )}
-              <div className='flex gap-3'>
-                {slide.primary && (
-                  <Link
-                    href={slide.primary.href}
-                    className={cn(buttonStyles({ variant: 'accent', size: 'lg' }), 'max-lg:w-full')}
-                  >
-                    {slide.primary.text}
-                    <Icons.arrowRight className='size-4' />
-                  </Link>
-                )}
-                {slide.secondary && (
-                  <Link
-                    href={slide.secondary.href}
-                    className={cn(
-                      buttonStyles({ variant: 'outlineLight', size: 'lg' }),
-                      'max-lg:hidden'
+            {hasContent(slide) && (
+              <>
+                <div className='absolute inset-0 bg-[linear-gradient(90deg,rgba(0,22,6,0.949)_0%,rgba(0,22,6,0.251)_100%)] max-lg:hidden' />
+                <div className='absolute inset-0 bg-[linear-gradient(180deg,rgba(0,22,6,0.251)_0%,rgba(0,22,6,0.702)_45%,rgba(0,22,6,0.949)_100%)] lg:bg-[linear-gradient(180deg,rgba(0,22,6,0.302)_0%,rgba(0,22,6,0.749)_100%)]' />
+                <div className='relative mx-auto flex h-full w-full max-w-[1392px] flex-col justify-end gap-4 px-4 pb-[120px] lg:justify-center lg:gap-6 lg:px-24 lg:pb-0'>
+                  {slide.label && (
+                    <p className='flex w-fit items-center gap-2 rounded-full border border-white/25 bg-[rgba(0,22,6,0.3)] px-3 py-1.5 lg:px-3.5'>
+                      <span className='size-2 rounded-full bg-vsta-accent-500' />
+                      <span className='text-xs/[1.4] font-semibold tracking-[2px] text-vsta-accent-400 uppercase'>
+                        {slide.label}
+                      </span>
+                    </p>
+                  )}
+                  {slide.title && (
+                    <h2 className='max-w-[760px] text-[30px]/[1.2] font-bold text-vsta-bg-50 lg:text-[46px]/[1.15] lg:whitespace-pre-line'>
+                      {slide.title}
+                    </h2>
+                  )}
+                  {slide.description && (
+                    <p className='max-w-[640px] text-[15px]/[1.6] text-vsta-bg-200 lg:text-base/[1.6]'>
+                      <Responsive full={slide.description} short={slide.shortDescription} />
+                    </p>
+                  )}
+                  <div className='flex gap-3'>
+                    {slide.primary && (
+                      <Link
+                        href={slide.primary.href}
+                        className={cn(
+                          buttonStyles({ variant: 'accent', size: 'lg' }),
+                          'max-lg:w-full'
+                        )}
+                      >
+                        {slide.primary.text}
+                        <Icons.arrowRight className='size-4' />
+                      </Link>
                     )}
-                  >
-                    {slide.secondary.text}
-                    <Icons.arrowRight className='size-4' />
-                  </Link>
-                )}
-              </div>
-            </div>
+                    {slide.secondary && (
+                      <Link
+                        href={slide.secondary.href}
+                        className={cn(
+                          buttonStyles({ variant: 'outlineLight', size: 'lg' }),
+                          'max-lg:hidden'
+                        )}
+                      >
+                        {slide.secondary.text}
+                        <Icons.arrowRight className='size-4' />
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         ))}
 
         <div className='pointer-events-none absolute inset-x-0 bottom-[60px] mx-auto flex w-full max-w-[1392px] px-4 lg:bottom-9 lg:px-24'>
-          <div className='pointer-events-auto flex items-center gap-1.5 lg:gap-2'>
+          <div className='pointer-events-auto flex items-center gap-1.5 rounded-full bg-black/45 px-3 lg:gap-2'>
             {slides.map((slide, index) => (
               <button
                 key={slide.id}
@@ -242,7 +258,7 @@ export function HeroSlider({ initialBanners }: { initialBanners?: Banner[] }) {
                 <span
                   className={cn(
                     'block h-1 rounded-full transition-all',
-                    index === active ? 'w-7 bg-vsta-accent-500 lg:w-10' : 'w-3.5 bg-white/40 lg:w-5'
+                    index === active ? 'w-7 bg-vsta-accent-500 lg:w-10' : 'w-3.5 bg-white/60 lg:w-5'
                   )}
                 />
               </button>
@@ -273,11 +289,11 @@ export function HeroSlider({ initialBanners }: { initialBanners?: Banner[] }) {
           href='#thong-ke'
           onClick={glideTo}
           className={cn(
-            'absolute bottom-[18px] left-1/2 flex w-[120px] -translate-x-1/2 flex-col items-center gap-1.5 rounded-[6px] text-[13px]/[1.5] font-medium text-vsta-bg-100 max-lg:hidden',
+            'absolute bottom-[18px] left-1/2 flex w-[120px] -translate-x-1/2 flex-col items-center gap-1.5 rounded-[6px] text-[13px]/[1.5] font-medium text-vsta-bg-100 [text-shadow:0_1px_4px_rgb(0_0_0/0.9)] max-lg:hidden',
             focusRing
           )}
         >
-          <span className='flex size-9 animate-bounce items-center justify-center rounded-full border border-white/40'>
+          <span className='flex size-9 animate-bounce items-center justify-center rounded-full border border-white/50 bg-black/45'>
             <Icons.arrowDown className='size-4' />
           </span>
           {t.scrollDown}
