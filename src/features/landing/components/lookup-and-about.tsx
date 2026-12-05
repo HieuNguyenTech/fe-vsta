@@ -16,10 +16,10 @@ import { buttonStyles, containerClass, focusRing, Responsive } from './primitive
 import { SearchForm } from './search-form';
 
 const LOOKUP_TYPES = [
-  { id: 'recognised', route: 'varieties.recognised' },
-  { id: 'selfDeclared', route: 'varieties.selfDeclared' },
-  { id: 'protected', route: 'varieties.protected' },
-  { id: 'expired', route: 'varieties.expired' }
+  { id: 'recognised', query: 'form=recognised' },
+  { id: 'selfDeclared', query: 'form=self_declared' },
+  { id: 'protected', query: 'form=protected' },
+  { id: 'expired', query: 'validity=expired' }
 ] as const;
 
 const eyebrowClass = 'text-xs/[1.4] font-semibold tracking-[2px] uppercase';
@@ -84,7 +84,7 @@ export async function LookupAndAbout() {
             {LOOKUP_TYPES.map((type) => (
               <li key={type.id} className='border-vsta-bg-200 max-lg:border-t lg:border-b'>
                 <Link
-                  href={localePath(locale, type.route)}
+                  href={`${localePath(locale, 'varieties.byName')}?${type.query}`}
                   className={cn('group flex items-center gap-3 py-3', focusRing)}
                 >
                   <span className='size-2 shrink-0 rounded-full bg-vsta-accent-500' />

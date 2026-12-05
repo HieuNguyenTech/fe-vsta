@@ -500,7 +500,7 @@
     "description": "Manage banner images and their order.",
     "add": "Add banner",
     "editTitle": "Edit banner",
-    "sheetDescription": "The image is served from its saved URL.",
+    "sheetDescription": "Upload an image and set its display order.",
     "created": "Banner added",
     "updated": "Banner updated",
     "deleted": "Banner deleted",
