@@ -2,7 +2,8 @@
 
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { approvalMutations } from '@/features/approvals/api/queries';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import * as z from 'zod';
@@ -87,8 +88,16 @@ export function ResearchFormDialog({
     ? relatedOptions.filter((option) => normalize(option.label).includes(needle))
     : relatedOptions;
 
+  // Set by the button pressed: "save and send" also asks the office to review the new project.
+  const sendAfterSave = useRef(false);
+  const send = useMutation({
+    ...approvalMutations.submit(),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['approvals'] })
+  });
   const handlers = {
     onSuccess: () => {
+      // Sending reports for itself, once the request is made.
+      if (sendAfterSave.current) return;
       const created = mayApprove ? t.research.createdApproved : t.research.created;
       toast.success(isEdit ? t.research.updated : created);
       onOpenChange(false);
@@ -151,7 +160,20 @@ export function ResearchFormDialog({
         };
         if (portal) {
           const own = omitOfficeFields('research', payload);
-          ownMutation.mutate({ payload: own, id: project?.id });
+          // A failed save is reported by `onError`.
+          const id = await ownMutation
+            .mutateAsync({ payload: own, id: project?.id })
+            .catch(() => undefined);
+          if (id && sendAfterSave.current) {
+            try {
+              await send.mutateAsync({ type: 'research', targetId: id });
+              toast.success(t.approvals.sent);
+            } catch (error) {
+              // Saved as a draft: it can still be sent from the list.
+              toast.error(error instanceof Error ? error.message : String(error));
+            }
+            onOpenChange(false);
+          }
         } else if (project) updateMutation.mutate({ id: project.id, values: payload });
         else createMutation.mutate(payload);
       } catch (error) {
@@ -167,7 +189,11 @@ export function ResearchFormDialog({
   });
 
   const isPending =
-    createMutation.isPending || updateMutation.isPending || ownMutation.isPending || uploading;
+    createMutation.isPending ||
+    updateMutation.isPending ||
+    ownMutation.isPending ||
+    send.isPending ||
+    uploading;
   const formId = `research-form-${project?.id ?? 'new'}`;
   const statusOptions = RESEARCH_PROJECT_STATUSES.map((value) => ({
     value,
@@ -492,7 +518,24 @@ export function ResearchFormDialog({
         )}
 
         <DialogFooter>
-          <LoadingButton loading={isPending} type='submit' form={formId}>
+          {/* Members only, for a new project: one being edited may already be under review. */}
+          {portal && !isEdit && (
+            <LoadingButton
+              loading={isPending}
+              type='submit'
+              form={formId}
+              onClick={() => (sendAfterSave.current = true)}
+            >
+              {t.approvals.saveAndSend}
+            </LoadingButton>
+          )}
+          <LoadingButton
+            loading={isPending}
+            type='submit'
+            form={formId}
+            variant={portal && !isEdit ? 'outline' : 'default'}
+            onClick={() => (sendAfterSave.current = false)}
+          >
             {isEdit ? t.common.saveChanges : t.research.add}
           </LoadingButton>
           <Button type='button' variant='outline' onClick={() => onOpenChange(false)}>

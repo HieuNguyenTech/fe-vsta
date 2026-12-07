@@ -1621,6 +1621,7 @@
     "createdApproved": "Project added"
   },
   "approvals": {
+    "saveAndSend": "Save and send for review",
     "title": "Approvals",
     "description": "Requests of members, updated in real time.",
     "ownDescription": "Results and reasons for rejection.",

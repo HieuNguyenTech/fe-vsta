@@ -1608,6 +1608,7 @@
     "createdApproved": "Đã thêm đề tài"
   },
   "approvals": {
+    "saveAndSend": "Lưu và gửi duyệt",
     "title": "Duyệt yêu cầu",
     "description": "Yêu cầu của hội viên, cập nhật theo thời gian thực.",
     "ownDescription": "Kết quả duyệt và lý do từ chối.",

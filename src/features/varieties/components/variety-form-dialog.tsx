@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/dialog';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { useAppForm } from '@/lib/form';
+import { approvalMutations } from '@/features/approvals/api/queries';
 import { varietyMutations, varietyQueries } from '../api/queries';
 import { CIRCULATION_FORMS, VALIDITIES, type ReviewedVariety } from '../api/types';
 import { createVarietySchema, type VarietyValues } from '../schemas/variety';
@@ -54,13 +55,29 @@ export function VarietyFormDialog({
   const queryClient = useQueryClient();
   const save = useMutation({
     ...varietyMutations.saveOwn(),
-    onSuccess: () => {
-      toast.success(t.varieties.saved);
-      onClose();
-    },
     onError: (error) => toast.error(error.message),
     onSettled: () => queryClient.invalidateQueries({ queryKey: varietyQueries.all() })
   });
+  const send = useMutation({
+    ...approvalMutations.submit(),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['approvals'] })
+  });
+  // Set by the button pressed: "save and send" also asks the office to review the new variety.
+  const sendAfterSave = useRef(false);
+
+  const submit = async (values: VarietyValues) => {
+    const id = await save.mutateAsync({ id: variety?.id, values });
+    if (sendAfterSave.current) {
+      try {
+        await send.mutateAsync({ type: 'product', targetId: id });
+        toast.success(t.approvals.sent);
+      } catch (error) {
+        // Saved as a draft: it can still be sent from the list.
+        toast.error(error instanceof Error ? error.message : String(error));
+      }
+    } else toast.success(t.varieties.saved);
+    onClose();
+  };
 
   const { data: categories } = useQuery(varietyQueries.categories());
   const [newCategory, setNewCategory] = useState('');
@@ -107,13 +124,12 @@ export function VarietyFormDialog({
   const form = useAppForm({
     defaultValues,
     validators: { onSubmit: createVarietySchema(t.varieties.errors) },
-    // Failures are reported by `onError`.
-    onSubmit: ({ value }) =>
-      save.mutateAsync({ id: variety?.id, values: value }).catch(() => undefined)
+    // Failures of the save are reported by its `onError`.
+    onSubmit: ({ value }) => submit(value).catch(() => undefined)
   });
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !save.isPending && onClose()}>
+    <Dialog open onOpenChange={(open) => !open && !save.isPending && !send.isPending && onClose()}>
       <DialogContent className='flex max-h-[90vh] min-w-0 flex-col gap-4 overflow-hidden sm:max-w-3xl'>
         <DialogHeader>
           <DialogTitle>{variety ? t.varieties.edit : t.varieties.add}</DialogTitle>
@@ -253,7 +269,18 @@ export function VarietyFormDialog({
               {t.common.cancel}
             </Button>
             <form.AppForm>
-              <form.SubmitButton>{t.varieties.save}</form.SubmitButton>
+              <form.SubmitButton
+                variant={variety ? 'default' : 'outline'}
+                onClick={() => (sendAfterSave.current = false)}
+              >
+                {t.varieties.save}
+              </form.SubmitButton>
+              {/* Only a new variety: one being edited may already be under review. */}
+              {!variety && (
+                <form.SubmitButton onClick={() => (sendAfterSave.current = true)}>
+                  {t.approvals.saveAndSend}
+                </form.SubmitButton>
+              )}
             </form.AppForm>
           </DialogFooter>
         </form>

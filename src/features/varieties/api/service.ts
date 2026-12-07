@@ -22,14 +22,15 @@ export function getOwnVarieties(params: ListParams) {
   return apiClient<PaginatedResponse<ReviewedVariety>>(`${OWN}${listQuery(params)}`);
 }
 
-/** Creates a variety, or saves the one of `id`. */
+/** Creates a variety, or saves the one of `id`. Returns its id. */
 export async function saveOwnVariety({ id, values }: { id?: string; values: VarietyPayload }) {
   const { file, ...variety } = values;
   const document = file ? { filename: file.name, data: await fileToBase64(file) } : undefined;
-  await apiClient(id ? `${OWN}/${id}` : OWN, {
+  const saved = await apiClient<ApiResponse<{ id: string }>>(id ? `${OWN}/${id}` : OWN, {
     method: id ? 'PUT' : 'POST',
     body: JSON.stringify({ ...variety, document })
   });
+  return saved.data.id;
 }
 
 /** Sends a draft to the office. */

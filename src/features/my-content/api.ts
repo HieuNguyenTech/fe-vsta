@@ -45,10 +45,12 @@ export async function getRecord(kind: ContentKind, id: string) {
   return (await apiClient<ApiResponse<ContentRecord>>(`${CONTENT_KINDS[kind].path}/${id}`)).data;
 }
 
+/** Returns the id of the record, so a new one can be sent for review. */
 async function saveRecord(kind: ContentKind, payload: object, id?: string) {
   const { path } = CONTENT_KINDS[kind];
   const options = { method: id ? 'PATCH' : 'POST', body: JSON.stringify(payload) };
-  await apiClient(id ? `${path}/${id}` : path, options);
+  const saved = await apiClient<ApiResponse<{ id: string }>>(id ? `${path}/${id}` : path, options);
+  return saved.data.id;
 }
 
 async function deleteRecord(kind: ContentKind, id: string) {
