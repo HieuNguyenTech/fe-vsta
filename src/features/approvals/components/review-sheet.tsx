@@ -21,6 +21,8 @@ import { approvalQueries } from '../api/queries';
 import type { Approval } from '../api/types';
 import { ApprovalStatusBadge } from './approval-status-badge';
 import { RecordView } from './record-view';
+import { VarietyFormDialog } from '@/features/varieties/components/variety-form-dialog';
+import type { ReviewedVariety } from '@/features/varieties/api/types';
 
 /** One request opened: what was sent, its history, and the decision while it waits. */
 export function ReviewSheet({
@@ -43,6 +45,7 @@ export function ReviewSheet({
 }) {
   const { locale, t } = useDashboardI18n();
   const [lang, setLang] = useState<Locale>(locale);
+  const [editing, setEditing] = useState(false);
   const { data, error } = useQuery(approvalQueries.review(approval.id, own));
   // The state may have changed since the row was opened.
   const current = data?.approval ?? approval;
@@ -162,6 +165,13 @@ export function ReviewSheet({
         )}
         {!own && current.status === 'pending' && (
           <SheetFooter className='grid grid-cols-2 gap-3 border-t p-5'>
+            {/* The office corrects a waiting product before deciding; its request stays. */}
+            {current.type === 'product' && data?.record && (
+              <Button variant='outline' className='col-span-2' onClick={() => setEditing(true)}>
+                <Icons.edit aria-hidden className='size-4' />
+                {t.common.update}
+              </Button>
+            )}
             <Button
               variant='outline'
               className='text-destructive'
@@ -178,6 +188,13 @@ export function ReviewSheet({
           </SheetFooter>
         )}
       </SheetContent>
+      {editing && data?.record && (
+        <VarietyFormDialog
+          variety={data.record as ReviewedVariety}
+          manage
+          onClose={() => setEditing(false)}
+        />
+      )}
     </Sheet>
   );
 }

@@ -24,13 +24,21 @@ export function getOwnVarieties(params: ListParams) {
 
 /** Creates a variety, or saves the one of `id`. Returns its id. */
 export async function saveOwnVariety({ id, values }: { id?: string; values: VarietyPayload }) {
-  const { file, ...variety } = values;
-  const document = file ? { filename: file.name, data: await fileToBase64(file) } : undefined;
   const saved = await apiClient<ApiResponse<{ id: string }>>(id ? `${OWN}/${id}` : OWN, {
     method: id ? 'PUT' : 'POST',
-    body: JSON.stringify({ ...variety, document })
+    body: await varietyBody(values)
   });
   return saved.data.id;
+}
+
+/** The office corrects a variety of a member, also while it waits for review. */
+export async function updateManagedVariety({ id, values }: { id: string; values: VarietyPayload }) {
+  await apiClient(`${MANAGE}/${id}`, { method: 'PUT', body: await varietyBody(values) });
+}
+
+async function varietyBody({ file, ...variety }: VarietyPayload) {
+  const document = file ? { filename: file.name, data: await fileToBase64(file) } : undefined;
+  return JSON.stringify({ ...variety, document });
 }
 
 /** Sends a draft to the office. */

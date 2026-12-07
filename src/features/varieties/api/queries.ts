@@ -7,6 +7,7 @@ import {
   getManagedVarieties,
   getOwnVarieties,
   reviewVariety,
+  updateManagedVariety,
   saveOwnVariety,
   setVarietyVisibility,
   submitOwnVariety
@@ -42,5 +43,6 @@ export const varietyMutations = {
   deleteOwn: () => mutationOptions({ mutationFn: deleteOwnVariety }),
   setVisibility: () => mutationOptions({ mutationFn: setVarietyVisibility }),
   review: () => mutationOptions({ mutationFn: reviewVariety }),
+  updateManaged: () => mutationOptions({ mutationFn: updateManagedVariety }),
   delete: () => mutationOptions({ mutationFn: deleteVariety })
 };
