@@ -14,7 +14,7 @@ import {
 import { productMutations, productQueries } from '../../api/queries';
 import type { Product } from '../../api/types';
 import { Icons } from '@/components/icons';
-import { useRouter } from 'next/navigation';
+import { ProductFormSheet } from '../product-form-sheet';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -25,7 +25,7 @@ interface CellActionProps {
 
 export function CellAction({ data }: CellActionProps) {
   const [open, setOpen] = useState(false);
-  const router = useRouter();
+  const [editOpen, setEditOpen] = useState(false);
   const queryClient = useQueryClient();
   const { t } = useDashboardI18n();
 
@@ -49,6 +49,7 @@ export function CellAction({ data }: CellActionProps) {
         onConfirm={() => deleteMutation.mutate(data.id)}
         loading={deleteMutation.isPending}
       />
+      <ProductFormSheet product={data} open={editOpen} onOpenChange={setEditOpen} />
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger render={<Button variant='ghost' className='h-8 w-8 p-0' />}>
           <span className='sr-only'>{t.common.openMenu}</span>
@@ -59,7 +60,7 @@ export function CellAction({ data }: CellActionProps) {
             <DropdownMenuLabel>{t.common.actions}</DropdownMenuLabel>
           </DropdownMenuGroup>
           <DropdownMenuGroup>
-            <DropdownMenuItem onClick={() => router.push(`/dashboard/product/${data.id}`)}>
+            <DropdownMenuItem onClick={() => setEditOpen(true)}>
               <Icons.edit className='mr-2 h-4 w-4' /> {t.common.update}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => setOpen(true)}>
