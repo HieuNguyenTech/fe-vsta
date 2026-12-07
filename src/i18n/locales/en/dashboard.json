@@ -169,6 +169,11 @@
     "selectedRows": "Selected rows: {count}",
     "hiddenRows": " ({count} not shown)",
     "rowsPerPage": "Rows per page",
+    "rowRange": "{from} to {to} of {total} rows",
+    "previous": "Previous",
+    "next": "Next",
+    "goToPage": "Go to page {page}",
+    "search": "Search...",
     "page": "Page {page} of {total}",
     "firstPage": "Go to first page",
     "previousPage": "Go to previous page",
@@ -421,6 +426,10 @@
     }
   },
   "users": {
+    "allRoles": "All roles",
+    "filterByRole": "Filter by role",
+    "allAccounts": "All statuses",
+    "filterByAccount": "Filter by account status",
     "searchPlaceholder": "Search by name or email...",
     "title": "Administrators",
     "description": "Manage administration accounts and their roles.",
@@ -744,6 +753,10 @@
     "saved": "Page content saved"
   },
   "events": {
+    "anyTime": "Any time",
+    "filterByTime": "Filter by time",
+    "upcoming": "Upcoming and ongoing",
+    "past": "Started",
     "listTitle": "Events",
     "listDescription": "Manage the event calendar of the website.",
     "addEvent": "Add event",
@@ -854,6 +867,9 @@
     "noParticipants": "Nobody has registered yet."
   },
   "blog": {
+    "export": "Export Excel",
+    "exportError": "The export failed.",
+    "import": "Import Excel",
     "listTitle": "Posts",
     "listDescription": "Manage the blog posts of the website.",
     "addPost": "Add post",
@@ -1006,6 +1022,14 @@
     "description": "You are signed in, but this account cannot use the dashboard."
   },
   "members": {
+    "allTypes": "All member types",
+    "filterByType": "Filter by member type",
+    "export": "Export Excel",
+    "exportError": "The export failed.",
+    "import": "Import Excel",
+    "importDone": "{count} members added.",
+    "importFailed": "{count} rows could not be added.",
+    "importError": "The import failed.",
     "rejectionReason": "Reason for refusal",
     "rejectionPlaceholder": "This is emailed to the applicant.",
     "rejectionSent": "The reason was emailed to {email}.",
@@ -1597,6 +1621,7 @@
     "createdApproved": "Project added"
   },
   "approvals": {
+    "saveAndSend": "Save and send for review",
     "title": "Approvals",
     "description": "Requests of members, updated in real time.",
     "ownDescription": "Results and reasons for rejection.",

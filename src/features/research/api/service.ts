@@ -1,4 +1,10 @@
-import { apiClient, type ApiResponse } from '@/lib/api-client';
+import {
+  apiClient,
+  fetchAllPages,
+  listQuery,
+  type ListParams,
+  type PaginatedResponse
+} from '@/lib/api-client';
 import type { ResearchProject, ResearchProjectPayload, ResearchReviewPayload } from './types';
 
 export {
@@ -8,8 +14,13 @@ export {
 
 const PROJECTS = '/research/projects/manage';
 
-export async function getResearchProjects() {
-  return (await apiClient<ApiResponse<ResearchProject[]>>(PROJECTS)).data;
+/** Every project, page after page: the backend pages this list. */
+export function getResearchProjects() {
+  return fetchAllPages<ResearchProject>(PROJECTS);
+}
+
+export function getResearchProjectPage(params: ListParams) {
+  return apiClient<PaginatedResponse<ResearchProject>>(`${PROJECTS}${listQuery(params)}`);
 }
 
 export async function createResearchProject(payload: ResearchProjectPayload) {

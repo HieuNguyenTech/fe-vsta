@@ -1,8 +1,10 @@
-import { mutationOptions, queryOptions } from '@tanstack/react-query';
+import { keepPreviousData, mutationOptions, queryOptions } from '@tanstack/react-query';
+import type { ListParams } from '@/lib/api-client';
 import {
   createPublication,
   deletePublication,
   getPublications,
+  getPublicationPage,
   updatePublication,
   uploadPdf,
   uploadPublicationCover
@@ -11,6 +13,12 @@ import type { PublicationPayload } from './types';
 
 export const publicationQueries = {
   all: () => ['publications'] as const,
+  page: (params: ListParams) =>
+    queryOptions({
+      queryKey: [...publicationQueries.all(), 'page', params] as const,
+      queryFn: () => getPublicationPage(params),
+      placeholderData: keepPreviousData
+    }),
   list: () => queryOptions({ queryKey: publicationQueries.all(), queryFn: getPublications })
 };
 

@@ -1,4 +1,10 @@
-import { apiClient, type ApiResponse } from '@/lib/api-client';
+import {
+  apiClient,
+  listQuery,
+  type ApiResponse,
+  type ListParams,
+  type PaginatedResponse
+} from '@/lib/api-client';
 import type { ProductCategory, ProductCategoryPayload } from './types';
 
 const MANAGE = '/product-categories/manage';
@@ -27,4 +33,9 @@ export async function saveProductCategory({
 
 export async function deleteProductCategory(id: string) {
   await apiClient(`${MANAGE}/${id}`, { method: 'DELETE' });
+}
+
+/** One page of the dashboard table, with the number of products in each category. */
+export function getProductCategoryPage(params: ListParams) {
+  return apiClient<PaginatedResponse<ProductCategory>>(`${MANAGE}/search${listQuery(params)}`);
 }

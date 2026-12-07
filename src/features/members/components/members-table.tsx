@@ -3,8 +3,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { ColumnDef } from '@tanstack/react-table';
-import { parseAsInteger, parseAsStringLiteral, useQueryStates } from 'nuqs';
+import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { DataTable } from '@/components/data-table/data-table';
+import { TableSearch } from '@/components/data-table/table-search';
+import { ALL, FilterSelect } from '@/components/filter-select';
+import { useDebounce } from '@/hooks/use-debounce';
 import { DataTableSkeleton } from '@/components/data-table/data-table-skeleton';
 import { Button } from '@/components/ui/button';
 import { useDataTable } from '@/hooks/use-data-table';
@@ -23,6 +26,7 @@ import { MemberStatusBadge } from './member-status-badge';
 
 /** The backend rejects larger pages. */
 const MAX_PAGE_SIZE = 100;
+const APPLICANT_TYPES = ['organization', 'individual'] as const;
 
 const paging = {
   page: parseAsInteger.withDefault(1),
@@ -155,12 +159,23 @@ function MemberList({
 }) {
   const { t } = useDashboardI18n();
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [params, setParams] = useQueryStates(paging);
+  const [params, setParams] = useQueryStates({
+    ...paging,
+    search: parseAsString.withDefault(''),
+    type: parseAsStringLiteral(APPLICANT_TYPES)
+  });
+  const search = useDebounce(params.search, 300).trim();
+  const typeItems = [
+    { value: ALL, label: t.members.allTypes },
+    ...APPLICANT_TYPES.map((value) => ({ value, label: t.members.types[value] }))
+  ];
   const { data, error, isPlaceholderData } = useQuery(
     memberQueries.list({
       page: Math.max(params.page, 1),
       limit: Math.min(Math.max(params.perPage, 1), MAX_PAGE_SIZE),
-      status: statuses
+      status: statuses,
+      search: search || undefined,
+      applicantType: params.type ?? undefined
     })
   );
   const allColumns = useMemo<Column[]>(
@@ -197,8 +212,26 @@ function MemberList({
   return (
     <div className='flex flex-1 flex-col gap-4'>
       {children}
+      <div className='flex flex-wrap gap-2'>
+        <TableSearch
+          placeholder={t.table.search}
+          value={params.search}
+          onChange={(value) => void setParams({ search: value || null, page: 1 })}
+        />
+        <FilterSelect
+          label={t.members.filterByType}
+          items={typeItems}
+          value={params.type ?? ALL}
+          onChange={(value) =>
+            void setParams({
+              type: APPLICANT_TYPES.find((item) => item === value) ?? null,
+              page: 1
+            })
+          }
+        />
+      </div>
       {data ? (
-        <DataTable table={table} />
+        <DataTable table={table} totalItems={data?.meta.total} />
       ) : (
         <DataTableSkeleton columnCount={allColumns.length} rowCount={10} filterCount={0} />
       )}

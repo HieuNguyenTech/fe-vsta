@@ -1,4 +1,10 @@
-import { apiClient, type ApiResponse, type PaginatedResponse } from '@/lib/api-client';
+import {
+  apiClient,
+  listQuery,
+  type ApiResponse,
+  type ListParams,
+  type PaginatedResponse
+} from '@/lib/api-client';
 import type { Branch, BranchMember, BranchMemberFilters, BranchPayload } from './types';
 
 const BRANCHES = '/branches';
@@ -43,4 +49,9 @@ export async function addBranchMembers(id: string, memberIds: string[]) {
 
 export async function removeBranchMember(id: string, memberId: string) {
   await apiClient(`${BRANCHES}/${id}/members/${memberId}`, { method: 'DELETE' });
+}
+
+/** One page of the dashboard table, with the `status` filter. */
+export function getBranchPage(params: ListParams) {
+  return apiClient<PaginatedResponse<Branch>>(`${BRANCHES}/search${listQuery(params)}`);
 }

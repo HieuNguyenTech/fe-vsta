@@ -1,8 +1,10 @@
-import { mutationOptions, queryOptions } from '@tanstack/react-query';
+import { keepPreviousData, mutationOptions, queryOptions } from '@tanstack/react-query';
+import type { ListParams } from '@/lib/api-client';
 import {
   createResearchProject,
   deleteResearchProject,
   getResearchProjects,
+  getResearchProjectPage,
   reviewResearchProject,
   updateResearchProject,
   uploadResearchFile
@@ -11,6 +13,12 @@ import type { ResearchProjectPayload, ResearchReviewPayload } from './types';
 
 export const researchQueries = {
   all: () => ['research-projects'] as const,
+  page: (params: ListParams) =>
+    queryOptions({
+      queryKey: [...researchQueries.all(), 'page', params] as const,
+      queryFn: () => getResearchProjectPage(params),
+      placeholderData: keepPreviousData
+    }),
   list: () =>
     queryOptions({
       queryKey: researchQueries.all(),

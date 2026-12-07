@@ -21,9 +21,12 @@ const MANAGE_EVENTS = '/events/manage';
 /** The events with the seats taken, to follow their registrations. */
 const REGISTRATION_EVENTS = '/event-registrations/events';
 
-export function getEvents({ page, limit, status }: EventFilters) {
+export function getEvents({ page, limit, status, search, from, to }: EventFilters) {
   const params = new URLSearchParams({ page: String(page), limit: String(limit) });
   if (status) params.set('status', status);
+  if (search) params.set('search', search);
+  if (from) params.set('from', from);
+  if (to) params.set('to', to);
   return apiClient<PaginatedResponse<EventSummary>>(`${MANAGE_EVENTS}?${params}`);
 }
 

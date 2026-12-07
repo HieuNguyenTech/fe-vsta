@@ -5,6 +5,7 @@ import { interpolate } from '@/i18n/format';
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { approvalMutations } from '@/features/approvals/api/queries';
 import { toast } from 'sonner';
 import * as z from 'zod';
 import { countLocaleErrors, LocaleTabsList } from '@/components/forms/locale-tabs-list';
@@ -80,8 +81,16 @@ export function PostForm({ post, portal = false }: { post?: BlogPost; portal?: b
     seoFile: files
   });
 
+  // Set by the button pressed: "save and send" also asks the office to review the new post.
+  const sendAfterSave = useRef(false);
+  const send = useMutation({
+    ...approvalMutations.submit(),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['approvals'] })
+  });
   const handlers = {
     onSuccess: () => {
+      // Sending reports for itself, once the request is made.
+      if (sendAfterSave.current) return;
       toast.success(post ? t.blog.updated : t.blog.created);
       router.push(listUrl);
     },
@@ -155,7 +164,17 @@ export function PostForm({ post, portal = false }: { post?: BlogPost; portal?: b
         // Awaited, so the save button stays busy until the request ends.
         if (portal) {
           const payload = omitOfficeFields('blog', values);
-          await ownMutation.mutateAsync({ payload, id: post?.id });
+          const id = await ownMutation.mutateAsync({ payload, id: post?.id });
+          if (sendAfterSave.current) {
+            try {
+              await send.mutateAsync({ type: 'blog', targetId: id });
+              toast.success(t.approvals.sent);
+            } catch (error) {
+              // Saved as a draft: it can still be sent from the list.
+              toast.error(error instanceof Error ? error.message : String(error));
+            }
+            router.push(listUrl);
+          }
         } else if (post) await updateMutation.mutateAsync({ id: post.id, values });
         else await createMutation.mutateAsync(values);
       } catch {
@@ -210,9 +229,26 @@ export function PostForm({ post, portal = false }: { post?: BlogPost; portal?: b
           </Button>
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(isSubmitting) => (
-              <LoadingButton type='submit' loading={isSubmitting}>
-                {post ? t.common.saveChanges : t.blog.createSubmit}
-              </LoadingButton>
+              <>
+                <LoadingButton
+                  type='submit'
+                  loading={isSubmitting}
+                  variant={portal && !post ? 'outline' : 'default'}
+                  onClick={() => (sendAfterSave.current = false)}
+                >
+                  {post ? t.common.saveChanges : t.blog.createSubmit}
+                </LoadingButton>
+                {/* Members only, for a new post: one being edited may already be under review. */}
+                {portal && !post && (
+                  <LoadingButton
+                    type='submit'
+                    loading={isSubmitting}
+                    onClick={() => (sendAfterSave.current = true)}
+                  >
+                    {t.approvals.saveAndSend}
+                  </LoadingButton>
+                )}
+              </>
             )}
           </form.Subscribe>
         </div>

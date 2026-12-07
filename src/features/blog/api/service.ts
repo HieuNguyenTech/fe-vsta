@@ -1,10 +1,18 @@
-import { apiClient, type ApiResponse, type PaginatedResponse } from '@/lib/api-client';
+import {
+  apiClient,
+  listQuery,
+  type ApiResponse,
+  type ListParams,
+  type PaginatedResponse
+} from '@/lib/api-client';
 import { uploadImage } from '@/lib/upload-image';
 import type {
   BlogCategory,
   BlogCategoryPayload,
   BlogPost,
   BlogPostFilters,
+  BlogPostImportPayload,
+  BlogPostImportResult,
   BlogPostPayload,
   BlogPostStatus,
   BlogPostSummary
@@ -15,11 +23,29 @@ const POSTS = '/blog/posts';
 /** Reads posts in every status, drafts included. */
 const MANAGE_POSTS = '/blog/manage/posts';
 
-export function getBlogPosts({ page, limit, status, categoryId }: BlogPostFilters) {
+export function getBlogPosts({ page, limit, status, categoryId, search }: BlogPostFilters) {
   const params = new URLSearchParams({ page: String(page), limit: String(limit) });
   if (status) params.set('status', status);
   if (categoryId) params.set('categoryId', categoryId);
+  if (search) params.set('search', search);
   return apiClient<PaginatedResponse<BlogPostSummary>>(`${MANAGE_POSTS}?${params}`);
+}
+
+/** Every post that matches, with its content, unpaged. */
+export async function exportBlogPosts({
+  status,
+  categoryId
+}: Pick<BlogPostFilters, 'status' | 'categoryId'>) {
+  const params = new URLSearchParams();
+  if (status) params.set('status', status);
+  if (categoryId) params.set('categoryId', categoryId);
+  return (await apiClient<ApiResponse<BlogPost[]>>(`${MANAGE_POSTS}/export?${params}`)).data;
+}
+
+export async function importBlogPosts(posts: BlogPostImportPayload[]) {
+  const options = { method: 'POST', body: JSON.stringify({ posts }) };
+  const path = `${MANAGE_POSTS}/import`;
+  return (await apiClient<ApiResponse<BlogPostImportResult>>(path, options)).data;
 }
 
 export async function getBlogPost(id: string) {
@@ -73,4 +99,8 @@ export function updateBlogCategory(id: string, payload: BlogCategoryPayload) {
 
 export function deleteBlogCategory(id: string) {
   return apiClient(`${CATEGORIES}/${id}`, { method: 'DELETE' });
+}
+
+export function getBlogCategoryPage(params: ListParams) {
+  return apiClient<PaginatedResponse<BlogCategory>>(`${CATEGORIES}/search${listQuery(params)}`);
 }

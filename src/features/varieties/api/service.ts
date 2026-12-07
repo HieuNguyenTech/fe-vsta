@@ -1,4 +1,10 @@
-import { apiClient, type ApiResponse, type PaginatedResponse } from '@/lib/api-client';
+import {
+  apiClient,
+  listQuery,
+  type ApiResponse,
+  type ListParams,
+  type PaginatedResponse
+} from '@/lib/api-client';
 import { fileToBase64 } from '@/lib/file-to-base64';
 import type {
   ProductCategory,
@@ -11,18 +17,20 @@ import type {
 const OWN = '/member-portal/products';
 const MANAGE = '/products/manage';
 
-export async function getOwnVarieties() {
-  return (await apiClient<ApiResponse<ReviewedVariety[]>>(OWN)).data;
+/** One page of the member's own varieties, with the same filters as the office's list. */
+export function getOwnVarieties(params: ListParams) {
+  return apiClient<PaginatedResponse<ReviewedVariety>>(`${OWN}${listQuery(params)}`);
 }
 
-/** Creates a variety, or saves the one of `id`. */
+/** Creates a variety, or saves the one of `id`. Returns its id. */
 export async function saveOwnVariety({ id, values }: { id?: string; values: VarietyPayload }) {
   const { file, ...variety } = values;
   const document = file ? { filename: file.name, data: await fileToBase64(file) } : undefined;
-  await apiClient(id ? `${OWN}/${id}` : OWN, {
+  const saved = await apiClient<ApiResponse<{ id: string }>>(id ? `${OWN}/${id}` : OWN, {
     method: id ? 'PUT' : 'POST',
     body: JSON.stringify({ ...variety, document })
   });
+  return saved.data.id;
 }
 
 /** Sends a draft to the office. */

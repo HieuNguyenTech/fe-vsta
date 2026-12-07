@@ -7,19 +7,34 @@ import type {
   MemberApplicationPayload,
   MemberChanges,
   MemberFilters,
-  MemberPayload
+  MemberImportResult,
+  MemberPayload,
+  MemberStatus
 } from './types';
 
 const MEMBERS = '/members';
 
-export function getMembers({ page, limit, status, search }: MemberFilters) {
+export function getMembers({ page, limit, status, search, applicantType }: MemberFilters) {
   const query = new URLSearchParams({
     page: String(page),
     limit: String(limit),
     status: status.join(',')
   });
   if (search) query.set('search', search);
+  if (applicantType) query.set('applicantType', applicantType);
   return apiClient<PaginatedResponse<Member>>(`${MEMBERS}?${query}`);
+}
+
+/** Every member with one of the statuses, unpaged. */
+export async function exportMembers(status: readonly MemberStatus[]) {
+  const query = new URLSearchParams({ status: status.join(',') });
+  return (await apiClient<ApiResponse<Member[]>>(`${MEMBERS}/export?${query}`)).data;
+}
+
+/** Without `sendInvitation`, the accounts are opened but get no password mail. */
+export async function importMembers(members: MemberPayload[], sendInvitation: boolean) {
+  const options = { method: 'POST', body: JSON.stringify({ members, sendInvitation }) };
+  return (await apiClient<ApiResponse<MemberImportResult>>(`${MEMBERS}/import`, options)).data;
 }
 
 export async function getMember(id: string) {

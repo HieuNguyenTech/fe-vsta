@@ -2,9 +2,11 @@ import { apiClient, type PaginatedResponse } from '@/lib/api-client';
 import type { CreateUserPayload, User, UserChanges, UserFilters } from './types';
 
 /** Administration accounts only: members are managed on the members page. */
-export function getUsers({ page, limit, search }: UserFilters) {
+export function getUsers({ page, limit, search, roleId, disabled }: UserFilters) {
   const params = new URLSearchParams({ page: String(page), limit: String(limit), staff: 'true' });
   if (search) params.set('search', search);
+  if (roleId) params.set('roleId', roleId);
+  if (disabled !== undefined) params.set('disabled', String(disabled));
 
   return apiClient<PaginatedResponse<User>>(`/backend/users?${params}`);
 }

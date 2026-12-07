@@ -10,14 +10,8 @@ import { Icons } from '@/components/icons';
 import { AlertModal } from '@/components/modal/alert-modal';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from '@/components/ui/table';
+import { ListTable } from '@/components/data-table/list-table';
+import { TableCell, TableRow } from '@/components/ui/table';
 import { bannerMutations, bannerQueries } from '../api/queries';
 import type { Banner } from '../api/types';
 import { BannerFormDialog } from './banner-form-dialog';
@@ -45,49 +39,42 @@ export function BannersTable() {
   if (banners.error) return <p role='alert'>{banners.error.message}</p>;
 
   return (
-    <div className='overflow-x-auto rounded-lg border'>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className='w-20'>{t.common.order}</TableHead>
-            <TableHead className='w-48'>{t.banners.image}</TableHead>
-            <TableHead>{t.banners.heading}</TableHead>
-            <TableHead>{t.banners.imageUrl}</TableHead>
-            <TableHead className='w-24 text-right'>{t.common.actions}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {banners.data.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={5} className='text-muted-foreground h-24 text-center'>
-                {t.banners.empty}
-              </TableCell>
-            </TableRow>
-          )}
-          {orderedBanners.map((banner, index) => (
-            <BannerRow
-              key={banner.id}
-              banner={{ ...banner, order: index + 1 }}
-              onDragStart={() => setDraggedId(banner.id)}
-              onDragOver={(event) => event.preventDefault()}
-              onDrop={() => {
-                if (!draggedId || draggedId === banner.id) return;
-                const next = [...orderedBanners];
-                const from = next.findIndex((item) => item.id === draggedId);
-                const to = next.findIndex((item) => item.id === banner.id);
-                const [moved] = next.splice(from, 1);
-                next.splice(to, 0, moved);
-                const normalized = next.map((item, itemIndex) => ({ ...item, order: itemIndex }));
-                setOrderedBanners(normalized);
-                setDraggedId(null);
-                queryClient.setQueryData(bannerQueries.all(), normalized);
-                reorderMutation.mutate(normalized);
-              }}
-            />
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    <ListTable
+      isEmpty={banners.data.length === 0}
+      emptyText={t.banners.empty}
+      columns={[
+        { header: t.common.order, className: 'w-20' },
+        { header: t.banners.image, className: 'w-48' },
+        { header: t.banners.heading },
+        { header: t.banners.imageUrl },
+        { header: t.common.actions, className: 'w-24 text-right' }
+      ]}
+    >
+      {orderedBanners.map((banner, index) => (
+        <BannerRow
+          key={banner.id}
+          banner={{ ...banner, order: index + 1 }}
+          onDragStart={() => setDraggedId(banner.id)}
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={() => {
+            if (!draggedId || draggedId === banner.id) return;
+            const next = [...orderedBanners];
+            const from = next.findIndex((item) => item.id === draggedId);
+            const to = next.findIndex((item) => item.id === banner.id);
+            const [moved] = next.splice(from, 1);
+            next.splice(to, 0, moved);
+            const normalized = next.map((item, itemIndex) => ({
+              ...item,
+              order: itemIndex
+            }));
+            setOrderedBanners(normalized);
+            setDraggedId(null);
+            queryClient.setQueryData(bannerQueries.all(), normalized);
+            reorderMutation.mutate(normalized);
+          }}
+        />
+      ))}
+    </ListTable>
   );
 }
 
@@ -165,7 +152,9 @@ function BannerRow({
         <Button
           variant='ghost'
           size='icon'
-          aria-label={interpolate(t.banners.deleteLabel, { order: banner.order })}
+          aria-label={interpolate(t.banners.deleteLabel, {
+            order: banner.order
+          })}
           onClick={() => setDeleteOpen(true)}
         >
           <Icons.trash className='h-4 w-4' />

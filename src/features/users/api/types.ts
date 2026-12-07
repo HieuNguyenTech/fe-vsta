@@ -10,6 +10,8 @@ export type UserFilters = {
   page: number;
   limit: number;
   search?: string;
+  roleId?: string;
+  disabled?: boolean;
 };
 
 export type CreateUserPayload = {

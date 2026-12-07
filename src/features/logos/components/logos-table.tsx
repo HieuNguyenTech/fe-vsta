@@ -10,14 +10,8 @@ import { Icons } from '@/components/icons';
 import { AlertModal } from '@/components/modal/alert-modal';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from '@/components/ui/table';
+import { ListTable } from '@/components/data-table/list-table';
+import { TableCell, TableRow } from '@/components/ui/table';
 import { logoMutations, logoQueries } from '../api/queries';
 import type { Logo } from '../api/types';
 import { LogoFormSheet } from './logo-form-sheet';
@@ -45,49 +39,42 @@ export function LogosTable() {
   if (logos.error) return <p role='alert'>{logos.error.message}</p>;
 
   return (
-    <div className='overflow-x-auto rounded-lg border'>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className='w-20'>{t.common.order}</TableHead>
-            <TableHead className='w-40'>{t.logos.image}</TableHead>
-            <TableHead>{t.logos.name}</TableHead>
-            <TableHead>{t.logos.linkUrl}</TableHead>
-            <TableHead className='w-24 text-right'>{t.common.actions}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {logos.data.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={5} className='text-muted-foreground h-24 text-center'>
-                {t.logos.empty}
-              </TableCell>
-            </TableRow>
-          )}
-          {orderedLogos.map((logo, index) => (
-            <LogoRow
-              key={logo.id}
-              logo={{ ...logo, order: index + 1 }}
-              onDragStart={() => setDraggedId(logo.id)}
-              onDragOver={(event) => event.preventDefault()}
-              onDrop={() => {
-                if (!draggedId || draggedId === logo.id) return;
-                const next = [...orderedLogos];
-                const from = next.findIndex((item) => item.id === draggedId);
-                const to = next.findIndex((item) => item.id === logo.id);
-                const [moved] = next.splice(from, 1);
-                next.splice(to, 0, moved);
-                const normalized = next.map((item, itemIndex) => ({ ...item, order: itemIndex }));
-                setOrderedLogos(normalized);
-                setDraggedId(null);
-                queryClient.setQueryData(logoQueries.all(), normalized);
-                reorderMutation.mutate(normalized);
-              }}
-            />
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    <ListTable
+      isEmpty={logos.data.length === 0}
+      emptyText={t.logos.empty}
+      columns={[
+        { header: t.common.order, className: 'w-20' },
+        { header: t.logos.image, className: 'w-40' },
+        { header: t.logos.name },
+        { header: t.logos.linkUrl },
+        { header: t.common.actions, className: 'w-24 text-right' }
+      ]}
+    >
+      {orderedLogos.map((logo, index) => (
+        <LogoRow
+          key={logo.id}
+          logo={{ ...logo, order: index + 1 }}
+          onDragStart={() => setDraggedId(logo.id)}
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={() => {
+            if (!draggedId || draggedId === logo.id) return;
+            const next = [...orderedLogos];
+            const from = next.findIndex((item) => item.id === draggedId);
+            const to = next.findIndex((item) => item.id === logo.id);
+            const [moved] = next.splice(from, 1);
+            next.splice(to, 0, moved);
+            const normalized = next.map((item, itemIndex) => ({
+              ...item,
+              order: itemIndex
+            }));
+            setOrderedLogos(normalized);
+            setDraggedId(null);
+            queryClient.setQueryData(logoQueries.all(), normalized);
+            reorderMutation.mutate(normalized);
+          }}
+        />
+      ))}
+    </ListTable>
   );
 }
 

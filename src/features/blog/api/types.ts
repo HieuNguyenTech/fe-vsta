@@ -53,4 +53,27 @@ export type BlogPostFilters = {
   limit: number;
   status?: BlogPostStatus;
   categoryId?: string;
+  search?: string;
+};
+
+/** A post added from a spreadsheet: no related posts or other images. */
+export type BlogPostImportPayload = Pick<
+  BlogPostPayload,
+  | 'categoryId'
+  | 'status'
+  | 'title'
+  | 'slug'
+  | 'description'
+  | 'content'
+  | 'tags'
+  | 'coverImageUrl'
+  | 'seoTitle'
+  | 'seoDescription'
+  | 'seoKeywords'
+>;
+
+export type BlogPostImportResult = {
+  created: number;
+  /** `row` counts the posts sent from 1. */
+  failed: { row: number; title: string; message: string }[];
 };

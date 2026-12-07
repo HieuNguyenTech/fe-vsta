@@ -4,14 +4,8 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from '@/components/ui/table';
+import { ListTable } from '@/components/data-table/list-table';
+import { TableCell, TableRow } from '@/components/ui/table';
 import { ContentLocaleTabs, pickText, useContentLocale } from '@/components/content-locale-tabs';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
@@ -25,26 +19,19 @@ export function SectionPagesTable({ pageKeys }: { pageKeys: readonly ContentPage
   const { t } = useDashboardI18n();
 
   return (
-    <div className='flex flex-col gap-3'>
-      <ContentLocaleTabs />
-      <div className='overflow-x-auto rounded-lg border'>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t.pageContent.page}</TableHead>
-              <TableHead>{t.common.description}</TableHead>
-              <TableHead>{t.common.slug}</TableHead>
-              <TableHead className='w-24 text-right'>{t.common.actions}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {pageKeys.map((key) => (
-              <PageRow key={key} pageKey={key} />
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-    </div>
+    <ListTable
+      toolbar={<ContentLocaleTabs />}
+      columns={[
+        { header: t.pageContent.page },
+        { header: t.common.description },
+        { header: t.common.slug },
+        { header: t.common.actions, className: 'w-24 text-right' }
+      ]}
+    >
+      {pageKeys.map((key) => (
+        <PageRow key={key} pageKey={key} />
+      ))}
+    </ListTable>
   );
 }
 

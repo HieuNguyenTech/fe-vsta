@@ -1,7 +1,7 @@
 'use client';
 
 import { ALL, FilterSelect } from '@/components/filter-select';
-import { Input } from '@/components/ui/input';
+import { TableSearch } from '@/components/data-table/table-search';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import {
   CIRCULATION_FORMS,
@@ -36,19 +36,19 @@ export function VarietyFilters<S extends VarietyStatus>({
 
   return (
     <div className='flex flex-wrap gap-2'>
-      <Input
-        type='search'
-        className='w-full sm:w-72'
-        aria-label={t.varieties.search}
+      <TableSearch
         placeholder={t.varieties.search}
         value={values.search}
-        onChange={(e) => onChange({ search: e.target.value })}
+        onChange={(search) => onChange({ search })}
       />
       <FilterSelect
         label={t.common.status}
         items={[
           { value: ALL, label: t.varieties.allStatuses },
-          ...statuses.map((value) => ({ value, label: t.varieties.statuses[value] }))
+          ...statuses.map((value) => ({
+            value,
+            label: t.varieties.statuses[value]
+          }))
         ]}
         value={values.status ?? ALL}
         onChange={(value) => onChange({ status: read<S>(value) })}
@@ -66,7 +66,10 @@ export function VarietyFilters<S extends VarietyStatus>({
         label={t.varieties.fields.form}
         items={[
           { value: ALL, label: t.varieties.allForms },
-          ...CIRCULATION_FORMS.map((value) => ({ value, label: t.varieties.forms[value] }))
+          ...CIRCULATION_FORMS.map((value) => ({
+            value,
+            label: t.varieties.forms[value]
+          }))
         ]}
         value={values.form ?? ALL}
         onChange={(value) => onChange({ form: read<CirculationForm>(value) })}
@@ -75,7 +78,10 @@ export function VarietyFilters<S extends VarietyStatus>({
         label={t.varieties.fields.validity}
         items={[
           { value: ALL, label: t.varieties.allValidities },
-          ...VALIDITIES.map((value) => ({ value, label: t.varieties.validities[value] }))
+          ...VALIDITIES.map((value) => ({
+            value,
+            label: t.varieties.validities[value]
+          }))
         ]}
         value={values.validity ?? ALL}
         onChange={(value) => onChange({ validity: read<Validity>(value) })}

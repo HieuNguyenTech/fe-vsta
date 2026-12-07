@@ -8,7 +8,8 @@ import { AlertModal } from '@/components/modal/alert-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
+import { TablePagination } from '@/components/data-table/table-pagination';
+import { TableSearch } from '@/components/data-table/table-search';
 import { LoadingButton } from '@/components/ui/loading-button';
 import {
   Sheet,
@@ -21,7 +22,6 @@ import { Spinner } from '@/components/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
-import { ListPagination } from '@/features/events/components/list-pagination';
 import { memberQueries } from '@/features/members/api/queries';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
@@ -30,8 +30,6 @@ import { branchMutations, branchQueries } from '../api/queries';
 import { MAX_BRANCH_ASSIGNMENT, type Branch, type BranchMember } from '../api/types';
 
 const PAGE_SIZES = [10, 20, 50];
-/** The backend rejects longer searches. */
-const MAX_SEARCH_LENGTH = 100;
 
 /** Who is in a branch, and who can be added to it. Open while there is a branch. */
 export function BranchMembersSheet({
@@ -144,7 +142,9 @@ function CurrentMembers({ branch, canManage }: { branch: Branch; canManage: bool
               <Button
                 variant='ghost'
                 size='icon'
-                aria-label={interpolate(t.branches.removeMember, { name: member.name })}
+                aria-label={interpolate(t.branches.removeMember, {
+                  name: member.name
+                })}
                 onClick={() => setRemoving(member)}
               >
                 <Icons.close aria-hidden className='size-4' />
@@ -158,8 +158,12 @@ function CurrentMembers({ branch, canManage }: { branch: Branch; canManage: bool
         onClose={() => setRemoving(null)}
         onConfirm={() => removing && remove.mutate({ id: branch.id, memberId: removing.id })}
         loading={remove.isPending}
-        title={interpolate(t.branches.confirmRemove, { name: removing?.name ?? '' })}
-        description={interpolate(t.branches.confirmRemoveDescription, { branch: branch.name })}
+        title={interpolate(t.branches.confirmRemove, {
+          name: removing?.name ?? ''
+        })}
+        description={interpolate(t.branches.confirmRemoveDescription, {
+          branch: branch.name
+        })}
         confirmLabel={t.branches.remove}
       />
     </>
@@ -275,7 +279,10 @@ function MemberPage({
 }: {
   state: ReturnType<typeof useMemberSearch>;
   query: {
-    data?: { data: BranchMember[]; meta: { total: number; totalPages: number } };
+    data?: {
+      data: BranchMember[];
+      meta: { total: number; totalPages: number };
+    };
     error: Error | null;
     isPlaceholderData: boolean;
   };
@@ -296,13 +303,11 @@ function MemberPage({
 
   return (
     <div className='flex flex-col gap-3'>
-      <Input
-        type='search'
-        aria-label={t.branches.searchMembers}
+      <TableSearch
+        className='sm:max-w-none'
         placeholder={t.branches.searchMembers}
-        maxLength={MAX_SEARCH_LENGTH}
         value={state.text}
-        onChange={(e) => state.setText(e.target.value)}
+        onChange={state.setText}
       />
       {error ? (
         <p role='alert' className='text-destructive text-sm'>
@@ -319,9 +324,9 @@ function MemberPage({
           ) : (
             <ul className='divide-y rounded-lg border'>{data.data.map(children)}</ul>
           )}
-          <ListPagination
+          <TablePagination
             label={t.branches.memberPages}
-            total={interpolate(t.branches.memberCount, { count: data.meta.total })}
+            totalItems={data.meta.total}
             page={page}
             totalPages={data.meta.totalPages}
             pageSize={limit}

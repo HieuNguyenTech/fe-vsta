@@ -80,6 +80,11 @@ export type EventFilters = {
   page: number;
   limit: number;
   status?: EventStatus;
+  search?: string;
+  /** Events that end after this instant. */
+  from?: string;
+  /** Events that start before this instant. */
+  to?: string;
 };
 
 export const REGISTRATION_STATUSES = ['registered', 'cancelled'] as const;

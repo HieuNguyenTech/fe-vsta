@@ -6,7 +6,8 @@ import { useQuery } from '@tanstack/react-query';
 import { pickText } from '@/components/content-locale-tabs';
 import { Icons } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
-import { TableCell, TableHead } from '@/components/ui/table';
+import type { ListTableColumn } from '@/components/data-table/list-table';
+import { TableCell } from '@/components/ui/table';
 import { blogCategoryQueries } from '@/features/blog/api/queries';
 import { formatStart } from '@/features/events/utils/format';
 import { LOCALE_TAGS, type Locale } from '@/i18n/config';
@@ -17,8 +18,10 @@ import type { ContentKind } from '../kinds';
 type PostOrEvent = Extract<ContentKind, 'blog' | 'event'>;
 
 /** What the table of posts or events tells beside the state of each record. */
-export function ContentHeads({ kind }: { kind: PostOrEvent }) {
-  const { t } = useDashboardI18n();
+export function contentColumns(
+  kind: PostOrEvent,
+  t: ReturnType<typeof useDashboardI18n>['t']
+): ListTableColumn[] {
   const heads =
     kind === 'blog'
       ? [t.blog.category, t.approvals.recordFields.description, t.events.createdAt]
@@ -31,7 +34,7 @@ export function ContentHeads({ kind }: { kind: PostOrEvent }) {
           t.events.summary
         ];
 
-  return heads.map((head) => <TableHead key={head}>{head}</TableHead>);
+  return heads.map((header) => ({ header }));
 }
 
 /** The picture and the title, which leads to the record. */
@@ -81,7 +84,10 @@ export function ContentCells({
   contentLocale: Locale;
 }) {
   const { locale, t } = useDashboardI18n();
-  const categories = useQuery({ ...blogCategoryQueries.list(), enabled: kind === 'blog' });
+  const categories = useQuery({
+    ...blogCategoryQueries.list(),
+    enabled: kind === 'blog'
+  });
   const none = t.common.none;
   const description = pickText(record.description, contentLocale);
   const summary = (

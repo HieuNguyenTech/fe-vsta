@@ -49,3 +49,35 @@ export async function apiClient<T>(endpoint: string, options?: RequestInit): Pro
 
   return res.json() as Promise<T>;
 }
+
+/** `page`, `limit`, `search` and the filters of one list. Empty values are left out. */
+export type ListParams = {
+  page: number;
+  limit: number;
+  search?: string;
+  [filter: string]: string | number | null | undefined;
+};
+
+/** The query string of a paginated list, such as `?page=1&limit=10&search=lua`. */
+export function listQuery(params: ListParams): string {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
+  }
+  return `?${query}`;
+}
+
+/** The backend's largest page. */
+const MAX_PAGE_SIZE = 100;
+
+/** Every item of a paginated list, page after page: for dropdowns and checks that need all. */
+export async function fetchAllPages<T>(endpoint: string): Promise<T[]> {
+  const items: T[] = [];
+  for (let page = 1; ; page++) {
+    const { data, meta } = await apiClient<PaginatedResponse<T>>(
+      `${endpoint}${listQuery({ page, limit: MAX_PAGE_SIZE })}`
+    );
+    items.push(...data);
+    if (page >= meta.totalPages) return items;
+  }
+}

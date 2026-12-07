@@ -22,7 +22,7 @@ export function ContentLocaleTabs() {
 
   return (
     <Tabs value={contentLocale} onValueChange={(value) => void setContentLocale(value as Locale)}>
-      <TabsList>
+      <TabsList className='group-data-horizontal/tabs:h-9'>
         {LOCALES.map((value) => (
           <TabsTrigger key={value} value={value}>
             {t.form.languages[value]}

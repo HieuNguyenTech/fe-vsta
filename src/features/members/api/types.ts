@@ -119,6 +119,7 @@ export type MemberFilters = {
   limit: number;
   status: readonly MemberStatus[];
   search?: string;
+  applicantType?: ApplicantType;
 };
 
 export type MemberChanges = {
@@ -177,3 +178,9 @@ export type MemberApplication = {
 /** The limits of the backend, for one application. */
 export const MAX_ATTACHMENTS = 5;
 export const MAX_ATTACHMENTS_SIZE = 5 * 1024 * 1024;
+
+export type MemberImportResult = {
+  created: number;
+  /** `row` counts the members sent from 1. */
+  failed: { row: number; email: string; message: string }[];
+};

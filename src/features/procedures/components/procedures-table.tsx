@@ -4,14 +4,8 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from '@/components/ui/table';
+import { ListTable } from '@/components/data-table/list-table';
+import { TableCell, TableRow } from '@/components/ui/table';
 import { LOCALES } from '@/i18n/config';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
@@ -25,23 +19,18 @@ export function ProceduresTable() {
   const { t } = useDashboardI18n();
 
   return (
-    <div className='overflow-x-auto rounded-lg border'>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{t.pageContent.page}</TableHead>
-            <TableHead>{t.procedures.summary}</TableHead>
-            <TableHead>{t.common.slug}</TableHead>
-            <TableHead className='w-24 text-right'>{t.common.actions}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {PROCEDURE_KEYS.map((key) => (
-            <ProcedureRow key={key} procedureKey={key} />
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    <ListTable
+      columns={[
+        { header: t.pageContent.page },
+        { header: t.procedures.summary },
+        { header: t.common.slug },
+        { header: t.common.actions, className: 'w-24 text-right' }
+      ]}
+    >
+      {PROCEDURE_KEYS.map((key) => (
+        <ProcedureRow key={key} procedureKey={key} />
+      ))}
+    </ListTable>
   );
 }
 

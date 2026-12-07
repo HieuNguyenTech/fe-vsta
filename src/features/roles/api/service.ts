@@ -1,8 +1,19 @@
-import { apiClient, type ApiResponse } from '@/lib/api-client';
+import {
+  apiClient,
+  listQuery,
+  type ApiResponse,
+  type ListParams,
+  type PaginatedResponse
+} from '@/lib/api-client';
 import type { CreateRolePayload, Role, UpdateRolePayload } from './types';
 
 export async function getRoles() {
   return (await apiClient<ApiResponse<Role[]>>('/backend/roles')).data;
+}
+
+/** One page of the dashboard table. */
+export function getRolePage(params: ListParams) {
+  return apiClient<PaginatedResponse<Role>>(`/backend/roles/search${listQuery(params)}`);
 }
 
 /** Every permission the backend knows about. */

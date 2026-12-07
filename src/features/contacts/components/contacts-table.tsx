@@ -8,7 +8,7 @@ import { DataTable } from '@/components/data-table/data-table';
 import { DataTableSkeleton } from '@/components/data-table/data-table-skeleton';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { TableSearch } from '@/components/data-table/table-search';
 import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
 import { useDataTable } from '@/hooks/use-data-table';
@@ -226,14 +226,10 @@ export function ContactsTable() {
 
   return (
     <div className='flex flex-1 flex-col gap-4'>
-      <Input
-        type='search'
-        aria-label={t.contacts.search}
+      <TableSearch
         placeholder={t.contacts.search}
-        maxLength={MAX_SEARCH_LENGTH}
-        className='w-full sm:max-w-sm'
         value={params.search}
-        onChange={(e) => void setParams({ search: e.target.value || null, page: 1 })}
+        onChange={(value) => void setParams({ search: value || null, page: 1 })}
       />
       <div className='flex flex-wrap items-center justify-between gap-2'>
         <div role='group' aria-label={t.common.status} className='flex flex-wrap gap-2'>
@@ -260,7 +256,7 @@ export function ContactsTable() {
         <p role='alert'>{error.message}</p>
       ) : data ? (
         // A fixed layout keeps the column sizes: a long text is cut off instead of widening them.
-        <DataTable table={table} className='[&_table]:table-fixed' />
+        <DataTable table={table} totalItems={data?.meta.total} className='[&_table]:table-fixed' />
       ) : (
         <DataTableSkeleton columnCount={columns.length} rowCount={10} filterCount={0} />
       )}

@@ -7,84 +7,57 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { AlertModal } from '@/components/modal/alert-modal';
-import { Pager } from '@/components/pager/pager';
+import { ListTable } from '@/components/data-table/list-table';
+import { TablePagination } from '@/components/data-table/table-pagination';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from '@/components/ui/table';
-import { GALLERY_PAGE_SIZES, paginate } from '@/features/gallery/pagination';
+import { TableCell, TableRow } from '@/components/ui/table';
+import { TableSearch } from '@/components/data-table/table-search';
+import { useClampPage, useListParams } from '@/hooks/use-list-params';
 import { legalDocumentMutations, legalDocumentQueries } from '../api/queries';
 import type { LegalDocument } from '../api/types';
 import { LegalDocumentFormDialog } from './legal-document-form-dialog';
 
 export function LegalDocumentList() {
   const { t } = useDashboardI18n();
-  const documents = useQuery(legalDocumentQueries.list());
-  const [requestedPage, setRequestedPage] = useState(1);
-  const [limit, setLimit] = useState<number>(GALLERY_PAGE_SIZES[0]);
-
-  if (documents.isPending) return <Skeleton className='h-64 w-full' />;
-  if (documents.error) return <p role='alert'>{documents.error.message}</p>;
-  if (documents.data.length === 0) {
-    return (
-      <p className='text-muted-foreground rounded-lg border p-8 text-center text-sm'>
-        {t.legalDocuments.empty}
-      </p>
-    );
-  }
-
-  // Deleting the last row of the last page moves back to the new last page.
-  const { page, items } = paginate(documents.data, requestedPage, limit);
+  const list = useListParams();
+  const documents = useQuery(legalDocumentQueries.page(list.query));
+  const items = documents.data?.data ?? [];
+  useClampPage(
+    list.query.page,
+    documents.data?.meta.totalPages,
+    documents.isPlaceholderData,
+    list.setPage
+  );
 
   return (
-    <div>
-      <div className='overflow-x-auto rounded-lg border'>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t.legalDocuments.name}</TableHead>
-              <TableHead>{t.legalDocuments.number}</TableHead>
-              <TableHead>{t.legalDocuments.type}</TableHead>
-              <TableHead>{t.legalDocuments.status}</TableHead>
-              <TableHead className='w-24 text-right'>{t.common.actions}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {items.map((document) => (
-              <LegalDocumentRow key={document.id} document={document} />
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-      <Pager
-        page={page}
-        limit={limit}
-        total={documents.data.length}
-        count={items.length}
-        sizes={GALLERY_PAGE_SIZES}
-        onPageChange={setRequestedPage}
-        onSizeChange={(size) => {
-          setLimit(size);
-          setRequestedPage(1);
-        }}
-        labels={{
-          pagination: t.gallery.pagination,
-          pageSize: t.gallery.pageSize,
-          perPage: t.gallery.perPage,
-          range: t.legalDocuments.range,
-          previous: t.gallery.previousPage,
-          next: t.gallery.nextPage,
-          pageOf: t.gallery.pageOf
-        }}
-      />
-    </div>
+    <ListTable
+      isLoading={documents.isPending}
+      error={documents.error}
+      isEmpty={items.length === 0}
+      emptyText={list.query.search ? t.table.noResults : t.legalDocuments.empty}
+      toolbar={
+        <TableSearch
+          placeholder={t.table.search}
+          value={list.searchText}
+          onChange={list.setSearch}
+        />
+      }
+      columns={[
+        { header: t.legalDocuments.name },
+        { header: t.legalDocuments.number },
+        { header: t.legalDocuments.type },
+        { header: t.legalDocuments.status },
+        { header: t.common.actions, className: 'w-24 text-right' }
+      ]}
+      pagination={
+        <TablePagination {...list.pagination(documents.data?.meta)} label={t.gallery.pagination} />
+      }
+    >
+      {items.map((document) => (
+        <LegalDocumentRow key={document.id} document={document} />
+      ))}
+    </ListTable>
   );
 }
 

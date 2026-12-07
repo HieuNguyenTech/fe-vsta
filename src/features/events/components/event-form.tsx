@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { approvalMutations } from '@/features/approvals/api/queries';
 import { toast } from 'sonner';
 import * as z from 'zod';
 import { countLocaleErrors, LocaleTabsList } from '@/components/forms/locale-tabs-list';
@@ -44,8 +45,16 @@ export function EventForm({ event, portal = false }: { event?: EventDetail; port
     coverFile: z.custom<File[] | undefined>().optional()
   });
 
+  // Set by the button pressed: "save and send" also asks the office to review the new event.
+  const sendAfterSave = useRef(false);
+  const send = useMutation({
+    ...approvalMutations.submit(),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['approvals'] })
+  });
   const handlers = {
     onSuccess: () => {
+      // Sending reports for itself, once the request is made.
+      if (sendAfterSave.current) return;
       toast.success(event ? t.events.updated : t.events.created);
       router.push(listUrl);
     },
@@ -126,7 +135,17 @@ export function EventForm({ event, portal = false }: { event?: EventDetail; port
         // Awaited, so the save button stays busy until the request ends.
         if (portal) {
           const payload = omitOfficeFields('event', values);
-          await ownMutation.mutateAsync({ payload, id: event?.id });
+          const id = await ownMutation.mutateAsync({ payload, id: event?.id });
+          if (sendAfterSave.current) {
+            try {
+              await send.mutateAsync({ type: 'event', targetId: id });
+              toast.success(t.approvals.sent);
+            } catch (error) {
+              // Saved as a draft: it can still be sent from the list.
+              toast.error(error instanceof Error ? error.message : String(error));
+            }
+            router.push(listUrl);
+          }
         } else if (event) await updateMutation.mutateAsync({ id: event.id, values });
         else await createMutation.mutateAsync(values);
       } catch {
@@ -162,9 +181,26 @@ export function EventForm({ event, portal = false }: { event?: EventDetail; port
           </Button>
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(isSubmitting) => (
-              <LoadingButton type='submit' loading={isSubmitting}>
-                {event ? t.common.saveChanges : t.events.createSubmit}
-              </LoadingButton>
+              <>
+                <LoadingButton
+                  type='submit'
+                  loading={isSubmitting}
+                  variant={portal && !event ? 'outline' : 'default'}
+                  onClick={() => (sendAfterSave.current = false)}
+                >
+                  {event ? t.common.saveChanges : t.events.createSubmit}
+                </LoadingButton>
+                {/* Members only, for a new event: one being edited may already be under review. */}
+                {portal && !event && (
+                  <LoadingButton
+                    type='submit'
+                    loading={isSubmitting}
+                    onClick={() => (sendAfterSave.current = true)}
+                  >
+                    {t.approvals.saveAndSend}
+                  </LoadingButton>
+                )}
+              </>
             )}
           </form.Subscribe>
         </div>

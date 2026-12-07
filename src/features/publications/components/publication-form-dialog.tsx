@@ -465,13 +465,12 @@ function RepeatedRows<Name extends 'stats' | 'chapters' | 'excerpts'>({
 
 export function PublicationFormDialogTrigger() {
   const [open, setOpen] = useState(false);
-  const queryClient = useQueryClient();
   const { can } = useAuth();
   const { t } = useDashboardI18n();
+  // The table shows one page: the whole list gives the next place.
+  const items = useQuery({ ...publicationQueries.list(), enabled: open }).data;
   if (!can(PERMISSIONS.associationManage)) return null;
 
-  // Read only while the form is open: the list has loaded by then.
-  const items = open ? queryClient.getQueryData(publicationQueries.list().queryKey) : undefined;
   const nextOrder = Math.max(0, ...(items ?? []).map((item) => item.order)) + 1;
 
   return (

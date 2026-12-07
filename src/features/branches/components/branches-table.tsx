@@ -2,25 +2,20 @@
 
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { parseAsString, parseAsStringLiteral, useQueryState } from 'nuqs';
+import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { toast } from 'sonner';
-import { DataTableSkeleton } from '@/components/data-table/data-table-skeleton';
+import { ListTable } from '@/components/data-table/list-table';
+import { TablePagination } from '@/components/data-table/table-pagination';
+import { TableSearch } from '@/components/data-table/table-search';
 import { Icons } from '@/components/icons';
 import { AlertModal } from '@/components/modal/alert-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from '@/components/ui/table';
+import { TableCell, TableRow } from '@/components/ui/table';
+import { useClampPage, useListParams } from '@/hooks/use-list-params';
 import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
-import { ALL, FilterSelect } from '@/features/events/components/filter-select';
+import { ALL, FilterSelect } from '@/components/filter-select';
 import { memberQueries } from '@/features/members/api/queries';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { formatCount, interpolate } from '@/i18n/format';
@@ -28,8 +23,6 @@ import { branchMutations, branchQueries } from '../api/queries';
 import { BRANCH_STATUSES, type Branch } from '../api/types';
 import { BranchFormDialog } from './branch-form-dialog';
 import { BranchMembersSheet } from './branch-members-sheet';
-
-const COLUMN_COUNT = 8;
 
 /** Lower case without Vietnamese accents, so `song hong` finds `Sông Hồng`. */
 export const toSearchText = (value: string) =>
@@ -41,88 +34,70 @@ export const toSearchText = (value: string) =>
 
 export function BranchesTable() {
   const { t } = useDashboardI18n();
-  const branches = useQuery(branchQueries.list());
-  const [search, setSearch] = useQueryState('search', parseAsString.withDefault(''));
+  const list = useListParams();
   const [status, setStatus] = useQueryState('status', parseAsStringLiteral(BRANCH_STATUSES));
+  const branches = useQuery(branchQueries.page({ ...list.query, status }));
+  const items = branches.data?.data ?? [];
   const [selectedId, setSelectedId] = useState<string | null>(null);
-
-  if (branches.error) return <p role='alert'>{branches.error.message}</p>;
-  if (!branches.data) {
-    return <DataTableSkeleton columnCount={COLUMN_COUNT} rowCount={5} filterCount={0} />;
-  }
-
-  // The list is complete, so it is searched here.
-  const wanted = toSearchText(search.trim());
-  const shown = branches.data.filter(
-    (branch) =>
-      (!status || branch.status === status) &&
-      [
-        branch.name,
-        branch.scope,
-        branch.leader?.name,
-        ...branch.deputies.map((deputy) => deputy.name)
-      ].some((value) => value && toSearchText(value).includes(wanted))
+  useClampPage(
+    list.query.page,
+    branches.data?.meta.totalPages,
+    branches.isPlaceholderData,
+    list.setPage
   );
   const statusItems = [
     { value: ALL, label: t.branches.allStatuses },
-    ...BRANCH_STATUSES.map((value) => ({ value, label: t.branches.statuses[value] }))
+    ...BRANCH_STATUSES.map((value) => ({
+      value,
+      label: t.branches.statuses[value]
+    }))
   ];
 
   return (
     <div className='flex flex-1 flex-col gap-4'>
-      <div className='flex flex-wrap gap-2'>
-        <Input
-          type='search'
-          aria-label={t.branches.search}
-          placeholder={t.branches.search}
-          className='w-full sm:max-w-xs'
-          value={search}
-          onChange={(e) => void setSearch(e.target.value || null)}
-        />
-        <FilterSelect
-          label={t.branches.status}
-          items={statusItems}
-          value={status ?? ALL}
-          // Anything that is not a status clears the filter.
-          onChange={(next) =>
-            void setStatus(BRANCH_STATUSES.find((value) => value === next) ?? null)
-          }
-        />
-      </div>
-      <div className='overflow-x-auto rounded-lg border'>
-        <Table>
-          <TableHeader className='bg-muted'>
-            <TableRow>
-              <TableHead>{t.branches.name}</TableHead>
-              <TableHead>{t.branches.scope}</TableHead>
-              <TableHead>{t.branches.contact}</TableHead>
-              <TableHead>{t.branches.leader}</TableHead>
-              <TableHead>{t.branches.deputies}</TableHead>
-              <TableHead>{t.branches.members}</TableHead>
-              <TableHead>{t.common.status}</TableHead>
-              <TableHead className='text-right'>{t.common.actions}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {shown.length === 0 && (
-              <TableRow>
-                <TableCell
-                  colSpan={COLUMN_COUNT}
-                  className='text-muted-foreground h-24 text-center'
-                >
-                  {wanted || status ? t.table.noResults : t.branches.empty}
-                </TableCell>
-              </TableRow>
-            )}
-            {shown.map((branch) => (
-              <BranchRow key={branch.id} branch={branch} onOpen={() => setSelectedId(branch.id)} />
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-      {/* Looked up in the list, so the sheet shows the latest name and count. */}
+      <ListTable
+        isLoading={branches.isPending}
+        error={branches.error}
+        isEmpty={items.length === 0}
+        emptyText={list.query.search || status ? t.table.noResults : t.branches.empty}
+        toolbar={
+          <>
+            <TableSearch
+              placeholder={t.branches.search}
+              value={list.searchText}
+              onChange={list.setSearch}
+            />
+            <FilterSelect
+              label={t.branches.status}
+              items={statusItems}
+              value={status ?? ALL}
+              // Anything that is not a status clears the filter.
+              onChange={(next) => {
+                void setStatus(BRANCH_STATUSES.find((value) => value === next) ?? null);
+                list.resetPage();
+              }}
+            />
+          </>
+        }
+        columns={[
+          { header: t.branches.name },
+          { header: t.branches.scope },
+          { header: t.branches.contact },
+          { header: t.branches.leader },
+          { header: t.branches.deputies },
+          { header: t.branches.members },
+          { header: t.common.status },
+          { header: t.common.actions, className: 'text-right' }
+        ]}
+        pagination={<TablePagination {...list.pagination(branches.data?.meta)} />}
+      >
+        {items.map((branch) => (
+          <BranchRow key={branch.id} branch={branch} onOpen={() => setSelectedId(branch.id)} />
+        ))}
+      </ListTable>
+      {/* Looked up in the page, so the sheet shows the latest name and count. */}
       <BranchMembersSheet
-        branch={branches.data.find((branch) => branch.id === selectedId)}
+        branch={items.find((branch) => branch.id === selectedId)}
         onClose={() => setSelectedId(null)}
       />
     </div>

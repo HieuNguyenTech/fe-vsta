@@ -3,7 +3,7 @@
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
 import { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { countLocaleErrors, LocaleTabsList } from '@/components/forms/locale-tabs-list';
 import { Icons } from '@/components/icons';
@@ -186,13 +186,10 @@ export function CategoryFormDialog({
 
 export function CategoryFormDialogTrigger() {
   const [open, setOpen] = useState(false);
-  const queryClient = useQueryClient();
   const { t } = useDashboardI18n();
 
-  // Read only while the form is open: the list has loaded by then.
-  const categories = open
-    ? queryClient.getQueryData(blogCategoryQueries.list().queryKey)
-    : undefined;
+  // The table shows one page: the whole list gives the next place.
+  const categories = useQuery({ ...blogCategoryQueries.list(), enabled: open }).data;
   const nextOrder = Math.max(-1, ...(categories ?? []).map((item) => item.order)) + 1;
 
   return (

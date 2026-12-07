@@ -19,7 +19,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
+import { TableSearch } from '@/components/data-table/table-search';
 import { useDataTable } from '@/hooks/use-data-table';
+import { useClampPage, useListParams } from '@/hooks/use-list-params';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
 import type { DataTableFeatures } from '@/lib/data-table-features';
@@ -37,7 +39,10 @@ export function ProductCategoriesTable() {
   const [editing, setEditing] = useState<ProductCategory | null>(null);
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<ProductCategory | null>(null);
-  const { data, error } = useQuery(productCategoryQueries.list());
+  const list = useListParams();
+  const categories = useQuery(productCategoryQueries.page(list.query));
+  const { data: page, error } = categories;
+  useClampPage(list.query.page, page?.meta.totalPages, categories.isPlaceholderData, list.setPage);
   const remove = useMutation({
     ...productCategoryMutations.delete(),
     onSuccess: () => toast.success(labels.deleted),
@@ -111,9 +116,9 @@ export function ProductCategoriesTable() {
   );
 
   const { table } = useDataTable({
-    data: data ?? [],
+    data: page?.data ?? [],
     columns,
-    pageCount: 1,
+    pageCount: page?.meta.totalPages ?? -1,
     shallow: true,
     initialState: { columnPinning: { start: [], end: ['actions'] } }
   });
@@ -122,19 +127,24 @@ export function ProductCategoriesTable() {
 
   return (
     <div className='flex flex-1 flex-col gap-4'>
-      {canManage && (
-        <div className='flex justify-end'>
+      <div className='flex flex-wrap items-center justify-between gap-2'>
+        <TableSearch
+          placeholder={t.table.search}
+          value={list.searchText}
+          onChange={list.setSearch}
+        />
+        {canManage && (
           <Button onClick={() => setAdding(true)}>
             <Icons.add aria-hidden className='size-4' />
             {labels.add}
           </Button>
-        </div>
-      )}
-      {data ? (
-        data.length === 0 ? (
+        )}
+      </div>
+      {page ? (
+        page.meta.total === 0 && !list.query.search ? (
           <p className='text-muted-foreground text-sm'>{labels.empty}</p>
         ) : (
-          <DataTable table={table} />
+          <DataTable table={table} totalItems={page.meta.total} />
         )
       ) : (
         <DataTableSkeleton columnCount={4} rowCount={8} filterCount={0} />

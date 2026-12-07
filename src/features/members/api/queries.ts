@@ -4,6 +4,7 @@ import {
   deleteMember,
   getMember,
   getMembers,
+  importMembers,
   resendInvitation,
   submitMemberApplication,
   updateMember
@@ -27,7 +28,20 @@ export const memberQueries = {
 
 export const memberMutations = {
   apply: () => mutationOptions({ mutationFn: submitMemberApplication }),
-  create: () => mutationOptions({ mutationFn: (member: MemberPayload) => createMember(member) }),
+  import: () =>
+    mutationOptions({
+      mutationFn: ({
+        members,
+        sendInvitation
+      }: {
+        members: MemberPayload[];
+        sendInvitation: boolean;
+      }) => importMembers(members, sendInvitation)
+    }),
+  create: () =>
+    mutationOptions({
+      mutationFn: (member: MemberPayload) => createMember(member)
+    }),
   update: () =>
     mutationOptions({
       mutationFn: ({ id, changes }: { id: string; changes: MemberChanges }) =>

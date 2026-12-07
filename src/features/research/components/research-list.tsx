@@ -10,7 +10,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { AlertModal } from '@/components/modal/alert-modal';
-import { Pager } from '@/components/pager/pager';
+import { ListTable } from '@/components/data-table/list-table';
+import { TablePagination } from '@/components/data-table/table-pagination';
+import { TableSearch } from '@/components/data-table/table-search';
+import { useClampPage, useListParams } from '@/hooks/use-list-params';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,18 +23,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
-import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from '@/components/ui/table';
+import { TableCell, TableRow } from '@/components/ui/table';
 import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
-import { GALLERY_PAGE_SIZES, paginate } from '@/features/gallery/pagination';
 import { researchMutations, researchQueries } from '../api/queries';
 import type { ResearchProject } from '../api/types';
 import { ResearchFormDialog } from './research-form-dialog';
@@ -39,73 +33,54 @@ import { ResearchReviewDialog } from './research-review-dialog';
 
 export function ResearchList() {
   const { t } = useDashboardI18n();
-  const projects = useQuery(researchQueries.list());
-  const [requestedPage, setRequestedPage] = useState(1);
-  const [limit, setLimit] = useState<number>(GALLERY_PAGE_SIZES[0]);
-
-  if (projects.isPending) return <Skeleton className='h-64 w-full' />;
-  if (projects.error) return <p role='alert'>{projects.error.message}</p>;
-  if (projects.data.length === 0) {
-    return (
-      <p className='text-muted-foreground rounded-lg border p-8 text-center text-sm'>
-        {t.research.empty}
-      </p>
-    );
-  }
-
-  // Deleting the last row of the last page moves back to the new last page.
-  const { page, items } = paginate(projects.data, requestedPage, limit);
+  const list = useListParams();
+  const projects = useQuery(researchQueries.page(list.query));
+  const items = projects.data?.data ?? [];
+  useClampPage(
+    list.query.page,
+    projects.data?.meta.totalPages,
+    projects.isPlaceholderData,
+    list.setPage
+  );
 
   return (
-    <div className='flex flex-col gap-3'>
-      <ContentLocaleTabs />
-      <div className='overflow-x-auto rounded-lg border'>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t.research.code}</TableHead>
-              <TableHead>{t.research.name}</TableHead>
-              <TableHead>{t.research.objective}</TableHead>
-              <TableHead>{t.research.field}</TableHead>
-              <TableHead>{t.research.leader}</TableHead>
-              <TableHead>{t.research.hostOrganization}</TableHead>
-              <TableHead>{t.approvals.period}</TableHead>
-              <TableHead>{t.research.status}</TableHead>
-              <TableHead>{t.approvals.approvalState}</TableHead>
-              <TableHead>{t.approvals.publicState}</TableHead>
-              <TableHead>{t.approvals.updatedAt}</TableHead>
-              <TableHead className={stickyActions}>{t.common.actions}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {items.map((project) => (
-              <ResearchRow key={project.id} project={project} />
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-      <Pager
-        page={page}
-        limit={limit}
-        total={projects.data.length}
-        count={items.length}
-        sizes={GALLERY_PAGE_SIZES}
-        onPageChange={setRequestedPage}
-        onSizeChange={(size) => {
-          setLimit(size);
-          setRequestedPage(1);
-        }}
-        labels={{
-          pagination: t.gallery.pagination,
-          pageSize: t.gallery.pageSize,
-          perPage: t.gallery.perPage,
-          range: t.research.range,
-          previous: t.gallery.previousPage,
-          next: t.gallery.nextPage,
-          pageOf: t.gallery.pageOf
-        }}
-      />
-    </div>
+    <ListTable
+      toolbar={
+        <>
+          <TableSearch
+            placeholder={t.table.search}
+            value={list.searchText}
+            onChange={list.setSearch}
+          />
+          <ContentLocaleTabs />
+        </>
+      }
+      isLoading={projects.isPending}
+      error={projects.error}
+      isEmpty={items.length === 0}
+      emptyText={list.query.search ? t.table.noResults : t.research.empty}
+      columns={[
+        { header: t.research.code },
+        { header: t.research.name },
+        { header: t.research.objective },
+        { header: t.research.field },
+        { header: t.research.leader },
+        { header: t.research.hostOrganization },
+        { header: t.approvals.period },
+        { header: t.research.status },
+        { header: t.approvals.approvalState },
+        { header: t.approvals.publicState },
+        { header: t.approvals.updatedAt },
+        { header: t.common.actions, className: stickyActions }
+      ]}
+      pagination={
+        <TablePagination {...list.pagination(projects.data?.meta)} label={t.gallery.pagination} />
+      }
+    >
+      {items.map((project) => (
+        <ResearchRow key={project.id} project={project} />
+      ))}
+    </ListTable>
   );
 }
 
@@ -262,7 +237,10 @@ function ResearchRow({ project }: { project: ResearchProject }) {
           loading={visibility.isPending}
           onClose={() => setToggleOpen(false)}
           onConfirm={() =>
-            visibility.mutate({ id: project.id, values: { isPublished: !isPublic } })
+            visibility.mutate({
+              id: project.id,
+              values: { isPublished: !isPublic }
+            })
           }
         />
         <AlertModal

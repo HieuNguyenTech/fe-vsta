@@ -5,16 +5,20 @@ import {
   deleteBlogCategory,
   deleteBlogPost,
   getBlogCategories,
+  getBlogCategoryPage,
   getBlogPost,
   getBlogPosts,
+  importBlogPosts,
   setBlogPostsStatus,
   updateBlogCategory,
   updateBlogPost,
   uploadBlogImage
 } from './service';
+import type { ListParams } from '@/lib/api-client';
 import type {
   BlogCategoryPayload,
   BlogPostFilters,
+  BlogPostImportPayload,
   BlogPostPayload,
   BlogPostStatus
 } from './types';
@@ -50,12 +54,20 @@ export const blogPostMutations = {
       mutationFn: ({ ids, status }: { ids: string[]; status: BlogPostStatus }) =>
         setBlogPostsStatus(ids, status)
     }),
-  uploadImage: () => mutationOptions({ mutationFn: (file: File) => uploadBlogImage(file) })
+  uploadImage: () => mutationOptions({ mutationFn: (file: File) => uploadBlogImage(file) }),
+  import: () =>
+    mutationOptions({ mutationFn: (posts: BlogPostImportPayload[]) => importBlogPosts(posts) })
 };
 
 export const blogCategoryQueries = {
   all: () => ['blog-categories'] as const,
-  list: () => queryOptions({ queryKey: blogCategoryQueries.all(), queryFn: getBlogCategories })
+  list: () => queryOptions({ queryKey: blogCategoryQueries.all(), queryFn: getBlogCategories }),
+  page: (params: ListParams) =>
+    queryOptions({
+      queryKey: [...blogCategoryQueries.all(), 'page', params] as const,
+      queryFn: () => getBlogCategoryPage(params),
+      placeholderData: keepPreviousData
+    })
 };
 
 export const blogCategoryMutations = {

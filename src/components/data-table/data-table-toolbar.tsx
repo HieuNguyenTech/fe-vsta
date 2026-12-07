@@ -85,7 +85,11 @@ function DataTableToolbarFilter<TData extends RowData>({
   switch (columnMeta.variant) {
     case 'text':
       return (
-        <DataTableFilterInput column={column} placeholder={placeholder} className='w-40 lg:w-56' />
+        <DataTableFilterInput
+          column={column}
+          placeholder={placeholder}
+          className='h-9 w-40 lg:w-56'
+        />
       );
 
     case 'number':
@@ -96,7 +100,7 @@ function DataTableToolbarFilter<TData extends RowData>({
             type='number'
             inputMode='numeric'
             placeholder={placeholder}
-            className={cn('w-30', columnMeta.unit && 'pe-8')}
+            className={cn('h-9 w-30', columnMeta.unit && 'pe-8')}
           />
           {columnMeta.unit && (
             <span className='absolute inset-e-0 top-0 bottom-0 flex items-center rounded-e-md bg-accent px-2 text-sm text-muted-foreground'>

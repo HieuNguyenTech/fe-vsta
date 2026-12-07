@@ -93,10 +93,11 @@ export function Pager({
         />
         <span>{interpolate(labels.range, { from, to: from + count - 1, total })}</span>
       </div>
-      <ul className='flex items-center gap-2 text-[13px]'>
+      <ul className='flex items-center gap-1 text-[13px]'>
         <li>
-          <PageLink {...(page > 1 ? target(page - 1) : {})} label={labels.previous}>
-            <Icons.chevronLeft aria-hidden className='size-4' />
+          <PageLink wide {...(page > 1 ? target(page - 1) : {})} label={labels.previous}>
+            <Icons.chevronLeft aria-hidden className='size-4 text-orange-500' />
+            {labels.previous}
           </PageLink>
         </li>
         {pageWindow(page, totalPages).map((item, index) => (
@@ -120,8 +121,9 @@ export function Pager({
           </li>
         ))}
         <li>
-          <PageLink {...(page < totalPages ? target(page + 1) : {})} label={labels.next}>
-            <Icons.chevronRight aria-hidden className='size-4' />
+          <PageLink wide {...(page < totalPages ? target(page + 1) : {})} label={labels.next}>
+            {labels.next}
+            <Icons.chevronRight aria-hidden className='size-4 text-orange-500' />
           </PageLink>
         </li>
       </ul>
@@ -129,28 +131,32 @@ export function Pager({
   );
 }
 
-/** A square button of the pager: a link, a button, or (with neither) disabled. */
+/** A button of the pager: a link, a button, or (with neither) disabled. */
 function PageLink({
   href,
   onSelect,
   current,
+  wide,
   label,
   children
 }: {
   href?: string;
   onSelect?: () => void;
   current?: boolean;
+  /** Previous and next: a word beside the arrow. */
+  wide?: boolean;
   label: string;
   children: React.ReactNode;
 }) {
   const enabled = !!(href || onSelect);
   const className = cn(
-    'inline-flex size-9 items-center justify-center rounded-[6px] border text-[13px] font-semibold',
+    'inline-flex h-9 items-center justify-center gap-1 rounded-[6px] border text-[13px] font-medium',
+    wide ? 'px-2' : 'w-9',
     current
-      ? 'border-vsta-primary-700 bg-vsta-primary-700 text-white'
-      : 'border-vsta-bg-300 bg-vsta-bg-50 text-vsta-fg-900',
+      ? 'border-vsta-bg-300 bg-white text-vsta-fg-950 shadow-xs'
+      : 'border-transparent text-vsta-fg-800',
     enabled && !current && 'hover:bg-vsta-bg-200',
-    !enabled && 'cursor-not-allowed text-vsta-fg-400 opacity-60',
+    !enabled && 'cursor-not-allowed opacity-50',
     focusRing
   );
   if (href) {
