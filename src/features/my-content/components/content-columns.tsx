@@ -44,7 +44,8 @@ export function ContentTitleCell({
   contentLocale
 }: {
   record: ContentRecord;
-  href: string;
+  /** Left out when the record cannot be edited: the title is then plain text. */
+  href?: string;
   contentLocale: Locale;
 }) {
   const image = record.featuredImageUrl || record.coverImageUrl;
@@ -66,9 +67,13 @@ export function ContentTitleCell({
             <Icons.media aria-hidden className='text-muted-foreground size-5' />
           </span>
         )}
-        <Link href={href} className='line-clamp-2 font-medium hover:underline'>
-          {pickText(record.title, contentLocale)}
-        </Link>
+        {href ? (
+          <Link href={href} className='line-clamp-2 font-medium hover:underline'>
+            {pickText(record.title, contentLocale)}
+          </Link>
+        ) : (
+          <span className='line-clamp-2 font-medium'>{pickText(record.title, contentLocale)}</span>
+        )}
       </div>
     </TableCell>
   );

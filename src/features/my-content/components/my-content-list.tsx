@@ -173,7 +173,8 @@ export function MyContentList({ kind }: { kind: ContentKind }) {
                 <>
                   <ContentTitleCell
                     record={record}
-                    href={`${pages}/${record.id}`}
+                    // A waiting or approved record is closed to changes.
+                    href={approved || pending ? undefined : `${pages}/${record.id}`}
                     contentLocale={contentLocale}
                   />
                   <ContentCells kind={listKind} record={record} contentLocale={contentLocale} />

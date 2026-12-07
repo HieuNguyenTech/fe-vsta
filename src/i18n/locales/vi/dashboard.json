@@ -1651,6 +1651,7 @@
     "saved": "Đã lưu.",
     "deleted": "Đã xoá.",
     "locked": "Đã duyệt, không thể thay đổi.",
+    "pendingLocked": "Đang chờ duyệt, không thể sửa. Hãy rút yêu cầu nếu cần sửa.",
     "join": "Xin vào chi hội",
     "note": "Lời nhắn gửi Văn phòng (không bắt buộc)",
     "message": "Lời nhắn của hội viên",
