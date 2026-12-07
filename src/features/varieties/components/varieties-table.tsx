@@ -23,6 +23,7 @@ import type { DataTableFeatures } from '@/lib/data-table-features';
 import { varietyQueries } from '../api/queries';
 import { CIRCULATION_FORMS, REVIEW_STATUSES, VALIDITIES, type ReviewedVariety } from '../api/types';
 import { VarietyReviewDialog } from './variety-review-dialog';
+import { VarietyFormDialog } from './variety-form-dialog';
 import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
 import { useVarietyVisibility, VisibilityMenuItem } from './variety-visibility';
@@ -51,6 +52,7 @@ export function VarietiesTable() {
   const { can } = useAuth();
   const canManage = can(PERMISSIONS.productManage);
   const [viewing, setViewing] = useState<ReviewedVariety | null>(null);
+  const [editing, setEditing] = useState<ReviewedVariety | null>(null);
   const columns = useMemo<ColumnDef<DataTableFeatures, ReviewedVariety>[]>(
     () => [
       ...base,
@@ -79,6 +81,11 @@ export function VarietiesTable() {
                 <DropdownMenuItem onClick={() => setSelectedId(variety.id)}>
                   <Icons.eye aria-hidden className='mr-2 h-4 w-4' /> {t.varieties.viewDetails}
                 </DropdownMenuItem>
+                {canManage && (
+                  <DropdownMenuItem onClick={() => setEditing(variety)}>
+                    <Icons.edit aria-hidden className='mr-2 h-4 w-4' /> {t.common.update}
+                  </DropdownMenuItem>
+                )}
                 {variety.documentName && (
                   <DropdownMenuItem onClick={() => setViewing(variety)}>
                     <Icons.post aria-hidden className='mr-2 h-4 w-4' /> {t.varieties.viewDocument}
@@ -142,6 +149,7 @@ export function VarietiesTable() {
         />
       )}
       {dialog}
+      {editing && <VarietyFormDialog variety={editing} manage onClose={() => setEditing(null)} />}
       {selected && (
         <VarietyReviewDialog
           key={`${selected.id}-${selected.revision}`}
