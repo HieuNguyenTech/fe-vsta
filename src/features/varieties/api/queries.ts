@@ -11,6 +11,7 @@ import {
   setVarietyVisibility,
   submitOwnVariety
 } from './service';
+import type { ListParams } from '@/lib/api-client';
 import type { VarietyFilters } from './types';
 
 export const varietyQueries = {
@@ -20,10 +21,11 @@ export const varietyQueries = {
       queryKey: ['product-categories'] as const,
       queryFn: getProductCategories
     }),
-  own: () =>
+  own: (params: ListParams) =>
     queryOptions({
-      queryKey: [...varietyQueries.all(), 'own'] as const,
-      queryFn: getOwnVarieties
+      queryKey: [...varietyQueries.all(), 'own', params] as const,
+      queryFn: () => getOwnVarieties(params),
+      placeholderData: keepPreviousData
     }),
   managed: (filters: VarietyFilters) =>
     queryOptions({

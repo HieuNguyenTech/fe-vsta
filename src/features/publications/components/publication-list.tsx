@@ -7,19 +7,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { AlertModal } from '@/components/modal/alert-modal';
-import { Pager } from '@/components/pager/pager';
+import { ListTable } from '@/components/data-table/list-table';
+import { TablePagination } from '@/components/data-table/table-pagination';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from '@/components/ui/table';
-import { GALLERY_PAGE_SIZES, paginate } from '@/features/gallery/pagination';
+import { TableCell, TableRow } from '@/components/ui/table';
+import { TableSearch } from '@/components/data-table/table-search';
+import { useClampPage, useListParams } from '@/hooks/use-list-params';
 import { publicationMutations, publicationQueries } from '../api/queries';
 import type { Publication } from '../api/types';
 import { PublicationCover } from './publication-cover';
@@ -27,66 +21,48 @@ import { PublicationFormDialog } from './publication-form-dialog';
 
 export function PublicationList() {
   const { t } = useDashboardI18n();
-  const publications = useQuery(publicationQueries.list());
-  const [requestedPage, setRequestedPage] = useState(1);
-  const [limit, setLimit] = useState<number>(GALLERY_PAGE_SIZES[0]);
-
-  if (publications.isPending) return <Skeleton className='h-64 w-full' />;
-  if (publications.error) return <p role='alert'>{publications.error.message}</p>;
-  if (publications.data.length === 0) {
-    return (
-      <p className='text-muted-foreground rounded-lg border p-8 text-center text-sm'>
-        {t.publications.empty}
-      </p>
-    );
-  }
-
-  // Deleting the last row of the last page moves back to the new last page.
-  const { page, items } = paginate(publications.data, requestedPage, limit);
+  const list = useListParams();
+  const publications = useQuery(publicationQueries.page(list.query));
+  const items = publications.data?.data ?? [];
+  useClampPage(
+    list.query.page,
+    publications.data?.meta.totalPages,
+    publications.isPlaceholderData,
+    list.setPage
+  );
 
   return (
-    <div>
-      <div className='overflow-x-auto rounded-lg border'>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className='w-16'>{t.common.order}</TableHead>
-              <TableHead className='w-20'>{t.publications.cover}</TableHead>
-              <TableHead>{t.publications.name}</TableHead>
-              <TableHead>{t.publications.kind}</TableHead>
-              <TableHead className='w-20'>{t.publications.year}</TableHead>
-              <TableHead className='w-24 text-right'>{t.common.actions}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {items.map((publication) => (
-              <PublicationRow key={publication.id} publication={publication} />
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-      <Pager
-        page={page}
-        limit={limit}
-        total={publications.data.length}
-        count={items.length}
-        sizes={GALLERY_PAGE_SIZES}
-        onPageChange={setRequestedPage}
-        onSizeChange={(size) => {
-          setLimit(size);
-          setRequestedPage(1);
-        }}
-        labels={{
-          pagination: t.gallery.pagination,
-          pageSize: t.gallery.pageSize,
-          perPage: t.gallery.perPage,
-          range: t.publications.range,
-          previous: t.gallery.previousPage,
-          next: t.gallery.nextPage,
-          pageOf: t.gallery.pageOf
-        }}
-      />
-    </div>
+    <ListTable
+      isLoading={publications.isPending}
+      error={publications.error}
+      isEmpty={items.length === 0}
+      emptyText={list.query.search ? t.table.noResults : t.publications.empty}
+      toolbar={
+        <TableSearch
+          placeholder={t.table.search}
+          value={list.searchText}
+          onChange={list.setSearch}
+        />
+      }
+      columns={[
+        { header: t.common.order, className: 'w-16' },
+        { header: t.publications.cover, className: 'w-20' },
+        { header: t.publications.name },
+        { header: t.publications.kind },
+        { header: t.publications.year, className: 'w-20' },
+        { header: t.common.actions, className: 'w-24 text-right' }
+      ]}
+      pagination={
+        <TablePagination
+          {...list.pagination(publications.data?.meta)}
+          label={t.gallery.pagination}
+        />
+      }
+    >
+      {items.map((publication) => (
+        <PublicationRow key={publication.id} publication={publication} />
+      ))}
+    </ListTable>
   );
 }
 
@@ -102,7 +78,9 @@ function PublicationRow({ publication }: { publication: Publication }) {
     onError: (error) => toast.error(error.message),
     onSettled: () => {
       setDeleteOpen(false);
-      return queryClient.invalidateQueries({ queryKey: publicationQueries.all() });
+      return queryClient.invalidateQueries({
+        queryKey: publicationQueries.all()
+      });
     }
   });
 
@@ -121,7 +99,9 @@ function PublicationRow({ publication }: { publication: Publication }) {
         {publication.title}
         {publication.pageCount && (
           <span className='text-muted-foreground block text-xs font-normal'>
-            {interpolate(t.publications.pages, { count: publication.pageCount })}
+            {interpolate(t.publications.pages, {
+              count: publication.pageCount
+            })}
           </span>
         )}
       </TableCell>
@@ -133,7 +113,9 @@ function PublicationRow({ publication }: { publication: Publication }) {
         <Button
           variant='ghost'
           size='icon'
-          aria-label={interpolate(t.publications.editLabel, { name: publication.title })}
+          aria-label={interpolate(t.publications.editLabel, {
+            name: publication.title
+          })}
           onClick={() => setEditOpen(true)}
         >
           <Icons.edit className='h-4 w-4' />
@@ -141,7 +123,9 @@ function PublicationRow({ publication }: { publication: Publication }) {
         <Button
           variant='ghost'
           size='icon'
-          aria-label={interpolate(t.publications.deleteLabel, { name: publication.title })}
+          aria-label={interpolate(t.publications.deleteLabel, {
+            name: publication.title
+          })}
           onClick={() => setDeleteOpen(true)}
         >
           <Icons.trash className='h-4 w-4' />

@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ColumnDef } from '@tanstack/react-table';
-import { parseAsInteger, parseAsStringLiteral, useQueryStates } from 'nuqs';
+import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { toast } from 'sonner';
 import { DataTable } from '@/components/data-table/data-table';
 import { DataTableSkeleton } from '@/components/data-table/data-table-skeleton';
@@ -29,6 +29,8 @@ import {
 import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
 import { useDataTable } from '@/hooks/use-data-table';
+import { useDebounce } from '@/hooks/use-debounce';
+import { TableSearch } from '@/components/data-table/table-search';
 import { VisibilityConfirm } from '@/features/approvals/components/visibility-confirm';
 import { ContentLocaleTabs, pickText, useContentLocale } from '@/components/content-locale-tabs';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
@@ -38,7 +40,10 @@ import type { DataTableFeatures } from '@/lib/data-table-features';
 import { eventMutations, eventQueries } from '../api/queries';
 import type { EventStatus, EventSummary } from '../api/types';
 import { formatStart } from '../utils/format';
-import { ALL, FilterSelect } from './filter-select';
+import { ALL, FilterSelect } from '@/components/filter-select';
+
+/** Whether an event has begun, the moment the page opened. */
+const TIMES = ['upcoming', 'past'] as const;
 
 const STATUSES = ['draft', 'published'] as const;
 /** The backend rejects larger pages. */
@@ -50,13 +55,21 @@ export function EventsTable() {
   const [params, setParams] = useQueryStates({
     page: parseAsInteger.withDefault(1),
     perPage: parseAsInteger.withDefault(10),
-    status: parseAsStringLiteral(STATUSES)
+    status: parseAsStringLiteral(STATUSES),
+    search: parseAsString.withDefault(''),
+    time: parseAsStringLiteral(TIMES)
   });
+  const search = useDebounce(params.search, 300).trim();
+  // Taken once, so the query key stays the same from one render to the next.
+  const [now] = useState(() => new Date().toISOString());
   const events = useQuery(
     eventQueries.list({
       page: Math.max(params.page, 1),
       limit: Math.min(Math.max(params.perPage, 1), MAX_PAGE_SIZE),
-      status: params.status ?? undefined
+      status: params.status ?? undefined,
+      search: search || undefined,
+      from: params.time === 'upcoming' ? now : undefined,
+      to: params.time === 'past' ? now : undefined
     })
   );
 
@@ -198,15 +211,32 @@ export function EventsTable() {
     { value: ALL, label: t.events.allStatuses },
     ...Object.entries(t.events.status).map(([value, label]) => ({ value, label }))
   ];
+  const timeItems = [
+    { value: ALL, label: t.events.anyTime },
+    ...TIMES.map((value) => ({ value, label: t.events[value] }))
+  ];
   return (
     <div className='flex flex-1 flex-col gap-4'>
       <div className='flex flex-wrap gap-2'>
+        <TableSearch
+          placeholder={t.table.search}
+          value={params.search}
+          onChange={(value) => void setParams({ search: value || null, page: 1 })}
+        />
         <FilterSelect
           label={t.events.filterByStatus}
           items={statusItems}
           value={params.status ?? ALL}
           onChange={(value) =>
             void setParams({ status: value === ALL ? null : (value as EventStatus), page: 1 })
+          }
+        />
+        <FilterSelect
+          label={t.events.filterByTime}
+          items={timeItems}
+          value={params.time ?? ALL}
+          onChange={(value) =>
+            void setParams({ time: TIMES.find((item) => item === value) ?? null, page: 1 })
           }
         />
         <ContentLocaleTabs />
@@ -218,7 +248,7 @@ export function EventsTable() {
         <DataTableSkeleton columnCount={9} rowCount={10} filterCount={0} />
       ) : (
         // Its rows are memoized: another language needs them drawn again.
-        <DataTable key={contentLocale} table={table} />
+        <DataTable key={contentLocale} table={table} totalItems={events.data?.meta.total} />
       )}
     </div>
   );

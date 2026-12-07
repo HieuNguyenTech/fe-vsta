@@ -6,9 +6,11 @@ import {
   getBranchCandidates,
   getBranches,
   getBranchMembers,
+  getBranchPage,
   removeBranchMember,
   updateBranch
 } from './service';
+import type { ListParams } from '@/lib/api-client';
 import type { BranchMemberFilters, BranchPayload } from './types';
 
 export const branchQueries = {
@@ -17,6 +19,12 @@ export const branchQueries = {
     queryOptions({
       queryKey: [...branchQueries.all(), 'list'] as const,
       queryFn: getBranches
+    }),
+  page: (params: ListParams) =>
+    queryOptions({
+      queryKey: [...branchQueries.all(), 'page', params] as const,
+      queryFn: () => getBranchPage(params),
+      placeholderData: keepPreviousData
     }),
   members: (id: string, filters: BranchMemberFilters) =>
     queryOptions({

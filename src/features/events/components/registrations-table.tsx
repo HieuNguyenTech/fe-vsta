@@ -8,7 +8,7 @@ import { DataTable } from '@/components/data-table/data-table';
 import { DataTableSkeleton } from '@/components/data-table/data-table-skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { TableSearch } from '@/components/data-table/table-search';
 import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
 import { useDataTable } from '@/hooks/use-data-table';
@@ -116,14 +116,10 @@ export function RegistrationsTable({ eventId }: { eventId: string }) {
 
   return (
     <div className='flex flex-1 flex-col gap-4'>
-      <Input
-        type='search'
-        aria-label={t.registrations.search}
+      <TableSearch
         placeholder={t.registrations.search}
-        maxLength={MAX_SEARCH_LENGTH}
-        className='w-full sm:max-w-xs'
         value={params.search}
-        onChange={(e) => void setParams({ search: e.target.value || null, page: 1 })}
+        onChange={(value) => void setParams({ search: value || null, page: 1 })}
       />
       <div className='flex flex-wrap items-center justify-between gap-2'>
         <div role='group' aria-label={t.common.status} className='flex flex-wrap gap-2'>
@@ -142,14 +138,16 @@ export function RegistrationsTable({ eventId }: { eventId: string }) {
         </div>
         {registrations.data && (
           <span role='status' className='text-muted-foreground text-sm'>
-            {interpolate(t.registrations.total, { count: registrations.data.meta.total })}
+            {interpolate(t.registrations.total, {
+              count: registrations.data.meta.total
+            })}
           </span>
         )}
       </div>
       {registrations.error ? (
         <p role='alert'>{registrations.error.message}</p>
       ) : registrations.data ? (
-        <DataTable table={table} />
+        <DataTable table={table} totalItems={registrations.data?.meta.total} />
       ) : (
         <DataTableSkeleton columnCount={6} rowCount={10} filterCount={0} />
       )}

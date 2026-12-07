@@ -1,4 +1,10 @@
-import { apiClient, type ApiResponse } from '@/lib/api-client';
+import {
+  apiClient,
+  listQuery,
+  type ApiResponse,
+  type ListParams,
+  type PaginatedResponse
+} from '@/lib/api-client';
 import type { LegalDocument, LegalDocumentPayload } from './types';
 
 export {
@@ -28,4 +34,8 @@ export async function updateLegalDocument(id: string, payload: LegalDocumentPayl
 
 export async function deleteLegalDocument(id: string) {
   return apiClient(`${DOCUMENTS}/${id}`, { method: 'DELETE' });
+}
+
+export function getLegalDocumentPage(params: ListParams) {
+  return apiClient<PaginatedResponse<LegalDocument>>(`${DOCUMENTS}/search${listQuery(params)}`);
 }

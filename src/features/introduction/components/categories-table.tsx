@@ -10,14 +10,8 @@ import { Icons } from '@/components/icons';
 import { AlertModal } from '@/components/modal/alert-modal';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from '@/components/ui/table';
+import { ListTable } from '@/components/data-table/list-table';
+import { TableCell, TableRow } from '@/components/ui/table';
 import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
 import { cn } from '@/lib/utils';
@@ -64,58 +58,46 @@ export function CategoriesTable() {
   }
 
   return (
-    <div className='flex flex-col gap-3'>
-      <ContentLocaleTabs />
-      <div className='overflow-x-auto rounded-lg border'>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className='w-20'>{t.common.order}</TableHead>
-              <TableHead>{t.categories.name}</TableHead>
-              <TableHead>{t.common.description}</TableHead>
-              <TableHead>{t.common.slug}</TableHead>
-              <TableHead className='w-24 text-right'>{t.common.actions}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {categories.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={5} className='text-muted-foreground h-24 text-center'>
-                  {t.categories.empty}
-                </TableCell>
-              </TableRow>
-            )}
-            {categories.map((category, index) => (
-              <CategoryRow
-                key={category.id}
-                category={category}
-                position={reorderMutation.isPending ? index + 1 : category.order + 1}
-                parentSlug={slug}
-                canReorder={canReorder}
-                isSaving={reorderMutation.isPending}
-                isDragged={draggedId === category.id}
-                isDropTarget={overId === category.id && draggedId !== category.id}
-                onDragStart={() => setDraggedId(category.id)}
-                onDragOver={(event) => {
-                  // Anything else being dragged, such as text in the editor, is left alone.
-                  if (!draggedId) return;
-                  event.preventDefault();
-                  setOverId(category.id);
-                }}
-                onDrop={(event) => {
-                  if (!draggedId) return;
-                  event.preventDefault();
-                  move(draggedId, index);
-                  endDrag();
-                }}
-                onDragEnd={endDrag}
-                onStep={(step) => move(category.id, index + step)}
-              />
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-    </div>
+    <ListTable
+      toolbar={<ContentLocaleTabs />}
+      isEmpty={categories.length === 0}
+      emptyText={t.categories.empty}
+      columns={[
+        { header: t.common.order, className: 'w-20' },
+        { header: t.categories.name },
+        { header: t.common.description },
+        { header: t.common.slug },
+        { header: t.common.actions, className: 'w-24 text-right' }
+      ]}
+    >
+      {categories.map((category, index) => (
+        <CategoryRow
+          key={category.id}
+          category={category}
+          position={reorderMutation.isPending ? index + 1 : category.order + 1}
+          parentSlug={slug}
+          canReorder={canReorder}
+          isSaving={reorderMutation.isPending}
+          isDragged={draggedId === category.id}
+          isDropTarget={overId === category.id && draggedId !== category.id}
+          onDragStart={() => setDraggedId(category.id)}
+          onDragOver={(event) => {
+            // Anything else being dragged, such as text in the editor, is left alone.
+            if (!draggedId) return;
+            event.preventDefault();
+            setOverId(category.id);
+          }}
+          onDrop={(event) => {
+            if (!draggedId) return;
+            event.preventDefault();
+            move(draggedId, index);
+            endDrag();
+          }}
+          onDragEnd={endDrag}
+          onStep={(step) => move(category.id, index + step)}
+        />
+      ))}
+    </ListTable>
   );
 }
 

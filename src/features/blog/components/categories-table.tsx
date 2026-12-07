@@ -9,15 +9,11 @@ import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { AlertModal } from '@/components/modal/alert-modal';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from '@/components/ui/table';
+import { ListTable } from '@/components/data-table/list-table';
+import { TablePagination } from '@/components/data-table/table-pagination';
+import { TableSearch } from '@/components/data-table/table-search';
+import { useClampPage, useListParams } from '@/hooks/use-list-params';
+import { TableCell, TableRow } from '@/components/ui/table';
 import { localePath } from '@/i18n/routes';
 import { blogCategoryMutations, blogCategoryQueries } from '../api/queries';
 import type { BlogCategory } from '../api/types';
@@ -25,39 +21,44 @@ import { CategoryFormDialog } from './category-form-dialog';
 
 export function CategoriesTable() {
   const { t } = useDashboardI18n();
-  const categories = useQuery(blogCategoryQueries.list());
-
-  if (categories.isPending) return <Skeleton className='h-64 w-full' />;
-  if (categories.error) return <p role='alert'>{categories.error.message}</p>;
+  const list = useListParams();
+  const categories = useQuery(blogCategoryQueries.page(list.query));
+  const items = categories.data?.data ?? [];
+  useClampPage(
+    list.query.page,
+    categories.data?.meta.totalPages,
+    categories.isPlaceholderData,
+    list.setPage
+  );
 
   return (
-    <div className='flex flex-col gap-3'>
-      <ContentLocaleTabs />
-      <div className='overflow-x-auto rounded-lg border'>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className='w-20'>{t.common.order}</TableHead>
-              <TableHead>{t.categories.name}</TableHead>
-              <TableHead>{t.common.slug}</TableHead>
-              <TableHead className='w-24 text-right'>{t.common.actions}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {categories.data.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={4} className='text-muted-foreground h-24 text-center'>
-                  {t.categories.empty}
-                </TableCell>
-              </TableRow>
-            )}
-            {categories.data.map((category) => (
-              <CategoryRow key={category.id} category={category} />
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-    </div>
+    <ListTable
+      toolbar={
+        <>
+          <TableSearch
+            placeholder={t.table.search}
+            value={list.searchText}
+            onChange={list.setSearch}
+          />
+          <ContentLocaleTabs />
+        </>
+      }
+      isLoading={categories.isPending}
+      error={categories.error}
+      isEmpty={items.length === 0}
+      emptyText={list.query.search ? t.table.noResults : t.categories.empty}
+      pagination={<TablePagination {...list.pagination(categories.data?.meta)} />}
+      columns={[
+        { header: t.common.order, className: 'w-20' },
+        { header: t.categories.name },
+        { header: t.common.slug },
+        { header: t.common.actions, className: 'w-24 text-right' }
+      ]}
+    >
+      {items.map((category) => (
+        <CategoryRow key={category.id} category={category} />
+      ))}
+    </ListTable>
   );
 }
 
@@ -74,7 +75,9 @@ function CategoryRow({ category }: { category: BlogCategory }) {
     onError: (error) => toast.error(error.message),
     onSettled: () => {
       setDeleteOpen(false);
-      return queryClient.invalidateQueries({ queryKey: blogCategoryQueries.all() });
+      return queryClient.invalidateQueries({
+        queryKey: blogCategoryQueries.all()
+      });
     }
   });
 

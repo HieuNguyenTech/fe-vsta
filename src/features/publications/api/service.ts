@@ -1,4 +1,10 @@
-import { apiClient, type ApiResponse } from '@/lib/api-client';
+import {
+  apiClient,
+  listQuery,
+  type ApiResponse,
+  type ListParams,
+  type PaginatedResponse
+} from '@/lib/api-client';
 import { uploadImage } from '@/lib/upload-image';
 import type { Publication, PublicationPayload } from './types';
 
@@ -27,4 +33,8 @@ export async function updatePublication(id: string, payload: PublicationPayload)
 
 export async function deletePublication(id: string) {
   return apiClient(`${PUBLICATIONS}/${id}`, { method: 'DELETE' });
+}
+
+export function getPublicationPage(params: ListParams) {
+  return apiClient<PaginatedResponse<Publication>>(`${PUBLICATIONS}/search${listQuery(params)}`);
 }

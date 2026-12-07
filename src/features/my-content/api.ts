@@ -1,5 +1,11 @@
-import { mutationOptions, queryOptions } from '@tanstack/react-query';
-import { apiClient, type ApiResponse, type PaginatedResponse } from '@/lib/api-client';
+import { keepPreviousData, mutationOptions, queryOptions } from '@tanstack/react-query';
+import {
+  apiClient,
+  listQuery,
+  type ApiResponse,
+  type ListParams,
+  type PaginatedResponse
+} from '@/lib/api-client';
 import type { PublicBranch as BranchDetail, PublicBranchMember } from '@/features/branches/server';
 import { getOwnApprovals } from '@/features/approvals/api/service';
 import { CONTENT_KINDS, type ContentKind } from './kinds';
@@ -28,8 +34,11 @@ export type ContentRecord = {
   registrationOpen?: boolean;
 };
 
-async function getRecords(kind: ContentKind) {
-  return (await apiClient<ApiResponse<ContentRecord[]>>(CONTENT_KINDS[kind].path)).data;
+/** One page of the member's own records, newest change first. */
+function getRecordPage(kind: ContentKind, params: ListParams) {
+  return apiClient<PaginatedResponse<ContentRecord>>(
+    `${CONTENT_KINDS[kind].path}${listQuery(params)}`
+  );
 }
 
 export async function getRecord(kind: ContentKind, id: string) {
@@ -76,10 +85,11 @@ export const myContentQueries = {
       queryKey: [...myContentQueries.all(), kind, id] as const,
       queryFn: () => getRecord(kind, id)
     }),
-  list: (kind: ContentKind) =>
+  page: (kind: ContentKind, params: ListParams) =>
     queryOptions({
-      queryKey: [...myContentQueries.all(), kind] as const,
-      queryFn: () => getRecords(kind)
+      queryKey: [...myContentQueries.all(), kind, 'page', params] as const,
+      queryFn: () => getRecordPage(kind, params),
+      placeholderData: keepPreviousData
     }),
   branches: () =>
     queryOptions({

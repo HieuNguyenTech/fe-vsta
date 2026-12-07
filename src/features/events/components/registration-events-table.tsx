@@ -3,19 +3,13 @@
 import { Fragment, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
-import { DataTableSkeleton } from '@/components/data-table/data-table-skeleton';
+import { ListTable } from '@/components/data-table/list-table';
+import { TablePagination } from '@/components/data-table/table-pagination';
+import { MAX_SEARCH_LENGTH, TableSearch } from '@/components/data-table/table-search';
 import { Icons } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from '@/components/ui/table';
+import { TableCell, TableRow } from '@/components/ui/table';
 import { useDebounce } from '@/hooks/use-debounce';
 import { ContentLocaleTabs, pickText, useContentLocale } from '@/components/content-locale-tabs';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
@@ -25,12 +19,10 @@ import { eventQueries } from '../api/queries';
 import type { RegistrationEvent } from '../api/types';
 import { formatStart, formatTimeRange } from '../utils/format';
 import { EventParticipants } from './event-participants';
-import { ListPagination } from './list-pagination';
 
 const PAGE_SIZES = [10, 20, 50];
-/** The backend rejects larger pages and longer searches. */
+/** The backend rejects larger pages. */
 const MAX_PAGE_SIZE = 100;
-const MAX_SEARCH_LENGTH = 100;
 const COLUMN_COUNT = 4;
 
 /** The events, each opening a nested table of the people who registered. */
@@ -68,59 +60,34 @@ export function RegistrationEventsTable() {
   }, [isPastEnd, totalPages, setParams]);
 
   return (
-    <div className='flex flex-1 flex-col gap-4'>
-      <div className='flex flex-wrap items-center gap-2'>
-        <Input
-          type='search'
-          aria-label={t.registrations.searchEvents}
-          placeholder={t.registrations.searchEvents}
-          maxLength={MAX_SEARCH_LENGTH}
-          className='w-full sm:max-w-xs'
-          value={params.search}
-          // Another search has other pages: start from the first one.
-          onChange={(e) => void setParams({ search: e.target.value || null, page: 1 })}
-        />
-        <ContentLocaleTabs />
-      </div>
-
-      {events.error ? (
-        <p role='alert'>{events.error.message}</p>
-      ) : !events.data ? (
-        <DataTableSkeleton columnCount={COLUMN_COUNT} rowCount={10} filterCount={0} />
-      ) : (
+    <ListTable
+      className='flex-1'
+      isLoading={!events.data}
+      error={events.error}
+      isEmpty={events.data?.data.length === 0}
+      emptyText={search.trim() ? t.table.noResults : t.table.noRows}
+      toolbar={
         <>
-          <div className='overflow-hidden rounded-lg border'>
-            <Table>
-              <TableHeader className='bg-muted'>
-                <TableRow>
-                  <TableHead>{t.registrations.event}</TableHead>
-                  <TableHead>{t.events.time}</TableHead>
-                  <TableHead>{t.common.status}</TableHead>
-                  <TableHead>{t.registrations.seatsTaken}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {events.data.data.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={COLUMN_COUNT} className='h-24 text-center'>
-                      {search.trim() ? t.table.noResults : t.table.noRows}
-                    </TableCell>
-                  </TableRow>
-                )}
-                {events.data.data.map((event) => (
-                  <EventRows
-                    key={event.id}
-                    event={event}
-                    isOpen={openIds.has(event.id)}
-                    onToggle={() => toggle(event.id)}
-                  />
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-          <ListPagination
+          <TableSearch
+            placeholder={t.registrations.searchEvents}
+            value={params.search}
+            // Another search has other pages: start from the first one.
+            onChange={(value) => void setParams({ search: value || null, page: 1 })}
+          />
+          <ContentLocaleTabs />
+        </>
+      }
+      columns={[
+        { header: t.registrations.event },
+        { header: t.events.time },
+        { header: t.common.status },
+        { header: t.registrations.seatsTaken }
+      ]}
+      pagination={
+        events.data && (
+          <TablePagination
             label={t.registrations.eventPages}
-            total={interpolate(t.registrations.totalEvents, { count: events.data.meta.total })}
+            totalItems={events.data.meta.total}
             page={page}
             totalPages={events.data.meta.totalPages}
             pageSize={pageSize}
@@ -128,9 +95,18 @@ export function RegistrationEventsTable() {
             onPageChange={(next) => void setParams({ page: next })}
             onPageSizeChange={(size) => void setParams({ perPage: size, page: 1 })}
           />
-        </>
-      )}
-    </div>
+        )
+      }
+    >
+      {events.data?.data.map((event) => (
+        <EventRows
+          key={event.id}
+          event={event}
+          isOpen={openIds.has(event.id)}
+          onToggle={() => toggle(event.id)}
+        />
+      ))}
+    </ListTable>
   );
 }
 

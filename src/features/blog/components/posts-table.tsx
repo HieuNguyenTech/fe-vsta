@@ -33,6 +33,8 @@ import {
   useRecordDecision
 } from '@/features/approvals/components/record-approval';
 import { useDataTable } from '@/hooks/use-data-table';
+import { useDebounce } from '@/hooks/use-debounce';
+import { TableSearch } from '@/components/data-table/table-search';
 import type { DataTableFeatures } from '@/lib/data-table-features';
 import { blogCategoryQueries, blogPostMutations, blogPostQueries } from '../api/queries';
 import type { BlogPostStatus, BlogPostSummary } from '../api/types';
@@ -44,14 +46,17 @@ export function PostsTable() {
     page: parseAsInteger.withDefault(1),
     perPage: parseAsInteger.withDefault(10),
     status: parseAsStringEnum<BlogPostStatus>(['draft', 'published']),
-    categoryId: parseAsString
+    categoryId: parseAsString,
+    search: parseAsString.withDefault('')
   });
+  const search = useDebounce(params.search, 300).trim();
   const posts = useQuery(
     blogPostQueries.list({
       page: params.page,
       limit: params.perPage,
       status: params.status ?? undefined,
-      categoryId: params.categoryId ?? undefined
+      categoryId: params.categoryId ?? undefined,
+      search: search || undefined
     })
   );
   const categories = useQuery(blogCategoryQueries.list());
@@ -212,6 +217,11 @@ export function PostsTable() {
   return (
     <div className='flex flex-1 flex-col gap-4'>
       <div className='flex flex-wrap gap-2'>
+        <TableSearch
+          placeholder={t.table.search}
+          value={params.search}
+          onChange={(value) => void setParams({ search: value || null, page: 1 })}
+        />
         <ContentLocaleTabs />
         <FilterSelect
           label={t.blog.filterByStatus}
@@ -250,7 +260,7 @@ export function PostsTable() {
         <DataTableSkeleton columnCount={8} rowCount={10} filterCount={0} />
       ) : (
         // Its rows are memoized: another language needs them drawn again.
-        <DataTable key={contentLocale} table={table} />
+        <DataTable key={contentLocale} table={table} totalItems={posts.data?.meta.total} />
       )}
     </div>
   );

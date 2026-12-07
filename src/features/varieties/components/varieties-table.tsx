@@ -130,7 +130,7 @@ export function VarietiesTable() {
         }
       />
       {data ? (
-        <DataTable table={table} />
+        <DataTable table={table} totalItems={data?.meta.total} />
       ) : (
         <DataTableSkeleton columnCount={11} rowCount={10} filterCount={0} />
       )}

@@ -37,11 +37,14 @@ import {
 interface DataTableProps<TData extends RowData> extends React.ComponentProps<'div'> {
   table: ReactTable<DataTableFeatures, TData, unknown>;
   actionBar?: React.ReactNode;
+  /** All rows over every page, for the range beside the pager. */
+  totalItems?: number;
 }
 
 export function DataTable<TData extends RowData>({
   table,
   actionBar,
+  totalItems,
   children,
   className,
   'aria-label': ariaLabel,
@@ -72,7 +75,7 @@ export function DataTable<TData extends RowData>({
         </div>
       </div>
       <div className='flex flex-col gap-2.5'>
-        <DataTablePagination table={table} />
+        <DataTablePagination table={table} totalItems={totalItems} />
         {actionBar ? <DataTableActionBar table={table} actionBar={actionBar} /> : null}
       </div>
     </div>

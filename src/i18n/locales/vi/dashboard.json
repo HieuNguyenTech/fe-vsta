@@ -168,7 +168,12 @@
     "clearFilters": "Xoá bộ lọc",
     "selectedRows": "Số dòng đã chọn: {count}",
     "hiddenRows": " ({count} dòng không hiển thị)",
-    "rowsPerPage": "Số dòng mỗi trang",
+    "rowsPerPage": "Số hàng trên trang",
+    "rowRange": "{from} đến {to} hàng trong tổng số {total}",
+    "previous": "Trước",
+    "next": "Tiếp",
+    "goToPage": "Đến trang {page}",
+    "search": "Tìm kiếm...",
     "page": "Trang {page} / {total}",
     "firstPage": "Đến trang đầu",
     "previousPage": "Đến trang trước",
@@ -408,6 +413,10 @@
     }
   },
   "users": {
+    "allRoles": "Mọi vai trò",
+    "filterByRole": "Lọc theo vai trò",
+    "allAccounts": "Mọi trạng thái",
+    "filterByAccount": "Lọc theo trạng thái tài khoản",
     "searchPlaceholder": "Tìm theo tên hoặc email...",
     "title": "Quản trị viên",
     "description": "Quản lý tài khoản quản trị hệ thống và vai trò.",
@@ -731,6 +740,10 @@
     "saved": "Đã lưu nội dung trang"
   },
   "events": {
+    "anyTime": "Mọi thời gian",
+    "filterByTime": "Lọc theo thời gian",
+    "upcoming": "Sắp và đang diễn ra",
+    "past": "Đã bắt đầu",
     "listTitle": "Sự kiện",
     "listDescription": "Quản lý lịch sự kiện trên website.",
     "addEvent": "Thêm sự kiện",
@@ -841,6 +854,9 @@
     "noParticipants": "Chưa có người đăng ký."
   },
   "blog": {
+    "export": "Xuất Excel",
+    "exportError": "Xuất danh sách thất bại.",
+    "import": "Nhập Excel",
     "listTitle": "Danh sách bài viết",
     "listDescription": "Quản lý bài viết blog trên website.",
     "addPost": "Thêm bài viết",
@@ -993,6 +1009,14 @@
     "description": "Bạn đã đăng nhập thành công, nhưng tài khoản này không được dùng trang quản trị."
   },
   "members": {
+    "allTypes": "Mọi loại hội viên",
+    "filterByType": "Lọc theo loại hội viên",
+    "export": "Xuất Excel",
+    "exportError": "Xuất danh sách thất bại.",
+    "import": "Nhập Excel",
+    "importDone": "Đã thêm {count} hội viên.",
+    "importFailed": "{count} dòng không thêm được.",
+    "importError": "Nhập danh sách thất bại.",
     "rejectionReason": "Nội dung không duyệt",
     "rejectionPlaceholder": "Nội dung này được gửi qua email cho người đăng ký.",
     "rejectionSent": "Đã gửi email nội dung không duyệt tới {email}.",

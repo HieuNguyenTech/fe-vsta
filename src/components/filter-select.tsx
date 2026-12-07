@@ -25,7 +25,7 @@ export function FilterSelect({
 }) {
   return (
     <Select items={items} value={value} onValueChange={(next) => onChange(next ?? ALL)}>
-      <SelectTrigger aria-label={label} className='min-w-44'>
+      <SelectTrigger aria-label={label} className='max-w-full min-w-44 data-[size=default]:h-9'>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

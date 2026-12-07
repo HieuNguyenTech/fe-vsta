@@ -19,8 +19,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useDataTable } from '@/hooks/use-data-table';
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
-import { toSearchText } from '@/features/branches/components/branches-table';
-import { paginate } from '@/features/gallery/pagination';
+import { useDebounce } from '@/hooks/use-debounce';
+import { useClampPage } from '@/hooks/use-list-params';
 import { RequestSheet, type RequestAction } from '@/features/approvals/components/request-sheet';
 import { myContentQueries } from '@/features/my-content/api';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
@@ -56,7 +56,26 @@ export function OwnVarieties() {
   const [editing, setEditing] = useState<ReviewedVariety | null>(null);
   const [viewing, setViewing] = useState<ReviewedVariety | null>(null);
   const [removing, setRemoving] = useState<ReviewedVariety | null>(null);
-  const { data, error } = useQuery(varietyQueries.own());
+  const page = Math.max(params.page, 1);
+  const search = useDebounce(params.search, 300).trim();
+  const own = useQuery(
+    varietyQueries.own({
+      page,
+      limit: Math.min(Math.max(params.perPage, 1), 100),
+      search: search || undefined,
+      status: params.status,
+      categoryId: params.categoryId,
+      form: params.form,
+      validity: params.validity
+    })
+  );
+  const { data, error } = own;
+  useClampPage(
+    page,
+    data?.meta.totalPages,
+    own.isPlaceholderData,
+    (next) => void setParams({ page: next })
+  );
   const remove = useMutation({
     ...varietyMutations.deleteOwn(),
     onSuccess: () => toast.success(t.varieties.deleted),
@@ -144,23 +163,19 @@ export function OwnVarieties() {
     [base, t, requests.data, ask]
   );
 
-  // A member has few varieties: the list is whole, and narrowed here.
   const categories = useQuery(varietyQueries.categories());
-  const needle = toSearchText(params.search);
-  const found = (data ?? []).filter(
-    (item) =>
-      (!params.status || item.status === params.status) &&
-      (!params.categoryId || item.categoryId === params.categoryId) &&
-      (!params.form || item.form === params.form) &&
-      (!params.validity || item.validity === params.validity) &&
-      (!needle || toSearchText(`${item.name} ${item.code} ${item.species}`).includes(needle))
+  const isFiltered = !!(
+    search ||
+    params.status ||
+    params.categoryId ||
+    params.form ||
+    params.validity
   );
-  const paged = paginate(found, Math.max(params.page, 1), Math.max(params.perPage, 1));
 
   const { table } = useDataTable({
-    data: paged.items,
+    data: data?.data ?? [],
     columns,
-    pageCount: paged.totalPages,
+    pageCount: data?.meta.totalPages ?? -1,
     shallow: true,
     initialState: { columnPinning: { start: [], end: ['actions'] } }
   });
@@ -179,10 +194,10 @@ export function OwnVarieties() {
         }
       />
       {data ? (
-        data.length === 0 ? (
+        data.meta.total === 0 && !isFiltered ? (
           <p className='text-muted-foreground text-sm'>{t.varieties.empty}</p>
         ) : (
-          <DataTable table={table} />
+          <DataTable table={table} totalItems={data.meta.total} />
         )
       ) : (
         <DataTableSkeleton columnCount={11} rowCount={10} filterCount={0} />

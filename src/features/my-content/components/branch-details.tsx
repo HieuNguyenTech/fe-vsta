@@ -6,12 +6,12 @@ import { toast } from 'sonner';
 import { AlertModal } from '@/components/modal/alert-modal';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ListPagination } from '@/features/approvals/components/list-pagination';
+import { TablePagination } from '@/components/data-table/table-pagination';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
 import { myContentMutations, myContentQueries } from '../api';
 
-const LIMIT = 20;
+const PAGE_SIZES = [10, 20, 50];
 
 /** A branch and who is in it. A member of it also finds the way out here. */
 export function BranchDetails({
@@ -26,8 +26,9 @@ export function BranchDetails({
   const { locale, t } = useDashboardI18n();
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   const [confirming, setConfirming] = useState(false);
-  const detail = useQuery(myContentQueries.branchDetail(id, page, LIMIT));
+  const detail = useQuery(myContentQueries.branchDetail(id, page, pageSize));
   const leave = useMutation({
     ...myContentMutations.leaveBranch(),
     onSuccess: () => {
@@ -92,10 +93,17 @@ export function BranchDetails({
             </p>
           </article>
         ))}
-        <ListPagination
+        <TablePagination
+          totalItems={memberCount}
           page={page}
-          totalPages={Math.ceil(memberCount / LIMIT)}
-          onChange={setPage}
+          totalPages={Math.ceil(memberCount / pageSize)}
+          pageSize={pageSize}
+          pageSizeOptions={PAGE_SIZES}
+          onPageChange={setPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setPage(1);
+          }}
         />
       </section>
       <AlertModal

@@ -1,4 +1,10 @@
-import { apiClient, type ApiResponse, type PaginatedResponse } from '@/lib/api-client';
+import {
+  apiClient,
+  listQuery,
+  type ApiResponse,
+  type ListParams,
+  type PaginatedResponse
+} from '@/lib/api-client';
 import { fileToBase64 } from '@/lib/file-to-base64';
 import type {
   ProductCategory,
@@ -11,8 +17,9 @@ import type {
 const OWN = '/member-portal/products';
 const MANAGE = '/products/manage';
 
-export async function getOwnVarieties() {
-  return (await apiClient<ApiResponse<ReviewedVariety[]>>(OWN)).data;
+/** One page of the member's own varieties, with the same filters as the office's list. */
+export function getOwnVarieties(params: ListParams) {
+  return apiClient<PaginatedResponse<ReviewedVariety>>(`${OWN}${listQuery(params)}`);
 }
 
 /** Creates a variety, or saves the one of `id`. */

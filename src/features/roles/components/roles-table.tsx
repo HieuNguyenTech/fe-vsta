@@ -9,15 +9,11 @@ import { Icons } from '@/components/icons';
 import { AlertModal } from '@/components/modal/alert-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from '@/components/ui/table';
+import { ListTable } from '@/components/data-table/list-table';
+import { TablePagination } from '@/components/data-table/table-pagination';
+import { TableSearch } from '@/components/data-table/table-search';
+import { useClampPage, useListParams } from '@/hooks/use-list-params';
+import { TableCell, TableRow } from '@/components/ui/table';
 import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
 import { roleMutations, roleQueries } from '../api/queries';
@@ -27,28 +23,35 @@ import { RoleFormSheet } from './role-form-sheet';
 
 export function RolesTable() {
   const { t } = useDashboardI18n();
-  const roles = useQuery(roleQueries.list());
-
-  if (roles.isPending) return <Skeleton className='h-64 w-full' />;
-  if (roles.error) return <p role='alert'>{roles.error.message}</p>;
+  const list = useListParams();
+  const roles = useQuery(roleQueries.page(list.query));
+  const items = roles.data?.data ?? [];
+  useClampPage(list.query.page, roles.data?.meta.totalPages, roles.isPlaceholderData, list.setPage);
 
   return (
-    <div className='overflow-x-auto rounded-lg border'>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{t.common.name}</TableHead>
-            <TableHead>{t.roles.permissions}</TableHead>
-            <TableHead className='w-24 text-right'>{t.common.actions}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {roles.data.map((role) => (
-            <RoleRow key={role.id} role={role} />
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    <ListTable
+      isLoading={roles.isPending}
+      error={roles.error}
+      isEmpty={items.length === 0}
+      emptyText={list.query.search ? t.table.noResults : undefined}
+      toolbar={
+        <TableSearch
+          placeholder={t.table.search}
+          value={list.searchText}
+          onChange={list.setSearch}
+        />
+      }
+      columns={[
+        { header: t.common.name },
+        { header: t.roles.permissions },
+        { header: t.common.actions, className: 'w-24 text-right' }
+      ]}
+      pagination={<TablePagination {...list.pagination(roles.data?.meta)} />}
+    >
+      {items.map((role) => (
+        <RoleRow key={role.id} role={role} />
+      ))}
+    </ListTable>
   );
 }
 

@@ -10,7 +10,7 @@ import { DataTableSkeleton } from '@/components/data-table/data-table-skeleton';
 import { Icons } from '@/components/icons';
 import { AlertModal } from '@/components/modal/alert-modal';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { TableSearch } from '@/components/data-table/table-search';
 import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
 import { useDataTable } from '@/hooks/use-data-table';
@@ -128,25 +128,23 @@ export function SubscribersTable() {
   return (
     <div className='flex flex-1 flex-col gap-4'>
       <div className='flex flex-wrap items-center justify-between gap-2'>
-        <Input
-          type='search'
-          aria-label={t.contacts.newsletter.search}
+        <TableSearch
           placeholder={t.contacts.newsletter.search}
-          maxLength={MAX_SEARCH_LENGTH}
-          className='w-full sm:max-w-sm'
           value={params.search}
-          onChange={(e) => void setParams({ search: e.target.value || null, page: 1 })}
+          onChange={(value) => void setParams({ search: value || null, page: 1 })}
         />
         {data && (
           <span role='status' className='text-muted-foreground text-sm'>
-            {interpolate(t.contacts.newsletter.total, { count: data.meta.total })}
+            {interpolate(t.contacts.newsletter.total, {
+              count: data.meta.total
+            })}
           </span>
         )}
       </div>
       {error ? (
         <p role='alert'>{error.message}</p>
       ) : data ? (
-        <DataTable table={table} className='[&_table]:table-fixed' />
+        <DataTable table={table} totalItems={data?.meta.total} className='[&_table]:table-fixed' />
       ) : (
         <DataTableSkeleton columnCount={columns.length} rowCount={10} filterCount={0} />
       )}
