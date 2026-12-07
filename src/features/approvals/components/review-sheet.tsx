@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Icons } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { approvalPreviewHref } from '@/features/preview/links';
 import {
   Sheet,
   SheetContent,
@@ -49,6 +50,7 @@ export function ReviewSheet({
   const { data, error } = useQuery(approvalQueries.review(approval.id, own));
   // The state may have changed since the row was opened.
   const current = data?.approval ?? approval;
+  const previewUrl = approvalPreviewHref(current.type, current.targetId, lang);
   const date = (value: string) => new Date(value).toLocaleString(LOCALE_TAGS[locale]);
 
   return (
@@ -70,6 +72,21 @@ export function ReviewSheet({
               {date(current.submittedAt)}
             </span>
           </SheetDescription>
+          {previewUrl && data?.record && (
+            <a
+              href={previewUrl}
+              target='_blank'
+              rel='noreferrer'
+              className={buttonVariants({
+                variant: 'outline',
+                size: 'sm',
+                className: 'w-fit'
+              })}
+            >
+              <Icons.externalLink aria-hidden className='size-4' />
+              {t.approvals.preview}
+            </a>
+          )}
         </SheetHeader>
         <div className='flex-1 space-y-6 overflow-y-auto p-5'>
           {current.note && (
