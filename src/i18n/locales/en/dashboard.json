@@ -1664,6 +1664,7 @@
     "saved": "Saved.",
     "deleted": "Deleted.",
     "locked": "Approved, can no longer be changed.",
+    "pendingLocked": "Waiting for review, cannot be changed. Withdraw the request to edit it.",
     "join": "Ask to join",
     "note": "Message to the office (optional)",
     "message": "Message from the member",
