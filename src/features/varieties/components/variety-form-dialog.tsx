@@ -19,6 +19,7 @@ import {
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { useAppForm } from '@/lib/form';
 import { approvalMutations } from '@/features/approvals/api/queries';
+import { productCategoryQueries } from '@/features/product-categories/api/queries';
 import { varietyMutations, varietyQueries } from '../api/queries';
 import { CIRCULATION_FORMS, VALIDITIES, type ReviewedVariety } from '../api/types';
 import { createVarietySchema, type VarietyValues } from '../schemas/variety';
@@ -42,12 +43,17 @@ const sameName = (value: string) =>
 const options = <T extends string>(values: readonly T[], names: Record<T, string>) =>
   values.map((value) => ({ value, label: names[value] }));
 
-/** A dialog, mounted only while open, so it always starts from the variety being edited. */
+/**
+ * A dialog, mounted only while open, so it always starts from the variety being edited.
+ * With `manage`, the office corrects a variety of a member: its status and request stay.
+ */
 export function VarietyFormDialog({
   variety,
+  manage = false,
   onClose
 }: {
   variety?: ReviewedVariety;
+  manage?: boolean;
   onClose: () => void;
 }) {
   const { t } = useDashboardI18n();
@@ -58,6 +64,17 @@ export function VarietyFormDialog({
     onError: (error) => toast.error(error.message),
     onSettled: () => queryClient.invalidateQueries({ queryKey: varietyQueries.all() })
   });
+  const saveManaged = useMutation({
+    ...varietyMutations.updateManaged(),
+    onError: (error) => toast.error(error.message),
+    // The approvals show the content too.
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: varietyQueries.all() }),
+        queryClient.invalidateQueries({ queryKey: ['approvals'] })
+      ])
+  });
+  const saving = save.isPending || saveManaged.isPending;
   const send = useMutation({
     ...approvalMutations.submit(),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['approvals'] })
@@ -66,6 +83,12 @@ export function VarietyFormDialog({
   const sendAfterSave = useRef(false);
 
   const submit = async (values: VarietyValues) => {
+    if (manage && variety) {
+      await saveManaged.mutateAsync({ id: variety.id, values });
+      toast.success(t.varieties.saved);
+      onClose();
+      return;
+    }
     const id = await save.mutateAsync({ id: variety?.id, values });
     if (sendAfterSave.current) {
       try {
@@ -79,7 +102,10 @@ export function VarietyFormDialog({
     onClose();
   };
 
-  const { data: categories } = useQuery(varietyQueries.categories());
+  // The office reads the categories from its own list: the one of the members is closed to it.
+  const own = useQuery({ ...varietyQueries.categories(), enabled: !manage });
+  const managed = useQuery({ ...productCategoryQueries.list(), enabled: manage });
+  const categories = manage ? managed.data : own.data;
   const [newCategory, setNewCategory] = useState('');
   const [addingCategory, setAddingCategory] = useState(false);
   const duplicate = categories?.find(
@@ -129,11 +155,13 @@ export function VarietyFormDialog({
   });
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !save.isPending && !send.isPending && onClose()}>
+    <Dialog open onOpenChange={(open) => !open && !saving && !send.isPending && onClose()}>
       <DialogContent className='flex max-h-[90vh] min-w-0 flex-col gap-4 overflow-hidden sm:max-w-3xl'>
         <DialogHeader>
           <DialogTitle>{variety ? t.varieties.edit : t.varieties.add}</DialogTitle>
-          <DialogDescription>{t.varieties.reviewHint}</DialogDescription>
+          <DialogDescription>
+            {manage ? variety?.ownerName : t.varieties.reviewHint}
+          </DialogDescription>
         </DialogHeader>
         <form
           noValidate
@@ -163,8 +191,8 @@ export function VarietyFormDialog({
                       value: id,
                       label: name
                     }))}
-                    onAdd={() => setAddingCategory(true)}
-                    addLabel={labels.addCategory}
+                    onAdd={manage ? undefined : () => setAddingCategory(true)}
+                    addLabel={manage ? undefined : labels.addCategory}
                   />
                 ) : (
                   // The select would show the id until the names are loaded.
@@ -265,7 +293,7 @@ export function VarietyFormDialog({
             </div>
           </FieldGroup>
           <DialogFooter className='flex-row justify-end border-t pt-4'>
-            <Button type='button' variant='outline' disabled={save.isPending} onClick={onClose}>
+            <Button type='button' variant='outline' disabled={saving} onClick={onClose}>
               {t.common.cancel}
             </Button>
             <form.AppForm>

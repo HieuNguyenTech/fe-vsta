@@ -22,6 +22,7 @@ import { interpolate } from '@/i18n/format';
 import { varietyMutations, varietyQueries } from '../api/queries';
 import type { ReviewedVariety } from '../api/types';
 import { VarietyFileViewer } from './variety-file-viewer';
+import { VarietyFormDialog } from './variety-form-dialog';
 import { VarietyStatusBadge } from './variety-status-badge';
 
 export function VarietyReviewDialog({
@@ -38,6 +39,7 @@ export function VarietyReviewDialog({
   const [reason, setReason] = useState(variety.rejectReason ?? '');
   const [viewing, setViewing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   const handlers = {
     onError: (error: Error) => toast.error(error.message),
@@ -145,11 +147,15 @@ export function VarietyReviewDialog({
               </Button>
             )}
             <Button
-              variant='destructive'
+              variant='outline'
               className='ml-auto'
               disabled={busy}
-              onClick={() => setConfirmDelete(true)}
+              onClick={() => setEditing(true)}
             >
+              <Icons.edit aria-hidden className='size-4' />
+              {t.common.update}
+            </Button>
+            <Button variant='destructive' disabled={busy} onClick={() => setConfirmDelete(true)}>
               <Icons.trash aria-hidden className='size-4' />
               {t.common.delete}
             </Button>
@@ -161,6 +167,9 @@ export function VarietyReviewDialog({
             name={variety.documentName}
             onClose={() => setViewing(false)}
           />
+        )}
+        {editing && (
+          <VarietyFormDialog variety={variety} manage onClose={() => setEditing(false)} />
         )}
         <AlertModal
           isOpen={confirmDelete}
