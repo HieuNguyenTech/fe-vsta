@@ -38,6 +38,7 @@ import { TableSearch } from '@/components/data-table/table-search';
 import type { DataTableFeatures } from '@/lib/data-table-features';
 import { blogCategoryQueries, blogPostMutations, blogPostQueries } from '../api/queries';
 import type { BlogPostStatus, BlogPostSummary } from '../api/types';
+import { previewHref } from '@/features/preview/links';
 
 export function PostsTable() {
   const { locale, t } = useDashboardI18n();
@@ -392,6 +393,19 @@ function PostActions({ post }: { post: BlogPostSummary }) {
                 <Icons.eye aria-hidden className='mr-2 h-4 w-4' />
               )}
               {statusLabel}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              render={
+                <a
+                  href={previewHref('blog', post.id, contentLocale)}
+                  target='_blank'
+                  rel='noreferrer'
+                  aria-label={`${t.approvals.preview}: ${title}`}
+                />
+              }
+            >
+              <Icons.externalLink aria-hidden className='mr-2 h-4 w-4' />
+              {t.approvals.preview}
             </DropdownMenuItem>
             <DropdownMenuItem
               render={

@@ -1741,6 +1741,7 @@
     },
     "searchContent": "Tìm theo tiêu đề",
     "totalContent": "{count} mục",
-    "contentPages": "Phân trang nội dung"
+    "contentPages": "Phân trang nội dung",
+    "preview": "Xem trước"
   }
 }

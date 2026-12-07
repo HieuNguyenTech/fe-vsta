@@ -32,6 +32,7 @@ import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
 import { getRecord, myContentMutations, myContentQueries, type ContentRecord } from '../api';
 import { CONTENT_KINDS, type ContentKind } from '../kinds';
+import { previewHref } from '@/features/preview/links';
 import { useClampPage, useListParams } from '@/hooks/use-list-params';
 import { ContentCells, contentColumns, ContentTitleCell } from './content-columns';
 
@@ -260,6 +261,19 @@ export function MyContentList({ kind }: { kind: ContentKind }) {
                           {t.approvals.viewPdf}
                         </DropdownMenuItem>
                       )}
+                      <DropdownMenuItem
+                        render={
+                          <a
+                            href={previewHref(kind, record.id, contentLocale)}
+                            target='_blank'
+                            rel='noreferrer'
+                            aria-label={`${t.approvals.preview}: ${pickText(record.title, contentLocale)}`}
+                          />
+                        }
+                      >
+                        <Icons.externalLink aria-hidden className='mr-2 h-4 w-4' />
+                        {t.approvals.preview}
+                      </DropdownMenuItem>
                       {/* Only once approved: the content can no longer change. */}
                       {approved && (
                         <DropdownMenuItem

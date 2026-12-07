@@ -1754,6 +1754,7 @@
     },
     "searchContent": "Search by title",
     "totalContent": "{count} items",
-    "contentPages": "Content pages"
+    "contentPages": "Content pages",
+    "preview": "Preview"
   }
 }
