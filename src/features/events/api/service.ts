@@ -2,6 +2,7 @@ import { apiClient, ApiError, type ApiResponse, type PaginatedResponse } from '@
 import { PUBLIC_BACKEND_URL } from '@/lib/backend-url';
 import { uploadImage } from '@/lib/upload-image';
 import type {
+  AllRegistrationFilters,
   EventDetail,
   EventFilters,
   EventPayload,
@@ -12,7 +13,8 @@ import type {
   RegistrationEventFilters,
   RegistrationFilters,
   RegistrationPayload,
-  RegistrationStatus
+  RegistrationStatus,
+  RegistrationWithEvent
 } from './types';
 
 const EVENTS = '/events';
@@ -105,4 +107,27 @@ export async function submitRegistration(eventId: string, registration: Registra
   }
 
   return ((await response.json()) as ApiResponse<EventRegistration>).data;
+}
+
+/** Every registration, optionally of one event. */
+const ALL_REGISTRATIONS = '/event-registrations';
+
+export function getAllRegistrations({ eventId, ...filters }: AllRegistrationFilters) {
+  const params = registrationParams(filters);
+  if (eventId) params.set('eventId', eventId);
+  return apiClient<PaginatedResponse<RegistrationWithEvent>>(`${ALL_REGISTRATIONS}?${params}`);
+}
+
+/** Every registration that matches the filters, unpaged, for a spreadsheet. */
+export async function exportRegistrations({
+  eventId,
+  status,
+  search
+}: Omit<AllRegistrationFilters, 'page' | 'limit'>) {
+  const params = new URLSearchParams();
+  if (eventId) params.set('eventId', eventId);
+  if (status) params.set('status', status);
+  if (search) params.set('search', search);
+  const path = `${ALL_REGISTRATIONS}/export?${params}`;
+  return (await apiClient<ApiResponse<RegistrationWithEvent[]>>(path)).data;
 }

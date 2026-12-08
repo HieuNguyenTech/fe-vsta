@@ -839,6 +839,8 @@
     "description": "The people who registered for the event.",
     "back": "Events",
     "name": "Name",
+    "organization": "Organization",
+    "eventTime": "Event time",
     "email": "Email",
     "attendees": "Attendees",
     "createdAt": "Registered on",
@@ -856,7 +858,7 @@
     "restoreFailed": "Cannot restore: no seat is left, or this email has another active registration.",
     "confirmCancel": "Cancel the registration of {name}?",
     "confirmCancelHint": "The seats are freed. It can be restored later if seats remain.",
-    "allDescription": "Open an event to see the people who registered.",
+    "allDescription": "Everyone who registered, filtered by event and exported to Excel.",
     "event": "Event",
     "search": "Search by name, organisation or email…",
     "searchEvents": "Search by event name…",
@@ -864,7 +866,12 @@
     "totalEvents": "{count} event(s)",
     "eventPages": "Event pages",
     "participantsOf": "Participants: {name}",
-    "noParticipants": "Nobody has registered yet."
+    "noParticipants": "Nobody has registered yet.",
+    "allEvents": "All events",
+    "filterByEvent": "Filter by event",
+    "export": "Export to Excel",
+    "exportError": "Export failed.",
+    "exportEmpty": "There are no registrations to export."
   },
   "blog": {
     "export": "Export Excel",
@@ -1756,5 +1763,18 @@
     "totalContent": "{count} items",
     "contentPages": "Content pages",
     "preview": "Preview"
+  },
+  "publishing": {
+    "schedule": "Schedule",
+    "title": "Publishing schedule",
+    "description": "Pick when \"{name}\" is published on the website automatically. Leave empty to clear.",
+    "publishAt": "Publish automatically at",
+    "publishLabel": "Publishes",
+    "failed": "Schedule failed",
+    "failedHint": "The last run failed: {error}. Save again to retry.",
+    "mustBeFuture": "The time must be in the future",
+    "saved": "Publishing schedule saved",
+    "memberHint": "Available once the content is approved.",
+    "save": "Save schedule"
   }
 }

@@ -22,7 +22,8 @@ const ALLOWED = new Set([
   'products',
   'product-categories',
   'events',
-  'event-registrations'
+  'event-registrations',
+  'publishing'
 ]);
 
 async function forward(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {

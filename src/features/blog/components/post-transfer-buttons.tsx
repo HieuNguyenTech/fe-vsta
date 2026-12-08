@@ -20,6 +20,9 @@ import {
   STATUS_LABELS
 } from '../blog-sheet';
 
+/** The Excel import is hidden for now. */
+const SHOW_IMPORT = false;
+
 /** Exports the posts the table shows to Excel, and opens the import of a file. */
 export function PostTransferButtons() {
   const { t } = useDashboardI18n();
@@ -56,10 +59,13 @@ export function PostTransferButtons() {
         <Icons.download aria-hidden className='size-4' />
         {t.blog.export}
       </Button>
-      <Button variant='outline' onClick={() => setImporting(true)}>
-        <Icons.upload aria-hidden className='size-4' />
-        {t.blog.import}
-      </Button>
+      {/* Hidden for now; set SHOW_IMPORT to true to bring it back. */}
+      {SHOW_IMPORT && (
+        <Button variant='outline' onClick={() => setImporting(true)}>
+          <Icons.upload aria-hidden className='size-4' />
+          {t.blog.import}
+        </Button>
+      )}
       {/* Mounted while open, so every opening starts without a file. */}
       {importing && <PostImportDialog onClose={() => setImporting(false)} />}
     </>

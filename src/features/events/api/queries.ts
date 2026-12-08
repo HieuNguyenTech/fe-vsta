@@ -4,6 +4,7 @@ import {
   deleteEvent,
   deleteRegistration,
   getEvent,
+  getAllRegistrations,
   getEvents,
   getRegistrationEvents,
   getRegistrations,
@@ -14,6 +15,7 @@ import {
   uploadEventImage
 } from './service';
 import type {
+  AllRegistrationFilters,
   EventFilters,
   EventPayload,
   EventStatus,
@@ -43,6 +45,12 @@ export const eventQueries = {
     queryOptions({
       queryKey: [...eventQueries.all(), 'registrations', eventId, filters] as const,
       queryFn: () => getRegistrations(eventId, filters),
+      placeholderData: keepPreviousData
+    }),
+  allRegistrations: (filters: AllRegistrationFilters) =>
+    queryOptions({
+      queryKey: [...eventQueries.all(), 'all-registrations', filters] as const,
+      queryFn: () => getAllRegistrations(filters),
       placeholderData: keepPreviousData
     }),
   registrationEvents: (filters: RegistrationEventFilters) =>

@@ -35,6 +35,8 @@ import { CONTENT_KINDS, type ContentKind } from '../kinds';
 import { previewHref } from '@/features/preview/links';
 import { useClampPage, useListParams } from '@/hooks/use-list-params';
 import { ContentCells, contentColumns, ContentTitleCell } from './content-columns';
+import { ScheduleDialog } from '@/features/publishing/components/schedule-dialog';
+import { ScheduleNote } from '@/features/publishing/components/schedule-note';
 
 /** What the signed-in member writes. Once approved it can no longer be changed. */
 export function MyContentList({ kind }: { kind: ContentKind }) {
@@ -53,6 +55,7 @@ export function MyContentList({ kind }: { kind: ContentKind }) {
     publish: boolean;
   } | null>(null);
   const [removing, setRemoving] = useState<ContentRecord | null>(null);
+  const [scheduling, setScheduling] = useState<ContentRecord | null>(null);
   const list = useListParams();
   const content = useQuery(myContentQueries.page(kind, list.query));
   const { data, error } = content;
@@ -225,6 +228,7 @@ export function MyContentList({ kind }: { kind: ContentKind }) {
                 <Badge variant={isPublic ? 'default' : 'outline'}>
                   {isPublic ? t.research.publishedState : t.research.hiddenState}
                 </Badge>
+                {listKind && <ScheduleNote schedule={record.schedule} />}
               </TableCell>
               <TableCell>
                 {record.updatedAt
@@ -294,6 +298,17 @@ export function MyContentList({ kind }: { kind: ContentKind }) {
                           {isPublic ? t.approvals.hide : t.approvals.show}
                         </DropdownMenuItem>
                       )}
+                      {/* Scheduling, too, waits for the approval. */}
+                      {listKind && (
+                        <DropdownMenuItem
+                          disabled={!approved}
+                          title={approved ? undefined : t.publishing.memberHint}
+                          onClick={() => setScheduling(record)}
+                        >
+                          <Icons.clock aria-hidden className='mr-2 h-4 w-4' />
+                          {t.publishing.schedule}
+                        </DropdownMenuItem>
+                      )}
                       {approved ? null : pending && latest ? (
                         <DropdownMenuItem
                           onClick={() =>
@@ -357,6 +372,17 @@ export function MyContentList({ kind }: { kind: ContentKind }) {
         />
       )}
       {action && <RequestSheet action={action} onClose={() => setAction(null)} />}
+      {scheduling && listKind && (
+        <ScheduleDialog
+          open
+          portal
+          onOpenChange={(value) => !value && setScheduling(null)}
+          type={listKind}
+          targetId={scheduling.id}
+          name={pickText(scheduling.title, contentLocale)}
+          schedule={scheduling.schedule}
+        />
+      )}
       <VisibilityConfirm
         open={toggling !== null}
         publishing={toggling?.publish ?? false}

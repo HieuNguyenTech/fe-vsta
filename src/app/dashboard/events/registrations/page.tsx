@@ -1,7 +1,7 @@
 import PageContainer from '@/components/layout/page-container';
 import { PERMISSIONS } from '@/features/auth/permissions';
 import { canAccess } from '@/features/auth/server/current-user';
-import { RegistrationEventsTable } from '@/features/events/components/registration-events-table';
+import { AllRegistrationsTable } from '@/features/events/components/all-registrations-table';
 import { getDashboardDictionary } from '@/i18n/dashboard/server';
 
 export async function generateMetadata() {
@@ -20,7 +20,7 @@ export default async function AllEventRegistrationsPage() {
       pageTitle={t.registrations.title}
       pageDescription={t.registrations.allDescription}
     >
-      <RegistrationEventsTable />
+      <AllRegistrationsTable />
     </PageContainer>
   );
 }

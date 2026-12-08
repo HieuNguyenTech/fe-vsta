@@ -1,3 +1,4 @@
+import type { RecordSchedule } from '@/features/publishing/api/types';
 import type { RecordApproval } from '@/features/approvals/api/types';
 import type { LocalizedText } from '@/features/blog/api/types';
 
@@ -22,6 +23,8 @@ export type Speaker = {
 
 /** An event in a list, without its content. */
 export type EventSummary = RecordApproval & {
+  /** The planned publishing, from the list only. */
+  schedule?: RecordSchedule | null;
   id: string;
   status: EventStatus;
   title: LocalizedText;
@@ -130,3 +133,11 @@ export type RegistrationPayload = {
   email: string;
   attendees: number;
 };
+
+/** A registration in the list of every event, with the event it is for. */
+export type RegistrationWithEvent = EventRegistration & {
+  /** `null` once the event is deleted. */
+  event: { id: string; title: LocalizedText; startAt: string } | null;
+};
+
+export type AllRegistrationFilters = RegistrationFilters & { eventId?: string };

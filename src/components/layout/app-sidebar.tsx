@@ -70,7 +70,7 @@ export default function AppSidebar({
   return (
     <Sidebar collapsible='icon'>
       <SidebarHeader>
-        <SidebarMenu>
+        <SidebarMenu className='group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:gap-1'>
           <SidebarMenuItem>
             <SidebarMenuButton
               render={<Link href={logoHref} aria-label='Vietnam Seed Dashboard' />}
@@ -93,7 +93,7 @@ export default function AppSidebar({
         {filteredGroups.map((group) => (
           <SidebarGroup key={group.label || 'ungrouped'} className='py-1'>
             {group.label && <SidebarGroupLabel>{group.label}</SidebarGroupLabel>}
-            <SidebarMenu>
+            <SidebarMenu className='group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:gap-1'>
               {group.items.map((item) => (
                 <NavMainItem
                   key={item.title}
@@ -107,7 +107,7 @@ export default function AppSidebar({
         ))}
       </SidebarContent>
       <SidebarFooter>
-        <SidebarMenu>
+        <SidebarMenu className='group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:gap-1'>
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger

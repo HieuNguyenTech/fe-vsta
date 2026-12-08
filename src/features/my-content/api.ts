@@ -9,6 +9,7 @@ import {
 import type { PublicBranch as BranchDetail, PublicBranchMember } from '@/features/branches/server';
 import { getOwnApprovals } from '@/features/approvals/api/service';
 import { CONTENT_KINDS, type ContentKind } from './kinds';
+import type { RecordSchedule } from '@/features/publishing/api/types';
 
 export type ContentRecord = {
   id: string;
@@ -32,6 +33,8 @@ export type ContentRecord = {
   venue?: { vi: string; en: string };
   city?: { vi: string; en: string };
   registrationOpen?: boolean;
+  /** Blog posts and events: The planned publishing, from the list only. */
+  schedule?: RecordSchedule | null;
 };
 
 /** One page of the member's own records, newest change first. */
