@@ -15,16 +15,25 @@ const MINUTES = range(60);
 /** Hours and minutes to pick from. */
 export function TimeColumns({
   value,
-  onValueChange
+  onValueChange,
+  min
 }: {
   /** `HH:mm`, or empty. */
   value: string;
   onValueChange: (value: string) => void;
+  /** The earliest `HH:mm` that can be picked; earlier ones are disabled. */
+  min?: string;
 }) {
   const { t } = useDashboardI18n();
   const labels = t.form.datePicker;
   const hour = value.slice(0, 2);
   const minute = value.slice(3, 5);
+  const minHour = min?.slice(0, 2) ?? '';
+  const minMinute = min?.slice(3, 5) ?? '';
+  // Two digits each: they compare as strings like numbers.
+  const isEarlyHour = (option: string) => !!min && option < minHour;
+  const isEarlyMinute = (option: string) =>
+    !!min && (hour || DEFAULT_TIME.slice(0, 2)) <= minHour && option < minMinute;
 
   return (
     <div className='flex justify-center'>
@@ -32,12 +41,20 @@ export function TimeColumns({
         label={labels.hour}
         options={HOURS}
         selected={hour}
-        onSelect={(next) => onValueChange(`${next}:${minute || '00'}`)}
+        isDisabled={isEarlyHour}
+        // On the earliest hour, a minute that has passed moves up to the earliest one.
+        onSelect={(next) => {
+          const nextMinute = minute || '00';
+          onValueChange(
+            `${next}:${min && next === minHour && nextMinute < minMinute ? minMinute : nextMinute}`
+          );
+        }}
       />
       <TimeColumn
         label={labels.minute}
         options={MINUTES}
         selected={minute}
+        isDisabled={isEarlyMinute}
         onSelect={(next) => onValueChange(`${hour || DEFAULT_TIME.slice(0, 2)}:${next}`)}
       />
     </div>
@@ -49,12 +66,14 @@ function TimeColumn({
   label,
   options,
   selected,
-  onSelect
+  onSelect,
+  isDisabled
 }: {
   label: string;
   options: string[];
   selected: string;
   onSelect: (option: string) => void;
+  isDisabled?: (option: string) => boolean;
 }) {
   const listRef = React.useRef<HTMLDivElement>(null);
 
@@ -81,6 +100,7 @@ function TimeColumn({
             size='sm'
             variant={option === selected ? 'default' : 'ghost'}
             aria-pressed={option === selected}
+            disabled={isDisabled?.(option)}
             className='shrink-0 tabular-nums'
             onClick={() => onSelect(option)}
           >

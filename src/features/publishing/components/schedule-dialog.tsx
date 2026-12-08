@@ -28,6 +28,9 @@ function toInput(iso: string): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+/** The start of the next minute: the earliest time to schedule. */
+const nextMinute = () => new Date((Math.floor(Date.now() / 60_000) + 1) * 60_000);
+
 const COMPLETE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
 type ScheduleDialogProps = {
@@ -56,6 +59,8 @@ export function ScheduleDialog({
   const initial = schedule && schedule.status !== 'failed' ? toInput(schedule.runAt) : '';
   const [value, setValue] = useState(initial);
   const [error, setError] = useState<string | null>(null);
+  // The dialog mounts on each opening, so "now" is when it opened.
+  const [minDate] = useState(nextMinute);
   const save = useMutation({
     ...publishingMutations.save(),
     onSuccess: () => {
@@ -111,7 +116,12 @@ export function ScheduleDialog({
                 id='schedule-publish'
                 withTime
                 value={value}
-                onValueChange={setValue}
+                onValueChange={(next) => {
+                  setValue(next);
+                  setError(null);
+                }}
+                // From the next minute: the past cannot be picked.
+                minDate={minDate}
                 groupClassName='flex-1'
               />
               {value && (
