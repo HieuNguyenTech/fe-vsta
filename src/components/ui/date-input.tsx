@@ -30,6 +30,7 @@ import {
 } from '@/lib/date-input';
 
 const CALENDAR_LOCALES = { vi, en: enUS };
+const pad = (value: number) => String(value).padStart(2, '0');
 const ORDERS: Record<Locale, DateOrder> = { vi: 'dmy', en: 'mdy' };
 
 type DateInputProps = Omit<
@@ -44,6 +45,8 @@ type DateInputProps = Omit<
   i18n?: { locale: Locale; labels: DashboardDictionary['form']['datePicker'] };
   /** For the frame around the input and its button. */
   groupClassName?: string;
+  /** The earliest date and time that can be picked; earlier days and times are disabled. */
+  minDate?: Date;
 };
 
 /**
@@ -58,6 +61,7 @@ export function DateInput({
   placeholder,
   i18n,
   groupClassName,
+  minDate,
   ...props
 }: DateInputProps) {
   const [open, setOpen] = React.useState(false);
@@ -71,8 +75,19 @@ export function DateInput({
   const time = valueToTime(value);
   const datePlaceholder = withTime ? `${labels.date} ${labels.time}` : labels.date;
 
+  /** The earliest `HH:mm` of `date`: only the day of `minDate` has one. */
+  const minTimeOf = (date: Date | undefined) =>
+    minDate && date && toValue(date) === toValue(minDate)
+      ? `${pad(minDate.getHours())}:${pad(minDate.getMinutes())}`
+      : undefined;
+  const timeMin = minTimeOf(selected);
+
   const pickDate = (date: Date) => {
-    onValueChange(toValue(date, withTime ? time || DEFAULT_TIME : undefined));
+    const earliest = minTimeOf(date);
+    const chosen = time || DEFAULT_TIME;
+    // On the first day, a time that has passed moves up to the earliest one.
+    const nextTime = earliest && chosen < earliest ? earliest : chosen;
+    onValueChange(toValue(date, withTime ? nextTime : undefined));
     // With a time still to choose, the popover stays open.
     if (!withTime) setOpen(false);
   };
@@ -109,9 +124,14 @@ export function DateInput({
                 mode='single'
                 locale={CALENDAR_LOCALES[locale]}
                 captionLayout='dropdown'
-                startMonth={new Date(MIN_YEAR, 0)}
+                startMonth={minDate ?? new Date(MIN_YEAR, 0)}
                 endMonth={new Date(MAX_YEAR, 11)}
-                defaultMonth={selected}
+                defaultMonth={selected ?? minDate}
+                disabled={
+                  minDate && {
+                    before: new Date(minDate.getFullYear(), minDate.getMonth(), minDate.getDate())
+                  }
+                }
                 selected={selected}
                 onSelect={pickDate}
                 // Clicking the selected day again keeps it.
@@ -122,6 +142,7 @@ export function DateInput({
                 <div className='border-t sm:border-t-0 sm:border-l'>
                   <TimeColumns
                     value={time}
+                    min={timeMin}
                     onValueChange={(next) => onValueChange(toValue(selected ?? new Date(), next))}
                   />
                 </div>

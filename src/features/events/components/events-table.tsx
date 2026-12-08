@@ -1,4 +1,6 @@
 'use client';
+import { ScheduleDialog } from '@/features/publishing/components/schedule-dialog';
+import { ScheduleNote } from '@/features/publishing/components/schedule-note';
 
 import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
@@ -150,9 +152,12 @@ export function EventsTable() {
         meta: { label: t.approvals.publicState },
         size: 170,
         cell: ({ row }) => (
-          <Badge variant={row.original.status === 'published' ? 'default' : 'outline'}>
-            {t.events.status[row.original.status]}
-          </Badge>
+          <div>
+            <Badge variant={row.original.status === 'published' ? 'default' : 'outline'}>
+              {t.events.status[row.original.status]}
+            </Badge>
+            <ScheduleNote schedule={row.original.schedule} />
+          </div>
         )
       },
       textColumn('startAt', t.events.startAt, 180, (event) => formatStart(event.startAt, locale)),
@@ -263,6 +268,7 @@ function EventActions({ event }: { event: EventSummary }) {
   const title = pickText(event.title, contentLocale);
   const decision = useRecordDecision(event);
   const [toggleOpen, setToggleOpen] = useState(false);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
   const isPublished = event.status === 'published';
   const statusMutation = useMutation({
     ...eventMutations.setStatus(),
@@ -311,6 +317,10 @@ function EventActions({ event }: { event: EventSummary }) {
               )}
               {isPublished ? t.approvals.hide : t.approvals.show}
             </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setScheduleOpen(true)}>
+              <Icons.clock aria-hidden className='mr-2 h-4 w-4' />
+              {t.publishing.schedule}
+            </DropdownMenuItem>
             {can(PERMISSIONS.eventRegistrationRead) && (
               <DropdownMenuItem
                 render={
@@ -340,6 +350,16 @@ function EventActions({ event }: { event: EventSummary }) {
         </DropdownMenuContent>
       </DropdownMenu>
       {decision.dialog}
+      {scheduleOpen && (
+        <ScheduleDialog
+          open
+          onOpenChange={setScheduleOpen}
+          type='event'
+          targetId={event.id}
+          name={title}
+          schedule={event.schedule}
+        />
+      )}
       <VisibilityConfirm
         open={toggleOpen}
         publishing={!isPublished}

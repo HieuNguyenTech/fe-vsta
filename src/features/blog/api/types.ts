@@ -1,3 +1,4 @@
+import type { RecordSchedule } from '@/features/publishing/api/types';
 import type { RecordApproval } from '@/features/approvals/api/types';
 import type { Locale } from '@/i18n/config';
 
@@ -19,6 +20,8 @@ export type BlogCategoryPayload = Omit<BlogCategory, 'id'>;
 /** A post in a list, without its content. */
 export type BlogPostSummary = RecordApproval & {
   id: string;
+  /** The planned publishing, from the list only. */
+  schedule?: RecordSchedule | null;
   categoryId: string;
   status: BlogPostStatus;
   title: LocalizedText;

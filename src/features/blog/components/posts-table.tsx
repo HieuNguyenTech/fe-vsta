@@ -39,6 +39,8 @@ import type { DataTableFeatures } from '@/lib/data-table-features';
 import { blogCategoryQueries, blogPostMutations, blogPostQueries } from '../api/queries';
 import type { BlogPostStatus, BlogPostSummary } from '../api/types';
 import { previewHref } from '@/features/preview/links';
+import { ScheduleDialog } from '@/features/publishing/components/schedule-dialog';
+import { ScheduleNote } from '@/features/publishing/components/schedule-note';
 
 export function PostsTable() {
   const { locale, t } = useDashboardI18n();
@@ -157,9 +159,12 @@ export function PostsTable() {
         id: 'public',
         header: t.approvals.publicState,
         cell: ({ row }) => (
-          <Badge variant={row.original.status === 'published' ? 'default' : 'outline'}>
-            {t.blog.status[row.original.status]}
-          </Badge>
+          <div>
+            <Badge variant={row.original.status === 'published' ? 'default' : 'outline'}>
+              {t.blog.status[row.original.status]}
+            </Badge>
+            <ScheduleNote schedule={row.original.schedule} />
+          </div>
         )
       },
       {
@@ -360,6 +365,7 @@ function PostActions({ post }: { post: BlogPostSummary }) {
   const statusLabel = isPublished ? t.blog.unpublish : t.blog.publish;
   const decision = useRecordDecision(post);
   const [toggleOpen, setToggleOpen] = useState(false);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
   const deleteMutation = useMutation({
     ...blogPostMutations.delete(),
     onSuccess: () => toast.success(t.blog.deleted),
@@ -394,6 +400,10 @@ function PostActions({ post }: { post: BlogPostSummary }) {
               )}
               {statusLabel}
             </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setScheduleOpen(true)}>
+              <Icons.clock aria-hidden className='mr-2 h-4 w-4' />
+              {t.publishing.schedule}
+            </DropdownMenuItem>
             <DropdownMenuItem
               render={
                 <a
@@ -426,6 +436,16 @@ function PostActions({ post }: { post: BlogPostSummary }) {
         </DropdownMenuContent>
       </DropdownMenu>
       {decision.dialog}
+      {scheduleOpen && (
+        <ScheduleDialog
+          open
+          onOpenChange={setScheduleOpen}
+          type='blog'
+          targetId={post.id}
+          name={title}
+          schedule={post.schedule}
+        />
+      )}
       <VisibilityConfirm
         open={toggleOpen}
         publishing={!isPublished}

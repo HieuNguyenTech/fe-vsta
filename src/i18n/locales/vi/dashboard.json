@@ -826,6 +826,8 @@
     "description": "Những người đã đăng ký tham dự sự kiện.",
     "back": "Danh sách sự kiện",
     "name": "Họ và tên",
+    "organization": "Đơn vị",
+    "eventTime": "Thời gian sự kiện",
     "email": "Email",
     "attendees": "Số người",
     "createdAt": "Ngày đăng ký",
@@ -843,7 +845,7 @@
     "restoreFailed": "Không khôi phục được: hết chỗ hoặc email này đã có lượt đăng ký khác.",
     "confirmCancel": "Huỷ đăng ký của {name}?",
     "confirmCancelHint": "Số chỗ được trả lại. Có thể khôi phục sau nếu còn chỗ.",
-    "allDescription": "Mở một sự kiện để xem những người đăng ký tham dự.",
+    "allDescription": "Tất cả người đăng ký tham dự, lọc theo sự kiện và xuất Excel.",
     "event": "Sự kiện",
     "search": "Tìm theo tên, đơn vị hoặc email…",
     "searchEvents": "Tìm theo tên sự kiện…",
@@ -851,7 +853,12 @@
     "totalEvents": "{count} sự kiện",
     "eventPages": "Phân trang sự kiện",
     "participantsOf": "Người tham dự: {name}",
-    "noParticipants": "Chưa có người đăng ký."
+    "noParticipants": "Chưa có người đăng ký.",
+    "allEvents": "Mọi sự kiện",
+    "filterByEvent": "Lọc theo sự kiện",
+    "export": "Xuất Excel",
+    "exportError": "Xuất danh sách thất bại.",
+    "exportEmpty": "Không có lượt đăng ký nào để xuất."
   },
   "blog": {
     "export": "Xuất Excel",
@@ -1743,5 +1750,18 @@
     "totalContent": "{count} mục",
     "contentPages": "Phân trang nội dung",
     "preview": "Xem trước"
+  },
+  "publishing": {
+    "schedule": "Lên lịch",
+    "title": "Lên lịch xuất bản",
+    "description": "Chọn thời điểm tự động xuất bản \"{name}\" lên website. Để trống để bỏ lịch.",
+    "publishAt": "Tự động xuất bản lúc",
+    "publishLabel": "Hẹn đăng",
+    "failed": "Lên lịch thất bại",
+    "failedHint": "Lần chạy trước bị lỗi: {error}. Lưu lại để chạy lại.",
+    "mustBeFuture": "Thời điểm phải ở tương lai",
+    "saved": "Đã lưu lịch xuất bản",
+    "memberHint": "Chỉ dùng được khi nội dung đã được duyệt.",
+    "save": "Lưu lịch"
   }
 }
