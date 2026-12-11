@@ -193,14 +193,15 @@ export const getNavGroups = (t: DashboardDictionary['nav']): NavGroup[] => [
         items: [],
         access: { permission: PERMISSIONS.userRead }
       },
-      {
-        title: t.roles,
-        url: '/dashboard/roles',
-        icon: 'lock',
-        shortcut: ['r', 'r'],
-        items: [],
-        access: { permission: PERMISSIONS.roleRead }
-      },
+      // Hidden from the sidebar; the /dashboard/roles page still works by URL.
+      // {
+      //   title: t.roles,
+      //   url: '/dashboard/roles',
+      //   icon: 'lock',
+      //   shortcut: ['r', 'r'],
+      //   items: [],
+      //   access: { permission: PERMISSIONS.roleRead }
+      // },
       {
         title: t.settings,
         url: '/dashboard/settings',
