@@ -70,6 +70,15 @@ export function MembershipForm() {
     }
   });
 
+  const apiError = application.error instanceof ApiError ? application.error : null;
+  const limited = apiError?.status === 429;
+  // The backend refuses an email that already has an application or an account.
+  const emailTaken =
+    apiError !== null &&
+    (apiError.status === 409 ||
+      (/email/i.test(apiError.message) &&
+        /exist|already|taken|duplicate|tồn tại/i.test(apiError.message)));
+
   function textField(
     name: 'name' | 'taxCode' | 'email' | 'phone',
     label: string,
@@ -81,9 +90,15 @@ export function MembershipForm() {
         key={name}
         name={name}
         children={(field) => {
-          const error = field.state.meta.isTouched
-            ? field.state.meta.errors[0]?.message
-            : undefined;
+          // The refused email stays marked until the applicant changes it.
+          const taken =
+            name === 'email' &&
+            emailTaken &&
+            field.state.value.trim().toLowerCase() ===
+              application.variables?.email.trim().toLowerCase();
+          const error =
+            (field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined) ??
+            (taken ? t.emailTaken : undefined);
 
           return (
             <FieldFrame id={name} label={label} required={options.required} error={error}>
@@ -165,15 +180,6 @@ export function MembershipForm() {
       />
     );
   }
-
-  const apiError = application.error instanceof ApiError ? application.error : null;
-  const limited = apiError?.status === 429;
-  // The backend refuses an email that already has an application or an account.
-  const emailTaken =
-    apiError !== null &&
-    (apiError.status === 409 ||
-      (/email/i.test(apiError.message) &&
-        /exist|already|taken|duplicate|tồn tại/i.test(apiError.message)));
 
   return (
     <form
