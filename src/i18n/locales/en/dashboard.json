@@ -1044,6 +1044,8 @@
     "rejectionNotConfigured": "No email was sent: the server has no mail configuration.",
     "edit": "Edit details",
     "editTitle": "Edit member details",
+    "viewTitle": "Member details",
+    "close": "Close",
     "emailLocked": "The email is the login of the account and cannot be changed.",
     "searchBranch": "Search branches...",
     "branchSelected": "{count} selected",
@@ -1165,7 +1167,17 @@
       "addLink": "Add channel",
       "removeLink": "Remove channel",
       "icon": "Icon",
-      "link": "Link / email / phone"
+      "link": "Link / email / phone",
+      "terms": "Terms of use",
+      "privacy": "Privacy policy",
+      "currentFile": "View current file",
+      "removeFile": "Remove file",
+      "pdfPrompt": "Drag and drop or choose a PDF file",
+      "legalFileHint": "Opens in a dialog from the footer. PDF file, up to 20 MB.",
+      "applicationForm": "Membership application form (template)",
+      "applicationFormHint": "Downloaded from the join page. PDF or Word file, up to 20 MB.",
+      "documentPrompt": "Drag and drop or choose a PDF / Word file",
+      "notDocument": "Only PDF or Word files are accepted."
     },
     "contact": {
       "address": "Address",

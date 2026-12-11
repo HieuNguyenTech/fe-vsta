@@ -12,7 +12,10 @@ const linkClass = cn(
 
 /** Body of the "join the association" page: the process, the documents and the application. */
 export async function MembershipJoin() {
-  const [{ joinPage: t }, { contact }] = await Promise.all([getDictionary(), getSiteInfo()]);
+  const [{ joinPage: t }, { contact, applicationFormUrl }] = await Promise.all([
+    getDictionary(),
+    getSiteInfo()
+  ]);
 
   return (
     <div className='flex flex-col gap-6'>
@@ -47,10 +50,25 @@ export async function MembershipJoin() {
         <div className='flex min-w-0 flex-col gap-3'>
           <h2 className='text-[15px]/[1.5] font-bold text-vsta-fg-950'>{t.documentsTitle}</h2>
           <ul className='flex flex-col gap-2.5'>
-            {t.documents.map((document) => (
+            {t.documents.map((document, index) => (
               <li key={document} className='flex gap-2 text-[13px]/[1.5] text-vsta-fg-900'>
                 <Icons.forms aria-hidden className='mt-0.5 size-4 shrink-0 text-vsta-primary-700' />
-                {document}
+                {/* The first document is the application form: once uploaded, it is downloaded here. */}
+                {index === 0 && applicationFormUrl ? (
+                  <a
+                    href={applicationFormUrl}
+                    download
+                    target='_blank'
+                    rel='noreferrer'
+                    className={cn(linkClass, 'inline-flex items-center gap-1')}
+                  >
+                    {document}
+                    <Icons.download aria-hidden className='size-3.5 shrink-0' />
+                    <span className='sr-only'>{t.downloadForm}</span>
+                  </a>
+                ) : (
+                  document
+                )}
               </li>
             ))}
           </ul>

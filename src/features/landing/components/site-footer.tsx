@@ -8,6 +8,7 @@ import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
 import { NO_PAGE } from '../constants/navigation';
 import { ContactDetails } from './contact-details';
+import { LegalFileDialog } from './legal-file-dialog';
 import { Logo } from './logo';
 import { containerClass, focusRing } from './primitives';
 
@@ -53,6 +54,25 @@ const SOCIAL_ICON: Record<SocialIcon, typeof Icons.mail> = {
 
 const linkClass = cn('rounded-[4px] hover:text-vsta-accent-400 hover:underline', focusRing);
 
+const COMPANY_URL = 'https://goldseedtech.vn/';
+const COMPANY_NAMES = ['Công ty TNHH Công nghệ Hạt Vàng', 'Golden Seed Technology Co., Ltd.'];
+
+/** Links only the company name inside the copyright line; the rest stays plain text. */
+function linkCompanyName(text: string) {
+  const name = COMPANY_NAMES.find((candidate) => text.includes(candidate));
+  if (!name) return text;
+  const start = text.indexOf(name);
+  return (
+    <>
+      {text.slice(0, start)}
+      <a href={COMPANY_URL} target='_blank' rel='noopener noreferrer' className={linkClass}>
+        {name}
+      </a>
+      {text.slice(start + name.length)}
+    </>
+  );
+}
+
 export async function SiteFooter() {
   const [locale, { common }, aboutPages, info] = await Promise.all([
     getLocale(),
@@ -86,6 +106,8 @@ export async function SiteFooter() {
                 <a
                   key={index}
                   href={social.href}
+                  target='_blank'
+                  rel='noopener noreferrer'
                   aria-label={social.label}
                   className={cn(
                     'flex size-9 items-center justify-center rounded-full border border-vsta-primary-500 text-vsta-bg-100 transition-colors hover:bg-vsta-primary-600',
@@ -133,15 +155,24 @@ export async function SiteFooter() {
         />
 
         <div className='flex flex-col gap-2 border-t border-vsta-primary-500 pt-4 text-[13px]/[1.5] text-vsta-bg-300 lg:flex-row lg:justify-between'>
-          <p>{info.copyright}</p>
+          <p>{linkCompanyName(info.copyright)}</p>
           <p>
-            <a href={NO_PAGE} className={linkClass}>
-              {t.terms}
-            </a>
-            {' · '}
-            <a href={NO_PAGE} className={linkClass}>
-              {t.privacy}
-            </a>
+            {(['terms', 'privacy'] as const).map((kind, index) => (
+              <span key={kind}>
+                {index > 0 && ' · '}
+                {info.legalFiles[kind] ? (
+                  <LegalFileDialog
+                    label={t[kind]}
+                    url={info.legalFiles[kind]}
+                    className={cn(linkClass, 'cursor-pointer')}
+                  />
+                ) : (
+                  <a href={NO_PAGE} className={linkClass}>
+                    {t[kind]}
+                  </a>
+                )}
+              </span>
+            ))}
           </p>
         </div>
       </div>

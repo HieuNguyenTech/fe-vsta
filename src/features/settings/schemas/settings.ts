@@ -35,6 +35,12 @@ export function createSiteSchema(messages: Messages) {
   return z.object({
     logoUrl: z.string(),
     logo: z.array(z.file()),
+    termsUrl: z.string(),
+    termsFile: z.file().optional(),
+    privacyUrl: z.string(),
+    privacyFile: z.file().optional(),
+    applicationFormUrl: z.string(),
+    applicationFormFile: z.file().optional(),
     socialLinks: z.array(
       z.object({
         icon: z.enum(SOCIAL_ICONS),

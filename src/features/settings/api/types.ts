@@ -20,6 +20,11 @@ export type SocialLink = { icon: SocialIcon; url: string };
 
 export type SiteSettings = {
   logoUrl?: string;
+  /** PDF files the footer opens in a dialog. */
+  termsUrl?: string;
+  privacyUrl?: string;
+  /** The application form the join page offers for download (PDF or Word). */
+  applicationFormUrl?: string;
   /** The round buttons of the footer, in order. Empty: the website shows its default ones. */
   socialLinks?: SocialLink[];
   /** Saved before `socialLinks`; only read. */

@@ -1031,6 +1031,8 @@
     "rejectionNotConfigured": "Chưa gửi được email: máy chủ chưa cấu hình email.",
     "edit": "Sửa thông tin",
     "editTitle": "Sửa thông tin hội viên",
+    "viewTitle": "Thông tin hội viên",
+    "close": "Đóng",
     "emailLocked": "Email là tên đăng nhập của tài khoản nên không đổi được.",
     "searchBranch": "Tìm chi hội...",
     "branchSelected": "Đã chọn {count}",
@@ -1152,7 +1154,17 @@
       "addLink": "Thêm kênh",
       "removeLink": "Xoá kênh",
       "icon": "Icon",
-      "link": "Đường dẫn / email / số điện thoại"
+      "link": "Đường dẫn / email / số điện thoại",
+      "terms": "Điều khoản sử dụng",
+      "privacy": "Chính sách bảo mật",
+      "currentFile": "Xem tệp hiện tại",
+      "removeFile": "Xoá tệp",
+      "pdfPrompt": "Kéo-thả hoặc chọn tệp PDF",
+      "legalFileHint": "Mở trong hộp thoại khi bấm ở chân trang. Tệp PDF, tối đa 20 MB.",
+      "applicationForm": "Phiếu đăng ký gia nhập (mẫu)",
+      "applicationFormHint": "Người dùng tải về ở trang Đăng ký gia nhập. Tệp PDF hoặc Word, tối đa 20 MB.",
+      "documentPrompt": "Kéo-thả hoặc chọn tệp PDF / Word",
+      "notDocument": "Chỉ nhận tệp PDF hoặc Word."
     },
     "contact": {
       "address": "Địa chỉ",

@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -50,9 +51,24 @@ function toFormValues(member: Member): MemberFormValues {
   };
 }
 
-/** Adds a member, or edits the details of `member`. */
-export function MemberFormDialog({ member, onClose }: { member?: Member; onClose: () => void }) {
+export type MemberFormMode = 'create' | 'edit' | 'view';
+
+/** One dialog for every action: adds a member, edits `member`, or shows it read-only. */
+export function MemberFormDialog({
+  member,
+  mode: initialMode = member ? 'edit' : 'create',
+  canEdit = false,
+  onClose
+}: {
+  member?: Member;
+  mode?: MemberFormMode;
+  /** In view mode, offers to switch to editing. */
+  canEdit?: boolean;
+  onClose: () => void;
+}) {
   const { t } = useDashboardI18n();
+  const [mode, setMode] = useState<MemberFormMode>(member ? initialMode : 'create');
+  const readOnly = mode === 'view';
   const queryClient = useQueryClient();
   const schema = getMemberSchema(t.validation);
 
@@ -101,6 +117,7 @@ export function MemberFormDialog({ member, onClose }: { member?: Member; onClose
     defaultValues: member ? toFormValues(member) : defaultValues,
     validators: { onSubmit: schema },
     onSubmit: ({ value }) => {
+      if (readOnly) return;
       // Parsing applies the trimming that the validator only checks.
       const values = schema.parse(value);
       if (member) {
@@ -134,7 +151,13 @@ export function MemberFormDialog({ member, onClose }: { member?: Member; onClose
     <Dialog open onOpenChange={(open) => !open && onClose()} disablePointerDismissal>
       <DialogContent className='flex max-h-[90vh] flex-col sm:max-w-2xl'>
         <DialogHeader>
-          <DialogTitle>{member ? t.members.editTitle : t.members.add}</DialogTitle>
+          <DialogTitle>
+            {mode === 'view'
+              ? t.members.viewTitle
+              : mode === 'edit'
+                ? t.members.editTitle
+                : t.members.add}
+          </DialogTitle>
           <DialogDescription>{member ? member.name : t.members.addDescription}</DialogDescription>
         </DialogHeader>
 
@@ -148,101 +171,116 @@ export function MemberFormDialog({ member, onClose }: { member?: Member; onClose
               form.handleSubmit();
             }}
           >
-            <FieldGroup>
-              <div className='grid items-start gap-4 sm:grid-cols-2'>
-                <form.AppField
-                  name='name'
-                  children={(field) => (
-                    <field.TextField label={t.common.name} required maxLength={200} />
-                  )}
-                />
-                {member?.applicantType !== 'individual' && (
+            {/* A disabled fieldset disables every input, select and textarea inside it. */}
+            <fieldset disabled={readOnly} className='contents'>
+              <FieldGroup>
+                <div className='grid items-start gap-4 sm:grid-cols-2'>
                   <form.AppField
-                    name='taxCode'
+                    name='name'
                     children={(field) => (
-                      <field.TextField label={t.members.taxCode} maxLength={20} />
+                      <field.TextField label={t.common.name} required maxLength={200} />
                     )}
                   />
-                )}
-                <form.AppField
-                  name='email'
-                  children={(field) => (
-                    <field.TextField
-                      label={t.members.email}
-                      type='email'
-                      disabled={member?.account === 'created'}
-                      description={
-                        member?.account === 'created' ? t.members.emailLocked : undefined
-                      }
-                      required
-                      maxLength={254}
+                  {member?.applicantType !== 'individual' && (
+                    <form.AppField
+                      name='taxCode'
+                      children={(field) => (
+                        <field.TextField label={t.members.taxCode} maxLength={20} />
+                      )}
                     />
                   )}
-                />
-                <form.AppField
-                  name='phone'
-                  children={(field) => (
-                    <field.TextField label={t.members.phone} type='tel' required maxLength={30} />
-                  )}
-                />
-                <form.AppField
-                  name='province'
-                  children={(field) => (
-                    <field.SelectField
-                      label={t.members.province}
-                      placeholder={t.common.none}
-                      options={PROVINCES.map((province) => ({ value: province, label: province }))}
-                    />
-                  )}
-                />
-                <form.AppField
-                  name='field'
-                  children={(field) => (
-                    <field.SelectField
-                      label={t.members.field}
-                      placeholder={t.common.none}
-                      options={Object.entries(t.members.fields).map(([value, label]) => ({
-                        value,
-                        label
-                      }))}
-                    />
-                  )}
-                />
-                {!member && (
                   <form.AppField
-                    name='joinedYear'
+                    name='email'
                     children={(field) => (
                       <field.TextField
-                        label={t.members.joinedYear}
-                        type='number'
-                        min={1900}
-                        max={2100}
+                        label={t.members.email}
+                        type='email'
+                        disabled={member?.account === 'created'}
+                        description={
+                          member?.account === 'created' ? t.members.emailLocked : undefined
+                        }
+                        required
+                        maxLength={254}
                       />
                     )}
                   />
-                )}
-              </div>
-              <form.AppField
-                name='introduction'
-                children={(field) => (
-                  <field.TextareaField label={t.members.introduction} maxLength={5000} />
-                )}
-              />
-            </FieldGroup>
+                  <form.AppField
+                    name='phone'
+                    children={(field) => (
+                      <field.TextField label={t.members.phone} type='tel' required maxLength={30} />
+                    )}
+                  />
+                  <form.AppField
+                    name='province'
+                    children={(field) => (
+                      <field.SelectField
+                        label={t.members.province}
+                        placeholder={t.common.none}
+                        options={PROVINCES.map((province) => ({
+                          value: province,
+                          label: province
+                        }))}
+                      />
+                    )}
+                  />
+                  <form.AppField
+                    name='field'
+                    children={(field) => (
+                      <field.SelectField
+                        label={t.members.field}
+                        placeholder={t.common.none}
+                        options={Object.entries(t.members.fields).map(([value, label]) => ({
+                          value,
+                          label
+                        }))}
+                      />
+                    )}
+                  />
+                  {!member && (
+                    <form.AppField
+                      name='joinedYear'
+                      children={(field) => (
+                        <field.TextField
+                          label={t.members.joinedYear}
+                          type='number'
+                          min={1900}
+                          max={2100}
+                        />
+                      )}
+                    />
+                  )}
+                </div>
+                <form.AppField
+                  name='introduction'
+                  children={(field) => (
+                    <field.TextareaField label={t.members.introduction} maxLength={5000} />
+                  )}
+                />
+              </FieldGroup>
+            </fieldset>
           </form>
         </div>
 
         <DialogFooter>
           <Button variant='outline' onClick={onClose}>
-            {t.common.cancel}
+            {readOnly ? t.members.close : t.common.cancel}
           </Button>
-          <LoadingButton
-            type='submit'
-            form={FORM_ID}
-            loading={create.isPending || update.isPending}
-          >
-            {member ? t.common.saveChanges : t.members.add}
-          </LoadingButton>
+          {readOnly ? (
+            canEdit && (
+              // A plain button: switching must not submit the form.
+              <Button type='button' onClick={() => setMode('edit')}>
+                {t.members.edit}
+              </Button>
+            )
+          ) : (
+            <LoadingButton
+              type='submit'
+              form={FORM_ID}
+              loading={create.isPending || update.isPending}
+            >
+              {member ? t.common.saveChanges : t.members.add}
+            </LoadingButton>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>
