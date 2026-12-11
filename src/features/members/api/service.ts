@@ -33,7 +33,10 @@ export async function exportMembers(status: readonly MemberStatus[]) {
 
 /** Without `sendInvitation`, the accounts are opened but get no password mail. */
 export async function importMembers(members: MemberPayload[], sendInvitation: boolean) {
-  const options = { method: 'POST', body: JSON.stringify({ members, sendInvitation }) };
+  const options = {
+    method: 'POST',
+    body: JSON.stringify({ members, sendInvitation })
+  };
   return (await apiClient<ApiResponse<MemberImportResult>>(`${MEMBERS}/import`, options)).data;
 }
 
@@ -79,7 +82,14 @@ export async function submitMemberApplication({
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...application, attachments: files })
   });
-  if (!response.ok) throw new ApiError(response.status, 'Member application failed');
+  if (!response.ok) {
+    // The message says which of the email and the phone number is already taken.
+    const body = (await response.json().catch(() => null)) as {
+      message?: string | string[];
+    } | null;
+    const message = [body?.message ?? []].flat().join(', ');
+    throw new ApiError(response.status, message || 'Member application failed');
+  }
 
   return ((await response.json()) as ApiResponse<MemberApplication>).data;
 }

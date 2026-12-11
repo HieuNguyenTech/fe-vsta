@@ -72,9 +72,11 @@ export function MembershipForm() {
 
   const apiError = application.error instanceof ApiError ? application.error : null;
   const limited = apiError?.status === 429;
-  // The backend refuses an email that already has an application or an account.
+  // The backend refuses an email or a phone number that already has an application or an account.
+  const phoneTaken = apiError?.status === 409 && /phone/i.test(apiError.message);
   const emailTaken =
     apiError !== null &&
+    !phoneTaken &&
     (apiError.status === 409 ||
       (/email/i.test(apiError.message) &&
         /exist|already|taken|duplicate|tồn tại/i.test(apiError.message)));
@@ -90,15 +92,15 @@ export function MembershipForm() {
         key={name}
         name={name}
         children={(field) => {
-          // The refused email stays marked until the applicant changes it.
+          // The refused email or phone number stays marked until the applicant changes it.
           const taken =
-            name === 'email' &&
-            emailTaken &&
-            field.state.value.trim().toLowerCase() ===
-              application.variables?.email.trim().toLowerCase();
+            (name === 'email' && emailTaken) || (name === 'phone' && phoneTaken)
+              ? field.state.value.trim().toLowerCase() ===
+                application.variables?.[name].trim().toLowerCase()
+              : false;
           const error =
             (field.state.meta.isTouched ? field.state.meta.errors[0]?.message : undefined) ??
-            (taken ? t.emailTaken : undefined);
+            (taken ? (name === 'phone' ? t.phoneTaken : t.emailTaken) : undefined);
 
           return (
             <FieldFrame id={name} label={label} required={options.required} error={error}>
@@ -317,7 +319,15 @@ export function MembershipForm() {
           // A new attempt plays the animation again.
           key={application.submittedAt}
           title={t.errorTitle}
-          message={limited ? t.tooManyRequests : emailTaken ? t.emailTaken : t.error}
+          message={
+            limited
+              ? t.tooManyRequests
+              : phoneTaken
+                ? t.phoneTaken
+                : emailTaken
+                  ? t.emailTaken
+                  : t.error
+          }
         />
       )}
 

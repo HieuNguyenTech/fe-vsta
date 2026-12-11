@@ -69,6 +69,7 @@
     "error": "Please check your details and try again.",
     "tooManyRequests": "Too many attempts. Please try again in a minute.",
     "emailTaken": "This email is already registered. Please use a different email.",
+    "phoneTaken": "This phone number is already registered. Please use a different number.",
     "tooManyFiles": "You can attach up to 5 files.",
     "filesTooLarge": "The files must not exceed 5 MB in total.",
     "successTitle": "Application sent!",

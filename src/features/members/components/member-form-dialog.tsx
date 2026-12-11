@@ -84,10 +84,14 @@ export function MemberFormDialog({
   }
 
   const handlers = {
-    // The only conflict is an email that already belongs to a member.
+    // A conflict is an email or a phone number that already belongs to another member.
     onError: (error: Error) =>
       toast.error(
-        error instanceof ApiError && error.status === 409 ? t.members.duplicate : error.message
+        error instanceof ApiError && error.status === 409
+          ? /phone/i.test(error.message)
+            ? t.members.duplicatePhone
+            : t.members.duplicate
+          : error.message
       ),
     onSettled: () =>
       Promise.all([
