@@ -1095,6 +1095,7 @@
     "invitationSentAt": "A temporary password was sent on {date}.",
     "invitationFailed": "The account was created but the email failed. Try resetting the password.",
     "mailNotConfigured": "The account was created but not sent: the server has no email settings.",
+    "defaultPassword": "The account uses the system default password; no email is sent.",
     "approve": "Approve",
     "reject": "Reject",
     "revoke": "Withdraw approval",

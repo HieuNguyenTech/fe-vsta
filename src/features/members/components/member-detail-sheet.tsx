@@ -125,6 +125,8 @@ function MemberDetail({
     if (saved.account === 'existing') toast.warning(t.members.accountExists);
     else if (saved.invitationStatus === 'sent')
       toast.success(interpolate(t.members.invitationSent, { email: saved.email }));
+    else if (saved.invitationStatus === 'default_password')
+      toast.success(t.members.defaultPassword);
     else if (saved.invitationStatus === 'failed') toast.error(t.members.invitationFailed);
     else toast.warning(t.members.mailNotConfigured);
   }
@@ -260,13 +262,15 @@ function MemberDetail({
             <p className='text-muted-foreground'>
               {member.account === 'existing'
                 ? t.members.accountExists
-                : member.invitationStatus === 'sent' && member.invitationSentAt
-                  ? interpolate(t.members.invitationSentAt, {
-                      date: date(member.invitationSentAt)
-                    })
-                  : member.invitationStatus === 'failed'
-                    ? t.members.invitationFailed
-                    : t.members.mailNotConfigured}
+                : member.invitationStatus === 'default_password'
+                  ? t.members.defaultPassword
+                  : member.invitationStatus === 'sent' && member.invitationSentAt
+                    ? interpolate(t.members.invitationSentAt, {
+                        date: date(member.invitationSentAt)
+                      })
+                    : member.invitationStatus === 'failed'
+                      ? t.members.invitationFailed
+                      : t.members.mailNotConfigured}
             </p>
             {canManage && member.account === 'created' && member.status === 'approved' && (
               <Button

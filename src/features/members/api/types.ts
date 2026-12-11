@@ -28,7 +28,8 @@ export type MemberField = 'breeding' | 'production' | 'trading' | 'trade' | 'oth
 export type MemberAccount = 'created' | 'existing';
 
 /** Of the mail that carries the password. */
-export type InvitationStatus = 'sent' | 'failed' | 'not_configured';
+/** `default_password`: no mail; the account has the backend's MEMBER_DEFAULT_PASSWORD. */
+export type InvitationStatus = 'sent' | 'failed' | 'not_configured' | 'default_password';
 
 export type MemberAttachment = {
   id: string;
