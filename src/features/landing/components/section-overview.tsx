@@ -16,6 +16,7 @@ const PAGE_ICONS: Record<string, Icon> = {
   'members.benefits': Icons.badgeCheck,
   'members.join': Icons.userPlus,
   'science.projects': Icons.forms,
+  'science.articles': Icons.post,
   'science.council': Icons.teams,
   'varieties.byName': Icons.search,
   'varieties.recognised': Icons.circleCheck,

@@ -4,9 +4,11 @@ import { focusRing } from '@/features/landing/components/primitives';
 import { RichContent } from '@/features/landing/components/rich-content';
 import type { MenuGroup } from '@/features/landing/constants/navigation';
 import { formatDate } from '@/i18n/format';
+import { localePath } from '@/i18n/routes';
 import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
 import type { BlogPost } from '../../api/types';
+import { SCIENCE_ARTICLES_CATEGORY_ID } from '../../server';
 import { PostCard } from './post-card';
 
 /** One published post, in the frame of the section it belongs to. */
@@ -20,7 +22,10 @@ export async function PostPage({ post, section }: { post: BlogPost; section: Men
   return (
     <ContentPage
       section={section}
-      page={{ label: post.title[locale], href: `${section.href}/${post.slug[locale]}` }}
+      page={{
+        label: post.title[locale],
+        href: `${section.href}/${post.slug[locale]}`
+      }}
       article={{
         description: post.description[locale],
         updatedAt: post.updatedAt,
@@ -32,7 +37,11 @@ export async function PostPage({ post, section }: { post: BlogPost; section: Men
               <>
                 <span aria-hidden>·</span>
                 <Link
-                  href={`${section.href}/${category.slug[locale]}`}
+                  href={
+                    category.id === SCIENCE_ARTICLES_CATEGORY_ID
+                      ? localePath(locale, 'science.articles')
+                      : `${section.href}/${category.slug[locale]}`
+                  }
                   className={cn(
                     'rounded-[4px] font-semibold text-vsta-primary-700 hover:underline',
                     focusRing

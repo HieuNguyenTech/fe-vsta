@@ -2,7 +2,13 @@ import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { CategoryPage } from '@/features/blog/components/public/category-page';
 import { PostPage } from '@/features/blog/components/public/post-page';
-import { getNewsPages, getPublicCategories, getPublishedPost } from '@/features/blog/server';
+import { PostFeed } from '@/features/blog/components/public/post-feed';
+import {
+  getNewsPages,
+  getPublicCategories,
+  getPublishedPost,
+  getScienceArticlesCategory
+} from '@/features/blog/server';
 import { parseLimit, parsePage } from '@/features/gallery/pagination';
 import { parseVideoType } from '@/features/videos/video-types';
 import { PublicPublications } from '@/features/publications/components/public/public-publications';
@@ -289,6 +295,11 @@ export default async function MenuItemPage({
   const council = isCouncil ? await getPublicCouncil() : null;
   const isLegalLibrary = section.id === 'legal' && page.pageId === 'library';
   const isResearch = section.id === 'science' && page.pageId === 'projects';
+  const isScienceArticles = section.id === 'science' && page.pageId === 'articles';
+  // The page still shows when the backend cannot answer, without its posts.
+  const scienceArticles = isScienceArticles
+    ? await getScienceArticlesCategory().catch((error) => (console.error(error), null))
+    : null;
   const memberText = isDirectory || isLookup ? (await getDictionary()).memberPage : undefined;
   const intro = isDirectory
     ? memberText?.directoryIntro
@@ -302,13 +313,15 @@ export default async function MenuItemPage({
             ? (await getDictionary()).contentPage.publicationsIntro
             : isLegalLibrary
               ? (await getDictionary()).contentPage.legal.intro
-              : isResearch
-                ? (await getDictionary()).contentPage.research.intro
-                : procedure
-                  ? procedure.description[locale] || procedure.description.vi || undefined
-                  : council
-                    ? council.description[locale] || council.description.vi || undefined
-                    : undefined;
+              : scienceArticles
+                ? scienceArticles.description[locale] || undefined
+                : isResearch
+                  ? (await getDictionary()).contentPage.research.intro
+                  : procedure
+                    ? procedure.description[locale] || procedure.description.vi || undefined
+                    : council
+                      ? council.description[locale] || council.description.vi || undefined
+                      : undefined;
 
   return (
     <ContentPage
@@ -385,6 +398,19 @@ export default async function MenuItemPage({
           search={searchText((await searchParams).search)}
           type={oneOf(LEGAL_DOCUMENT_TYPES, (await searchParams).type)}
         />
+      ) : isScienceArticles ? (
+        scienceArticles ? (
+          <PostFeed
+            path={page.href}
+            searchParams={await searchParams}
+            category={scienceArticles}
+            narrow
+          />
+        ) : (
+          <p className='py-8 text-center text-sm text-vsta-fg-700'>
+            {(await getDictionary()).blog.unavailable}
+          </p>
+        )
       ) : isResearch ? (
         <PublicResearchProjects
           page={parsePage((await searchParams).page)}
