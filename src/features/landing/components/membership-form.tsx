@@ -166,7 +166,14 @@ export function MembershipForm() {
     );
   }
 
-  const limited = application.error instanceof ApiError && application.error.status === 429;
+  const apiError = application.error instanceof ApiError ? application.error : null;
+  const limited = apiError?.status === 429;
+  // The backend refuses an email that already has an application or an account.
+  const emailTaken =
+    apiError !== null &&
+    (apiError.status === 409 ||
+      (/email/i.test(apiError.message) &&
+        /exist|already|taken|duplicate|tồn tại/i.test(apiError.message)));
 
   return (
     <form
@@ -304,7 +311,7 @@ export function MembershipForm() {
           // A new attempt plays the animation again.
           key={application.submittedAt}
           title={t.errorTitle}
-          message={limited ? t.tooManyRequests : t.error}
+          message={limited ? t.tooManyRequests : emailTaken ? t.emailTaken : t.error}
         />
       )}
 

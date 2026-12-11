@@ -91,7 +91,7 @@ function MemberDetail({
   const [note, setNote] = useState(member.note ?? '');
   const [chosen, setChosen] = useState(member.branches ?? []);
   const [branchSearch, setBranchSearch] = useState('');
-  const [editing, setEditing] = useState(false);
+  const [formMode, setFormMode] = useState<'edit' | 'view' | null>(null);
   const [joinedYear, setJoinedYear] = useState(member.joinedYear?.toString() ?? '');
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const branches = useQuery({
@@ -197,12 +197,17 @@ function MemberDetail({
       <div className='flex flex-1 flex-col gap-6 overflow-y-auto px-4'>
         <div className='flex items-center justify-between gap-2'>
           <MemberStatusBadge status={member.status} />
-          {canManage && isMember && (
-            <Button variant='outline' size='sm' onClick={() => setEditing(true)}>
-              <Icons.edit aria-hidden className='size-4' />
-              {t.members.edit}
+          <div className='flex gap-2'>
+            <Button variant='outline' size='sm' onClick={() => setFormMode('view')}>
+              {t.members.view}
             </Button>
-          )}
+            {canManage && isMember && (
+              <Button variant='outline' size='sm' onClick={() => setFormMode('edit')}>
+                <Icons.edit aria-hidden className='size-4' />
+                {t.members.edit}
+              </Button>
+            )}
+          </div>
         </div>
         {member.rejectionReason && (
           <section className='border-destructive/30 bg-destructive/5 flex flex-col gap-1 rounded-md border p-3 text-sm'>
@@ -211,7 +216,9 @@ function MemberDetail({
             {member.rejectionMailStatus && (
               <p className='text-muted-foreground text-xs'>
                 {member.rejectionMailStatus === 'sent'
-                  ? interpolate(t.members.rejectionSent, { email: member.email })
+                  ? interpolate(t.members.rejectionSent, {
+                      email: member.email
+                    })
                   : member.rejectionMailStatus === 'failed'
                     ? t.members.rejectionFailed
                     : t.members.rejectionNotConfigured}
@@ -220,7 +227,14 @@ function MemberDetail({
           </section>
         )}
         {/* Mounted on demand, so the form starts from the latest data. */}
-        {editing && <MemberFormDialog member={member} onClose={() => setEditing(false)} />}
+        {formMode && (
+          <MemberFormDialog
+            member={member}
+            mode={formMode}
+            canEdit={canManage && isMember}
+            onClose={() => setFormMode(null)}
+          />
+        )}
 
         <dl className='grid gap-x-4 gap-y-3 text-sm sm:grid-cols-[160px_minmax(0,1fr)]'>
           {details
@@ -293,7 +307,9 @@ function MemberDetail({
               <div className='flex items-center justify-between gap-2'>
                 <h3 className='font-medium'>{t.members.branch}</h3>
                 <span className='text-muted-foreground text-xs'>
-                  {interpolate(t.members.branchSelected, { count: String(chosen.length) })}
+                  {interpolate(t.members.branchSelected, {
+                    count: String(chosen.length)
+                  })}
                 </span>
               </div>
               <div className='overflow-hidden rounded-md border'>
@@ -443,7 +459,10 @@ function MemberDetail({
           loading={busy}
           onClose={() => setConfirmation(null)}
           onConfirm={(rejectionReason) =>
-            update.mutate({ id: member.id, changes: { status: 'rejected', rejectionReason } })
+            update.mutate({
+              id: member.id,
+              changes: { status: 'rejected', rejectionReason }
+            })
           }
         />
       )}

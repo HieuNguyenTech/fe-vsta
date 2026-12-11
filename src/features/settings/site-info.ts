@@ -60,8 +60,15 @@ export function resolveSiteInfo(
     slogan: common.footer.slogan,
     about: common.footer.about,
     copyright: common.footer.copyright,
+    /** PDF files the footer opens; empty until the office uploads them. */
+    legalFiles: { terms: site.termsUrl ?? '', privacy: site.privacyUrl ?? '' },
+    /** The application form of the join page; empty until the office uploads it. */
+    applicationFormUrl: site.applicationFormUrl ?? '',
     description: home.meta.description,
-    socialLinks: socialLinks.map(({ icon, url }) => ({ icon, href: socialHref(url) })),
+    socialLinks: socialLinks.map(({ icon, url }) => ({
+      icon,
+      href: socialHref(url)
+    })),
     contact: {
       address,
       // Share links cannot be framed: without an embed code, the map searches for the address.
