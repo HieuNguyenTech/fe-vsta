@@ -35,7 +35,7 @@ export const SECTION_ROUTES = {
     pages: {
       // focusAreas: slug('linh-vuc-trong-tam', 'focus-areas'),
       projects: slug('danh-muc-de-tai', 'research-projects'),
-      // articles: slug('bai-viet', 'articles'),
+      articles: slug('bao-cao-bai-viet-khcn', 'reports-and-articles'),
       council: slug('hoi-dong-khoa-hoc-chuyen-gia', 'council-and-experts')
     }
   },

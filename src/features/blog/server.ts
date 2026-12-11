@@ -14,12 +14,29 @@ async function read(path: string) {
   return backendFetch(path, { forwardedFor });
 }
 
-/** Throws when the backend cannot answer. Fetched once per request. */
-export const getPublicCategories = cache(async (): Promise<BlogCategory[]> => {
+/**
+ * The category shown in the science section ("Báo cáo, bài viết KHCN") instead of the news.
+ * The backend creates it with this id, which never changes.
+ */
+export const SCIENCE_ARTICLES_CATEGORY_ID = '000000000000000000000002';
+
+const getAllCategories = cache(async (): Promise<BlogCategory[]> => {
   const response = await read('/blog/categories');
   if (!response.ok) throw new Error(`Cannot load the blog categories (${response.status})`);
   return ((await response.json()) as ApiResponse<BlogCategory[]>).data;
 });
+
+/** The categories of the news section. Throws when the backend cannot answer. */
+export const getPublicCategories = cache(async (): Promise<BlogCategory[]> =>
+  (await getAllCategories()).filter((item) => item.id !== SCIENCE_ARTICLES_CATEGORY_ID)
+);
+
+/** The category of the science section; `null` when the backend has not created it. */
+export async function getScienceArticlesCategory() {
+  return (
+    (await getAllCategories()).find((item) => item.id === SCIENCE_ARTICLES_CATEGORY_ID) ?? null
+  );
+}
 
 /** For the menu, which must not break every page: empty when the backend cannot answer. */
 export async function getNewsPages() {
