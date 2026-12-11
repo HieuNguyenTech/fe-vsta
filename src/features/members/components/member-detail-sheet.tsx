@@ -87,6 +87,8 @@ function MemberDetail({
   const isMember = member.status === 'approved';
   const { can } = useAuth();
   const canManage = can(PERMISSIONS.memberManage);
+  // An application waiting for a decision can be corrected too, such as a mistyped email.
+  const canEdit = canManage && member.status !== 'rejected';
   const queryClient = useQueryClient();
   const [note, setNote] = useState(member.note ?? '');
   const [chosen, setChosen] = useState(member.branches ?? []);
@@ -201,7 +203,7 @@ function MemberDetail({
             <Button variant='outline' size='sm' onClick={() => setFormMode('view')}>
               {t.members.view}
             </Button>
-            {canManage && isMember && (
+            {canEdit && (
               <Button variant='outline' size='sm' onClick={() => setFormMode('edit')}>
                 <Icons.edit aria-hidden className='size-4' />
                 {t.members.edit}
@@ -231,7 +233,7 @@ function MemberDetail({
           <MemberFormDialog
             member={member}
             mode={formMode}
-            canEdit={canManage && isMember}
+            canEdit={canEdit}
             onClose={() => setFormMode(null)}
           />
         )}

@@ -69,6 +69,7 @@
     "error": "Vui lòng kiểm tra thông tin và thử lại.",
     "tooManyRequests": "Bạn gửi quá nhiều lần. Vui lòng thử lại sau một phút.",
     "emailTaken": "Email này đã được dùng để đăng ký. Vui lòng dùng email khác.",
+    "phoneTaken": "Số điện thoại này đã được dùng để đăng ký. Vui lòng dùng số khác.",
     "tooManyFiles": "Chỉ được đính kèm tối đa 5 tệp.",
     "filesTooLarge": "Tổng dung lượng các tệp không được vượt quá 5 MB.",
     "successTitle": "Gửi đăng ký thành công!",

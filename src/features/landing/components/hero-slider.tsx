@@ -153,7 +153,7 @@ export function HeroSlider({ initialBanners }: { initialBanners?: Banner[] }) {
     <section
       aria-roledescription='carousel'
       aria-label={t.label}
-      className='relative h-[580px] touch-pan-y overflow-hidden bg-vsta-primary-900 lg:h-[calc(100vh-132px)]'
+      className='relative h-[580px] touch-pan-y overflow-hidden bg-vsta-primary-900 lg:h-[calc(100vh-153px)]'
     >
       <div
         className='absolute inset-0'
@@ -193,7 +193,7 @@ export function HeroSlider({ initialBanners }: { initialBanners?: Banner[] }) {
               fetchPriority={index === 0 ? 'high' : 'auto'}
               // Zooms in slowly while the slide is on screen.
               className={cn(
-                'object-cover motion-safe:transition-transform motion-safe:ease-out',
+                'object-cover saturate-[1.25] contrast-[1.05] motion-safe:transition-transform motion-safe:ease-out',
                 index === active
                   ? 'scale-110 motion-safe:duration-[6000ms]'
                   : 'motion-safe:duration-1000',
@@ -202,8 +202,9 @@ export function HeroSlider({ initialBanners }: { initialBanners?: Banner[] }) {
             />
             {hasContent(slide) && (
               <>
-                <div className='absolute inset-0 bg-[linear-gradient(90deg,rgba(0,22,6,0.949)_0%,rgba(0,22,6,0.251)_100%)] max-lg:hidden' />
-                <div className='absolute inset-0 bg-[linear-gradient(180deg,rgba(0,22,6,0.251)_0%,rgba(0,22,6,0.702)_45%,rgba(0,22,6,0.949)_100%)] lg:bg-[linear-gradient(180deg,rgba(0,22,6,0.302)_0%,rgba(0,22,6,0.749)_100%)]' />
+                {/* Kept light so the photo shows its colours; dark only behind the text. */}
+                <div className='absolute inset-0 bg-[linear-gradient(90deg,rgba(0,22,6,0.8)_0%,rgba(0,22,6,0.35)_45%,rgba(0,22,6,0)_75%)] max-lg:hidden' />
+                <div className='absolute inset-0 bg-[linear-gradient(180deg,rgba(0,22,6,0)_0%,rgba(0,22,6,0.45)_45%,rgba(0,22,6,0.85)_100%)] lg:bg-[linear-gradient(180deg,rgba(0,22,6,0)_50%,rgba(0,22,6,0.5)_100%)]' />
                 <div className='relative mx-auto flex h-full w-full max-w-[1392px] flex-col justify-end gap-4 px-4 pb-[120px] lg:justify-center lg:gap-6 lg:px-24 lg:pb-0'>
                   {slide.label && (
                     <p

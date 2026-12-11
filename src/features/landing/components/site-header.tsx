@@ -99,7 +99,7 @@ export function SiteHeader() {
   return (
     <>
       <header className='border-b border-vsta-bg-300 bg-vsta-bg-50 max-lg:hidden'>
-        <div className={cn(containerClass, 'flex h-[89px] items-center justify-between gap-6')}>
+        <div className={cn(containerClass, 'flex h-[110px] items-center justify-between gap-6')}>
           <Logo />
           <SearchDialog
             trigger={
