@@ -61,6 +61,8 @@ export function MemberFormDialog({ member, onClose }: { member?: Member; onClose
     if (saved.account === 'existing') toast.warning(t.members.accountExists);
     else if (saved.invitationStatus === 'sent')
       toast.success(interpolate(t.members.invitationSent, { email: saved.email }));
+    else if (saved.invitationStatus === 'default_password')
+      toast.success(t.members.defaultPassword);
     else if (saved.invitationStatus === 'failed') toast.error(t.members.invitationFailed);
     else toast.warning(t.members.mailNotConfigured);
   }

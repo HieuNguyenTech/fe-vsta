@@ -1082,6 +1082,7 @@
     "invitationSentAt": "Đã gửi mật khẩu tạm lúc {date}.",
     "invitationFailed": "Đã tạo tài khoản nhưng gửi email thất bại. Hãy thử đặt lại mật khẩu.",
     "mailNotConfigured": "Đã tạo tài khoản nhưng chưa gửi được: máy chủ chưa cấu hình email.",
+    "defaultPassword": "Tài khoản dùng mật khẩu mặc định của hệ thống, không gửi email.",
     "approve": "Duyệt",
     "reject": "Không duyệt",
     "revoke": "Huỷ duyệt",
