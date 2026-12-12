@@ -163,6 +163,9 @@
       "secondary": "Watch videos"
     }
   },
+  "portalLinks": {
+    "title": "Links to related portals"
+  },
   "newsletter": {
     "eyebrow": "VSTA newsletter",
     "title": "Get notified of new documents and newly declared varieties",

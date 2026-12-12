@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { EventsMembers } from '@/features/landing/components/events-members';
 import { HeroSlider } from '@/features/landing/components/hero-slider';
+import { LinkPortals } from '@/features/landing/components/link-portals';
 import { LogoCarousel } from '@/features/landing/components/logo-carousel';
 import { LookupAndAbout } from '@/features/landing/components/lookup-and-about';
 import { LookupLegal } from '@/features/landing/components/lookup-legal';
@@ -47,6 +48,9 @@ export default async function HomePage() {
       <HeroSlider initialBanners={banners ?? undefined} />
       <StatsStrip />
       <Reveal>
+        <LogoCarousel initialLogos={logos ?? undefined} />
+      </Reveal>
+      <Reveal>
         <NewsBoard />
       </Reveal>
       <Reveal>
@@ -62,7 +66,7 @@ export default async function HomePage() {
         <ScienceLibrary />
       </Reveal>
       <Reveal>
-        <LogoCarousel initialLogos={logos ?? undefined} />
+        <LinkPortals />
       </Reveal>
       <Reveal>
         <NewsletterBand />

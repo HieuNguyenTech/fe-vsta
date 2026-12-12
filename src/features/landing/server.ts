@@ -35,7 +35,8 @@ async function readList<T>(path: string) {
 }
 
 export const getHomeBanners = optional(() => readList<Banner>('/association/banners'));
-export const getHomeLogos = optional(() => readList<Logo>('/association/logos'));
+export const getHomeLogos = optional(() => readList<Logo>('/association/logos?kind=carousel'));
+export const getHomeLinkLogos = optional(() => readList<Logo>('/association/logos?kind=link'));
 
 /** The members shown on the home page are drawn from the largest page of the directory. */
 const MEMBER_POOL = 48;

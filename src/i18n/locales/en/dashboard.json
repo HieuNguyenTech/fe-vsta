@@ -584,6 +584,11 @@
     "dragToReorder": "Drag to reorder",
     "editLabel": "Edit logo {name}",
     "deleteLabel": "Delete logo {name}",
+    "tabCarousel": "Carousel logos",
+    "tabLink": "Portal links",
+    "linkTitle": "Title",
+    "linkUrlRequired": "Link",
+    "linkCardUrlHint": "Opens when a visitor clicks the card.",
     "confirmDelete": "Delete this logo?"
   },
   "gallery": {
@@ -1369,6 +1374,8 @@
     "name": "Branch name",
     "leader": "Branch head",
     "deputies": "Deputy heads",
+    "leaderPhone": "Leader phone",
+    "leaderEmail": "Leader email",
     "officers": "Leadership",
     "officerEmpty": "No one chosen.",
     "pickMember": "Choose a member",

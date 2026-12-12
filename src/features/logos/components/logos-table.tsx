@@ -13,12 +13,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ListTable } from '@/components/data-table/list-table';
 import { TableCell, TableRow } from '@/components/ui/table';
 import { logoMutations, logoQueries } from '../api/queries';
-import type { Logo } from '../api/types';
+import type { Logo, LogoKind } from '../api/types';
 import { LogoFormSheet } from './logo-form-sheet';
 
-export function LogosTable() {
+export function LogosTable({ kind = 'carousel' }: { kind?: LogoKind }) {
   const { t } = useDashboardI18n();
-  const logos = useQuery(logoQueries.list());
+  const logos = useQuery(logoQueries.list(kind));
   const [orderedLogos, setOrderedLogos] = useState<Logo[]>([]);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const queryClient = useQueryClient();
@@ -45,7 +45,7 @@ export function LogosTable() {
       columns={[
         { header: t.common.order, className: 'w-20' },
         { header: t.logos.image, className: 'w-40' },
-        { header: t.logos.name },
+        { header: kind === 'link' ? t.logos.linkTitle : t.logos.name },
         { header: t.logos.linkUrl },
         { header: t.common.actions, className: 'w-24 text-right' }
       ]}
@@ -69,7 +69,7 @@ export function LogosTable() {
             }));
             setOrderedLogos(normalized);
             setDraggedId(null);
-            queryClient.setQueryData(logoQueries.all(), normalized);
+            queryClient.setQueryData(logoQueries.list(kind).queryKey, normalized);
             reorderMutation.mutate(normalized);
           }}
         />

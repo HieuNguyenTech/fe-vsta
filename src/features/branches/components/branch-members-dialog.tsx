@@ -12,12 +12,12 @@ import { TablePagination } from '@/components/data-table/table-pagination';
 import { TableSearch } from '@/components/data-table/table-search';
 import { LoadingButton } from '@/components/ui/loading-button';
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle
-} from '@/components/ui/sheet';
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle
+} from '@/components/ui/dialog';
 import { Spinner } from '@/components/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/features/auth/components/auth-provider';
@@ -26,13 +26,14 @@ import { memberQueries } from '@/features/members/api/queries';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { interpolate } from '@/i18n/format';
+import { cn } from '@/lib/utils';
 import { branchMutations, branchQueries } from '../api/queries';
 import { MAX_BRANCH_ASSIGNMENT, type Branch, type BranchMember } from '../api/types';
 
 const PAGE_SIZES = [10, 20, 50];
 
 /** Who is in a branch, and who can be added to it. Open while there is a branch. */
-export function BranchMembersSheet({
+export function BranchMembersDialog({
   branch,
   onClose
 }: {
@@ -40,12 +41,12 @@ export function BranchMembersSheet({
   onClose: () => void;
 }) {
   return (
-    <Sheet open={!!branch} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className='flex w-full flex-col sm:max-w-xl'>
+    <Dialog open={!!branch} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className='flex max-h-[90vh] flex-col sm:max-w-2xl'>
         {/* The key starts the lists afresh for another branch. */}
         {branch && <BranchMembers key={branch.id} branch={branch} />}
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -57,13 +58,13 @@ function BranchMembers({ branch }: { branch: Branch }) {
 
   return (
     <>
-      <SheetHeader>
-        <SheetTitle>{branch.name}</SheetTitle>
-        <SheetDescription>
+      <DialogHeader>
+        <DialogTitle>{branch.name}</DialogTitle>
+        <DialogDescription>
           {interpolate(t.branches.memberCount, { count: branch.memberCount })}
-        </SheetDescription>
-      </SheetHeader>
-      <div className='flex-1 overflow-y-auto px-4 pb-4'>
+        </DialogDescription>
+      </DialogHeader>
+      <div className='-mx-4 min-h-0 flex-1 overflow-y-auto px-4'>
         {canManage ? (
           <Tabs value={tab} onValueChange={(value) => setTab(String(value))}>
             <TabsList>
@@ -136,7 +137,7 @@ function CurrentMembers({ branch, canManage }: { branch: Branch; canManage: bool
         empty={state.filters.search ? t.table.noResults : t.branches.noMembers}
       >
         {(member) => (
-          <li key={member.id} className='flex items-center gap-3 p-3'>
+          <li key={member.id} className='flex items-start gap-3 p-3'>
             <MemberSummary member={member} />
             {canManage && (
               <Button
@@ -217,22 +218,25 @@ function Candidates({ branch, onAdded }: { branch: Branch; onAdded: () => void }
 
           return (
             <li key={member.id}>
-              <label className='hover:bg-muted/50 flex cursor-pointer items-center gap-3 p-3'>
+              <label className='hover:bg-muted/50 flex cursor-pointer items-start gap-3 p-3'>
                 <Checkbox
+                  className='mt-0.5'
                   checked={checked}
                   disabled={add.isPending || (isFull && !checked)}
                   onCheckedChange={(next) => toggle(member.id, next === true)}
                 />
-                <MemberSummary member={member} />
-                {Boolean(member.branches?.length) && (
-                  <Badge variant='outline' className='max-w-40'>
-                    <span className='truncate'>
-                      {interpolate(t.branches.currentBranch, {
-                        branch: member.branches?.join(', ') ?? ''
-                      })}
-                    </span>
-                  </Badge>
-                )}
+                <div className='flex min-w-0 flex-1 flex-col gap-2'>
+                  <MemberSummary member={member} />
+                  {Boolean(member.branches?.length) && (
+                    <Badge variant='outline' className='max-w-full self-start'>
+                      <span className='truncate'>
+                        {interpolate(t.branches.currentBranch, {
+                          branch: member.branches?.join(', ') ?? ''
+                        })}
+                      </span>
+                    </Badge>
+                  )}
+                </div>
               </label>
             </li>
           );
@@ -258,14 +262,35 @@ function MemberSummary({ member }: { member: BranchMember }) {
   const { t } = useDashboardI18n();
 
   return (
-    <span className='flex min-w-0 flex-1 flex-col'>
-      <span className='truncate text-sm font-medium'>{member.name}</span>
-      <span className='text-muted-foreground truncate text-xs'>
-        {[t.members.types[member.applicantType], member.province].filter(Boolean).join(' · ')}
+    <span className='flex min-w-0 flex-1 flex-col gap-1'>
+      <span className='flex flex-wrap items-center gap-x-2 gap-y-1'>
+        <span className='text-sm font-medium break-words'>{member.name}</span>
+        <Badge variant='secondary'>{t.members.types[member.applicantType]}</Badge>
       </span>
-      <span className='text-muted-foreground truncate text-xs'>
-        {member.email} · {member.phone}
-      </span>
+      {member.province && <MemberLine icon={Icons.mapPin}>{member.province}</MemberLine>}
+      {member.email && <MemberLine icon={Icons.mail}>{member.email}</MemberLine>}
+      {member.phone && (
+        <MemberLine icon={Icons.phone} className='tabular-nums'>
+          {member.phone}
+        </MemberLine>
+      )}
+    </span>
+  );
+}
+
+function MemberLine({
+  icon: Icon,
+  className,
+  children
+}: {
+  icon: typeof Icons.mail;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <span className='text-muted-foreground flex items-start gap-1.5 text-xs'>
+      <Icon aria-hidden className='mt-0.5 size-3.5 shrink-0' />
+      <span className={cn('min-w-0 break-all', className)}>{children}</span>
     </span>
   );
 }

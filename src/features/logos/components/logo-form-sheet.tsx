@@ -21,24 +21,32 @@ import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
 import { useAppForm } from '@/lib/form';
 import { logoMutations, logoQueries } from '../api/queries';
-import type { Logo } from '../api/types';
+import type { Logo, LogoKind } from '../api/types';
 import { getLogoSchema, type LogoFormValues } from '../schemas/logo';
 
 type LogoFormValuesWithFile = LogoFormValues & { imageFile?: File[] };
 
 interface LogoFormSheetProps {
   logo?: Logo;
+  kind?: LogoKind;
   /** Suggested position of a new logo: after the last one. */
   nextOrder?: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-export function LogoFormSheet({ logo, nextOrder = 1, open, onOpenChange }: LogoFormSheetProps) {
+export function LogoFormSheet({
+  logo,
+  kind = logo?.kind ?? 'carousel',
+  nextOrder = 1,
+  open,
+  onOpenChange
+}: LogoFormSheetProps) {
   const isEdit = !!logo;
+  const isLink = kind === 'link';
   const queryClient = useQueryClient();
   const { t } = useDashboardI18n();
-  const logoSchema = getLogoSchema(t.validation);
+  const logoSchema = getLogoSchema(t.validation, isLink);
   // The image may come from the upload instead of the URL, so it is checked after upload.
   const logoFormSchema = logoSchema.extend({ imageUrl: z.string().trim() });
 
@@ -50,8 +58,14 @@ export function LogoFormSheet({ logo, nextOrder = 1, open, onOpenChange }: LogoF
     onError: (error: Error) => toast.error(error.message),
     onSettled: () => queryClient.invalidateQueries({ queryKey: logoQueries.all() })
   };
-  const createMutation = useMutation({ ...logoMutations.create(), ...handlers });
-  const updateMutation = useMutation({ ...logoMutations.update(), ...handlers });
+  const createMutation = useMutation({
+    ...logoMutations.create(),
+    ...handlers
+  });
+  const updateMutation = useMutation({
+    ...logoMutations.update(),
+    ...handlers
+  });
   const uploadMutation = useMutation({ ...logoMutations.upload() });
 
   const form = useAppForm({
@@ -64,6 +78,10 @@ export function LogoFormSheet({ logo, nextOrder = 1, open, onOpenChange }: LogoF
     } as LogoFormValuesWithFile,
     validators: { onSubmit: logoFormSchema },
     onSubmit: async ({ value }) => {
+      if (!value.imageFile?.[0] && !value.imageUrl.trim()) {
+        toast.error(t.validation.imageRequired);
+        return;
+      }
       try {
         const imageUrl = value.imageFile?.[0]
           ? await uploadMutation.mutateAsync(value.imageFile[0])
@@ -74,14 +92,20 @@ export function LogoFormSheet({ logo, nextOrder = 1, open, onOpenChange }: LogoF
           linkUrl: value.linkUrl,
           order: value.order
         });
-        const values = { ...parsed, linkUrl: parsed.linkUrl || null };
+        const values = { ...parsed, linkUrl: parsed.linkUrl || null, kind };
         if (logo) {
           updateMutation.mutate({ id: logo.id, values });
         } else {
           createMutation.mutate(values);
         }
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : t.logos.uploadFailed);
+        toast.error(
+          error instanceof z.ZodError
+            ? (error.issues[0]?.message ?? t.logos.uploadFailed)
+            : error instanceof Error
+              ? error.message
+              : t.logos.uploadFailed
+        );
       }
     }
   });
@@ -110,7 +134,9 @@ export function LogoFormSheet({ logo, nextOrder = 1, open, onOpenChange }: LogoF
             <FieldGroup>
               <form.AppField
                 name='name'
-                children={(field) => <field.TextField label={t.logos.name} required />}
+                children={(field) => (
+                  <field.TextField label={isLink ? t.logos.linkTitle : t.logos.name} required />
+                )}
               />
               <form.AppField
                 name='imageFile'
@@ -127,9 +153,10 @@ export function LogoFormSheet({ logo, nextOrder = 1, open, onOpenChange }: LogoF
                 name='linkUrl'
                 children={(field) => (
                   <field.TextField
-                    label={t.logos.linkUrl}
+                    label={isLink ? t.logos.linkUrlRequired : t.logos.linkUrl}
+                    required={isLink}
                     placeholder='https://'
-                    description={t.logos.linkUrlHint}
+                    description={isLink ? t.logos.linkCardUrlHint : t.logos.linkUrlHint}
                   />
                 )}
               />
@@ -162,7 +189,7 @@ export function LogoFormSheet({ logo, nextOrder = 1, open, onOpenChange }: LogoF
   );
 }
 
-export function LogoFormSheetTrigger() {
+export function LogoFormSheetTrigger({ kind = 'carousel' }: { kind?: LogoKind }) {
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
   const { can } = useAuth();
@@ -170,7 +197,7 @@ export function LogoFormSheetTrigger() {
   if (!can(PERMISSIONS.associationManage)) return null;
 
   // Read only while the form is open: the list has loaded by then.
-  const logos = open ? queryClient.getQueryData(logoQueries.list().queryKey) : undefined;
+  const logos = open ? queryClient.getQueryData(logoQueries.list(kind).queryKey) : undefined;
   const nextOrder = Math.max(0, ...(logos ?? []).map((item) => item.order)) + 1;
 
   return (
@@ -179,7 +206,9 @@ export function LogoFormSheetTrigger() {
         <Icons.add className='mr-2 h-4 w-4' /> {t.logos.add}
       </Button>
       {/* Mounted on demand, so every new form starts empty. */}
-      {open && <LogoFormSheet nextOrder={nextOrder} open={open} onOpenChange={setOpen} />}
+      {open && (
+        <LogoFormSheet kind={kind} nextOrder={nextOrder} open={open} onOpenChange={setOpen} />
+      )}
     </>
   );
 }

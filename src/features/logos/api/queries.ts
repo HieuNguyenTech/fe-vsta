@@ -7,11 +7,15 @@ import {
   updateLogo,
   uploadLogoImage
 } from './service';
-import type { Logo, LogoPayload } from './types';
+import type { Logo, LogoKind, LogoPayload } from './types';
 
 export const logoQueries = {
   all: () => ['logos'] as const,
-  list: () => queryOptions({ queryKey: logoQueries.all(), queryFn: getLogos })
+  list: (kind: LogoKind = 'carousel') =>
+    queryOptions({
+      queryKey: [...logoQueries.all(), kind] as const,
+      queryFn: () => getLogos(kind)
+    })
 };
 
 export const logoMutations = {

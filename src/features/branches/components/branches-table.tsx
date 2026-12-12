@@ -22,7 +22,7 @@ import { formatCount, interpolate } from '@/i18n/format';
 import { branchMutations, branchQueries } from '../api/queries';
 import { BRANCH_STATUSES, type Branch } from '../api/types';
 import { BranchFormDialog } from './branch-form-dialog';
-import { BranchMembersSheet } from './branch-members-sheet';
+import { BranchMembersDialog } from './branch-members-dialog';
 
 /** Lower case without Vietnamese accents, so `song hong` finds `Sông Hồng`. */
 export const toSearchText = (value: string) =>
@@ -80,14 +80,23 @@ export function BranchesTable() {
           </>
         }
         columns={[
-          { header: t.branches.name },
-          { header: t.branches.scope },
-          { header: t.branches.contact },
+          {
+            header: t.branches.name,
+            className: 'sticky left-0 z-10 bg-muted min-w-44'
+          },
+          { header: t.branches.scope, className: 'min-w-56' },
+          { header: t.members.phone },
+          { header: t.members.email },
           { header: t.branches.leader },
+          { header: t.branches.leaderPhone },
+          { header: t.branches.leaderEmail },
           { header: t.branches.deputies },
           { header: t.branches.members },
           { header: t.common.status },
-          { header: t.common.actions, className: 'text-right' }
+          {
+            header: t.common.actions,
+            className: 'sticky right-0 z-10 bg-muted text-right'
+          }
         ]}
         pagination={<TablePagination {...list.pagination(branches.data?.meta)} />}
       >
@@ -95,8 +104,8 @@ export function BranchesTable() {
           <BranchRow key={branch.id} branch={branch} onOpen={() => setSelectedId(branch.id)} />
         ))}
       </ListTable>
-      {/* Looked up in the page, so the sheet shows the latest name and count. */}
-      <BranchMembersSheet
+      {/* Looked up in the page, so the dialog shows the latest name and count. */}
+      <BranchMembersDialog
         branch={items.find((branch) => branch.id === selectedId)}
         onClose={() => setSelectedId(null)}
       />
@@ -111,10 +120,9 @@ function BranchRow({ branch, onOpen }: { branch: Branch; onOpen: () => void }) {
   const queryClient = useQueryClient();
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const dash = '—';
   const { name } = branch;
   const { leader, deputies } = branch;
-  const leaderContact = [leader?.phone, leader?.email].filter(Boolean).join(' · ');
-  const contact = [branch.phone, branch.email].filter(Boolean).join(' · ');
   const hasMembers = branch.memberCount > 0;
 
   const remove = useMutation({
@@ -132,36 +140,38 @@ function BranchRow({ branch, onOpen }: { branch: Branch; onOpen: () => void }) {
 
   return (
     <TableRow>
-      <TableCell className='font-medium'>{name}</TableCell>
-      <TableCell className='max-w-64 whitespace-normal'>
-        {branch.scope ? <span title={branch.scope}>{branch.scope}</span> : '—'}
+      <TableCell className='bg-background sticky left-0 z-10 font-medium'>{name}</TableCell>
+      <TableCell className='max-w-72 truncate' title={branch.scope}>
+        {branch.scope || dash}
       </TableCell>
-      <TableCell className='max-w-56 whitespace-normal'>{contact || '—'}</TableCell>
-      <TableCell className='max-w-56 whitespace-normal'>
-        {leader ? (
-          <div className='flex flex-col'>
-            <span>{leader.name}</span>
-            {leaderContact && (
-              <span className='text-muted-foreground text-xs'>{leaderContact}</span>
-            )}
-          </div>
-        ) : (
-          '—'
-        )}
-      </TableCell>
-      <TableCell className='max-w-56 whitespace-normal'>
-        {deputies.length > 0 ? deputies.map((deputy) => deputy.name).join(', ') : '—'}
-      </TableCell>
-      <TableCell className='tabular-nums'>{formatCount(branch.memberCount, locale)}</TableCell>
+      <TableCell className='tabular-nums'>{branch.phone || dash}</TableCell>
+      <TableCell>{branch.email || dash}</TableCell>
+      <TableCell>{leader?.name || dash}</TableCell>
+      <TableCell className='tabular-nums'>{leader?.phone || dash}</TableCell>
+      <TableCell>{leader?.email || dash}</TableCell>
       <TableCell>
+        {deputies.length > 0 ? deputies.map((deputy) => deputy.name).join(', ') : dash}
+      </TableCell>
+      <TableCell className='align-top tabular-nums'>
+        {formatCount(branch.memberCount, locale)}
+      </TableCell>
+      <TableCell className='align-top'>
         <Badge variant={branch.status === 'active' ? 'default' : 'secondary'}>
           {t.branches.statuses[branch.status]}
         </Badge>
       </TableCell>
-      <TableCell className='text-right whitespace-nowrap'>
-        <Button variant='outline' size='sm' onClick={onOpen}>
+      <TableCell className='bg-background sticky right-0 z-10 text-right whitespace-nowrap'>
+        <Button
+          variant='outline'
+          size='sm'
+          onClick={onOpen}
+          aria-label={canManage ? t.branches.manageMembers : t.members.view}
+          title={canManage ? t.branches.manageMembers : t.members.view}
+        >
           <Icons.teams aria-hidden className='size-4' />
-          {canManage ? t.branches.manageMembers : t.members.view}
+          <span className='hidden 2xl:inline'>
+            {canManage ? t.branches.manageMembers : t.members.view}
+          </span>
         </Button>
         {canManage && (
           <>

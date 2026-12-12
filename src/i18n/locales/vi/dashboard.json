@@ -571,6 +571,11 @@
     "dragToReorder": "Kéo để đổi thứ tự",
     "editLabel": "Sửa logo {name}",
     "deleteLabel": "Xoá logo {name}",
+    "tabCarousel": "Logo trình chiếu",
+    "tabLink": "Liên kết cổng thông tin",
+    "linkTitle": "Tiêu đề",
+    "linkUrlRequired": "Liên kết",
+    "linkCardUrlHint": "Mở khi khách truy cập bấm vào thẻ.",
     "confirmDelete": "Xoá logo này?"
   },
   "gallery": {
@@ -1356,6 +1361,8 @@
     "name": "Tên chi hội",
     "leader": "Chi hội trưởng",
     "deputies": "Chi hội phó",
+    "leaderPhone": "SĐT chi hội trưởng",
+    "leaderEmail": "Email chi hội trưởng",
     "officers": "Ban lãnh đạo",
     "officerEmpty": "Chưa chọn.",
     "pickMember": "Chọn hội viên",

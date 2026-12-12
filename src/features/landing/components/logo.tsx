@@ -80,8 +80,10 @@ export function Logo({ theme = 'light' }: { theme?: 'light' | 'dark' }) {
         lang='vi'
         translate='no'
         className={cn(
-          'flex min-w-0 flex-col gap-0.5 text-sm/[1.3] font-bold sm:text-lg/[1.3] xl:text-[22px]/[1.3] 2xl:text-2xl/[1.3]',
-          dark ? 'text-vsta-bg-50' : 'text-vsta-primary-800'
+          'flex min-w-0 flex-col gap-0.5 font-bold',
+          dark
+            ? 'text-vsta-bg-50 text-xs/[1.3] sm:text-sm/[1.3] xl:text-base/[1.3]'
+            : 'text-vsta-primary-800 text-sm/[1.3] sm:text-lg/[1.3] xl:text-[22px]/[1.3] 2xl:text-2xl/[1.3]'
         )}
       >
         {dark ? (
