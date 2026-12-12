@@ -1,12 +1,16 @@
 'use client';
 
+import { useRef } from 'react';
 import { FilePanelExtension } from '@blocknote/core/extensions';
 import {
   getFormattingToolbarItems,
   useBlockNoteEditor,
   useComponentsContext
 } from '@blocknote/react';
+import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
+import { docxToHtml } from '@/lib/import-docx';
+import { interpolate } from '@/i18n/format';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 
 const EMPTY_ROW = { cells: ['', '', ''] };
@@ -16,6 +20,7 @@ export function RichTextToolbar() {
   const { t } = useDashboardI18n();
   const editor = useBlockNoteEditor();
   const Components = useComponentsContext()!;
+  const fileInput = useRef<HTMLInputElement>(null);
   const { Root, Button } = Components.FormattingToolbar;
 
   // An empty paragraph is turned into the new block; otherwise it goes below.
@@ -57,6 +62,24 @@ export function RichTextToolbar() {
     editor.focus();
   };
 
+  // Puts the content of a Word file where the cursor is.
+  const importDoc = async (file: File) => {
+    const name = file.name;
+    const toastId = toast.loading(interpolate(t.editor.importing, { name }));
+    try {
+      const blocks = editor.tryParseHTMLToBlocks(await docxToHtml(file));
+      if (blocks.length === 0) throw new Error('Empty document');
+      const current = editor.getTextCursorPosition().block;
+      const isEmptyParagraph =
+        current.type === 'paragraph' && Array.isArray(current.content) && !current.content.length;
+      if (isEmptyParagraph) editor.replaceBlocks([current], blocks);
+      else editor.insertBlocks(blocks, current, 'after');
+      toast.success(interpolate(t.editor.imported, { name }), { id: toastId });
+    } catch {
+      toast.error(interpolate(t.editor.importFailed, { name }), { id: toastId });
+    }
+  };
+
   const actions = [
     {
       label: t.editor.undo,
@@ -89,6 +112,7 @@ export function RichTextToolbar() {
           content: { type: 'tableContent', rows: [EMPTY_ROW, EMPTY_ROW, EMPTY_ROW] }
         })
     },
+    { label: t.editor.importDoc, icon: Icons.upload, onClick: () => fileInput.current?.click() },
     { label: t.editor.divider, icon: Icons.minus, onClick: () => insertBlock({ type: 'divider' }) }
   ];
 
@@ -107,6 +131,17 @@ export function RichTextToolbar() {
         />
       ))}
       {getFormattingToolbarItems()}
+      <input
+        ref={fileInput}
+        type='file'
+        hidden
+        accept='.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (file) void importDoc(file);
+        }}
+      />
     </Root>
   );
 }
