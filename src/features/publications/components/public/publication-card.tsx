@@ -1,3 +1,4 @@
+import { isPdfUrl } from '../../file-type';
 import Link from 'next/link';
 import { Icons } from '@/components/icons';
 import { focusRing } from '@/features/landing/components/primitives';
@@ -60,10 +61,12 @@ export function PublicationCard({
         <p className='flex flex-wrap gap-x-5 gap-y-1'>
           {publication.pdfUrl ? (
             <>
-              <Link href={`${href}#reader`} className={linkClass}>
-                {labels.readOnline}
-                <Icons.arrowRight aria-hidden className='size-3.5' />
-              </Link>
+              {isPdfUrl(publication.pdfUrl) && (
+                <Link href={`${href}#reader`} className={linkClass}>
+                  {labels.readOnline}
+                  <Icons.arrowRight aria-hidden className='size-3.5' />
+                </Link>
+              )}
               {publication.pdfUrl && (
                 <a href={publication.pdfUrl} target='_blank' rel='noreferrer' className={linkClass}>
                   {labels.downloadPdf}

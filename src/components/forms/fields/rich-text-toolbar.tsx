@@ -9,7 +9,7 @@ import {
 } from '@blocknote/react';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
-import { docxToHtml } from '@/lib/import-docx';
+import { docxToHtml, polishBlocks } from '@/lib/import-docx';
 import { interpolate } from '@/i18n/format';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 
@@ -67,7 +67,7 @@ export function RichTextToolbar() {
     const name = file.name;
     const toastId = toast.loading(interpolate(t.editor.importing, { name }));
     try {
-      const blocks = editor.tryParseHTMLToBlocks(await docxToHtml(file));
+      const blocks = polishBlocks(editor.tryParseHTMLToBlocks(await docxToHtml(file)));
       if (blocks.length === 0) throw new Error('Empty document');
       const current = editor.getTextCursorPosition().block;
       const isEmptyParagraph =
