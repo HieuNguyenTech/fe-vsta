@@ -85,7 +85,8 @@ export function PostForm({ post, portal = false }: { post?: BlogPost; portal?: b
   const sendAfterSave = useRef(false);
   const send = useMutation({
     ...approvalMutations.submit(),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['approvals'] })
+    // The lists show the new status of the content too.
+    onSettled: () => queryClient.invalidateQueries()
   });
   const handlers = {
     onSuccess: () => {

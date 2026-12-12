@@ -1303,6 +1303,8 @@
     "download": "Tải quyết định",
     "currentFile": "Tệp hiện tại",
     "fileHint": "Tệp PDF, tối đa 5 MB.",
+    "dropPrompt": "Kéo thả hoặc bấm để chọn tệp PDF",
+    "removeChosenFile": "Bỏ tệp đã chọn",
     "removeFile": "Xoá tệp hiện tại",
     "statuses": {
       "draft": "Nháp",
