@@ -726,3 +726,14 @@
     animation-delay: calc(min(var(--stagger-index, 0), 12) * 70ms);
   }
 }
+
+/* Headings in the rich text editor match the sizes of the public site, not BlockNote's 3em. */
+.bn-block-content[data-content-type='heading'][data-level='1'] {
+  --level: 1.625rem;
+}
+.bn-block-content[data-content-type='heading'][data-level='2'] {
+  --level: 1.375rem;
+}
+.bn-block-content[data-content-type='heading'][data-level='3'] {
+  --level: 1.15rem;
+}

@@ -28,6 +28,9 @@ import type { Publication, PublicationPayload } from '../api/types';
 import { PUBLICATION_KINDS } from '../kinds';
 import { getPublicationSchema, type PublicationFormValues } from '../schemas/publication';
 
+const DOCUMENT_TYPES =
+  'application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+
 type FormValues = PublicationFormValues & { coverFile?: File[]; pdfFile?: File };
 
 interface PublicationFormDialogProps {
@@ -245,7 +248,7 @@ export function PublicationFormDialog({
                         file={field.state.value}
                         onChange={field.handleChange}
                         maxSize={MAX_PDF_SIZE}
-                        accept='application/pdf'
+                        accept={DOCUMENT_TYPES}
                         prompt={t.publications.pdfPrompt}
                         hint={t.publications.pdfHint}
                         tooLarge={t.videos.fileTooLarge}

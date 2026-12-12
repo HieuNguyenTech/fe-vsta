@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import type { Publication } from '../../api/types';
 import { getPublicPublications } from '../../server';
 import { PublicationCover } from '../publication-cover';
+import { isPdfUrl } from '../../file-type';
 import { ContentsEntry, PdfFrame, ReaderProvider } from './pdf-reader';
 import { PublicationCard, type PublicationLabels } from './publication-card';
 
@@ -46,6 +47,7 @@ export async function PublicationDetailPage({
   const related = publication.related
     .map((id) => all.find((item) => item.id === id))
     .filter((item): item is Publication => !!item);
+  const canRead = !!publication.pdfUrl && isPdfUrl(publication.pdfUrl);
   const paragraphs = publication.about.split(/\n{2,}/).filter(Boolean);
   const here = publicationPath(locale, publication.slug);
   const crumbs = [
@@ -117,10 +119,12 @@ export async function PublicationDetailPage({
             )}
             {publication.pdfUrl && (
               <p className='flex flex-wrap gap-3'>
-                <a href='#reader' className={buttonStyles({ className: 'w-fit' })}>
-                  {text.publicationReadOnline}
-                  <Icons.arrowRight aria-hidden className='size-4' />
-                </a>
+                {canRead && (
+                  <a href='#reader' className={buttonStyles({ className: 'w-fit' })}>
+                    {text.publicationReadOnline}
+                    <Icons.arrowRight aria-hidden className='size-4' />
+                  </a>
+                )}
                 {publication.pdfUrl && (
                   <a
                     href={publication.pdfUrl}
@@ -166,7 +170,7 @@ export async function PublicationDetailPage({
               <ol className='divide-y divide-vsta-bg-200 text-sm/[1.5]'>
                 {publication.chapters.map((chapter) => (
                   <li key={`${chapter.page}-${chapter.title}`}>
-                    {publication.pdfUrl ? (
+                    {canRead ? (
                       <ContentsEntry
                         page={chapter.page}
                         className={cn(
@@ -225,7 +229,7 @@ export async function PublicationDetailPage({
         </section>
       )}
 
-      {publication.pdfUrl && (
+      {canRead && publication.pdfUrl && (
         <section id='reader' className='scroll-mt-20 py-10 lg:py-14'>
           <div className={cn(containerClass, 'flex flex-col gap-6')}>
             <div className='flex flex-col gap-2'>
