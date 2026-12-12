@@ -1,7 +1,7 @@
 import type { DashboardDictionary } from '@/i18n/dashboard/config';
 import * as z from 'zod';
 
-export function getLogoSchema(t: DashboardDictionary['validation']) {
+export function getLogoSchema(t: DashboardDictionary['validation'], linkRequired = false) {
   const orderError = t.bannerOrderRange;
 
   return z.object({
@@ -16,7 +16,10 @@ export function getLogoSchema(t: DashboardDictionary['validation']) {
       .string()
       .trim()
       .max(2000, t.urlTooLong)
-      .refine((value) => value === '' || /^https?:\/\/\S+$/.test(value), t.urlFormat),
+      .refine(
+        (value) => (value === '' ? !linkRequired : /^https?:\/\/\S+$/.test(value)),
+        t.urlFormat
+      ),
     order: z
       .number({ error: orderError })
       .int(orderError)

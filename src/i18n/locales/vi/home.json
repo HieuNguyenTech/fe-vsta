@@ -163,6 +163,9 @@
       "secondary": "Xem video"
     }
   },
+  "portalLinks": {
+    "title": "Liên kết các cổng thông tin điện tử"
+  },
   "newsletter": {
     "eyebrow": "Bản tin VSTA",
     "title": "Nhận thông báo văn bản mới và giống mới công bố",
