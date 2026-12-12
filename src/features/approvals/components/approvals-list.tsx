@@ -71,6 +71,8 @@ export function ApprovalsList({ own = false }: { own?: boolean }) {
   // Only the types this user may decide are counted by the backend.
   const types = Object.entries(summary.data ?? {}) as [ApprovalType, number][];
   const total = types.reduce((sum, [, count]) => sum + count, 0);
+  // The summary only counts pending requests, so the per-type counts show on that tab alone.
+  const showCounts = status === 'pending';
   const filterButton = (value: ApprovalType | undefined, label: string, count: number) => (
     <Button
       key={value ?? 'all'}
@@ -83,16 +85,12 @@ export function ApprovalsList({ own = false }: { own?: boolean }) {
       }}
     >
       {label}
-      <Badge variant='secondary'>{count}</Badge>
+      {showCounts && <Badge variant='secondary'>{count}</Badge>}
     </Button>
   );
 
   return (
     <div className='flex flex-1 flex-col gap-4'>
-      <div className='flex flex-wrap gap-2'>
-        {filterButton(undefined, t.approvals.allTypes, total)}
-        {types.map(([value, count]) => filterButton(value, t.approvals.types[value], count))}
-      </div>
       <div className='flex flex-wrap items-center justify-between gap-2'>
         <Tabs
           value={status}
@@ -105,6 +103,11 @@ export function ApprovalsList({ own = false }: { own?: boolean }) {
             {APPROVAL_STATUSES.map((value) => (
               <TabsTrigger key={value} value={value}>
                 {t.approvals.statuses[value]}
+                {value === 'pending' && total > 0 && (
+                  <Badge variant='secondary' className='ml-1.5'>
+                    {total}
+                  </Badge>
+                )}
               </TabsTrigger>
             ))}
           </TabsList>
@@ -118,6 +121,10 @@ export function ApprovalsList({ own = false }: { own?: boolean }) {
             setPage(1);
           }}
         />
+      </div>
+      <div className='flex flex-wrap gap-2'>
+        {filterButton(undefined, t.approvals.allTypes, total)}
+        {types.map(([value, count]) => filterButton(value, t.approvals.types[value], count))}
       </div>
 
       <ListTable

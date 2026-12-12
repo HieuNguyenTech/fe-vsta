@@ -1316,6 +1316,8 @@
     "download": "Download decision",
     "currentFile": "Current file",
     "fileHint": "PDF file, up to 5 MB.",
+    "dropPrompt": "Drop a PDF here or click to choose",
+    "removeChosenFile": "Remove the chosen file",
     "removeFile": "Remove the current file",
     "statuses": {
       "draft": "Draft",

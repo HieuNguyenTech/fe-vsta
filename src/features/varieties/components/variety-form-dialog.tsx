@@ -5,7 +5,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { FileDropzone } from '@/components/file-dropzone';
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import {
@@ -77,7 +78,8 @@ export function VarietyFormDialog({
   const saving = save.isPending || saveManaged.isPending;
   const send = useMutation({
     ...approvalMutations.submit(),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['approvals'] })
+    // The lists show the new status of the content too.
+    onSettled: () => queryClient.invalidateQueries()
   });
   // Set by the button pressed: "save and send" also asks the office to review the new variety.
   const sendAfterSave = useRef(false);
@@ -254,18 +256,24 @@ export function VarietyFormDialog({
                   return (
                     <Field data-invalid={!!error}>
                       <FieldLabel htmlFor={field.name}>{labels.document}</FieldLabel>
-                      <Input
+                      <FileDropzone
                         id={field.name}
-                        type='file'
+                        file={field.state.value}
+                        onChange={(file) => field.handleChange(file)}
                         accept='application/pdf,.pdf'
-                        aria-invalid={!!error}
-                        onChange={(e) => field.handleChange(e.target.files?.[0])}
+                        maxSize={5 * 1024 * 1024}
+                        prompt={t.varieties.dropPrompt}
+                        hint={t.varieties.fileHint}
+                        tooLarge={t.varieties.fileHint}
+                        wrongType={t.varieties.fileHint}
+                        removeLabel={t.varieties.removeChosenFile}
+                        invalid={!!error}
+                        currentName={
+                          variety?.documentName
+                            ? `${t.varieties.currentFile}: ${variety.documentName}`
+                            : undefined
+                        }
                       />
-                      <FieldDescription>
-                        {variety?.documentName
-                          ? `${t.varieties.currentFile}: ${variety.documentName}`
-                          : t.varieties.fileHint}
-                      </FieldDescription>
                       {error && <FieldError>{error}</FieldError>}
                     </Field>
                   );
