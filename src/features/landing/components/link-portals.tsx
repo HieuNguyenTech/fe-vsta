@@ -19,11 +19,11 @@ export async function LinkPortals() {
           </h2>
           <span className='h-1 w-14 rounded-full bg-vsta-primary-600' aria-hidden />
         </div>
-        <ul className='flex snap-x gap-4 overflow-x-auto pb-3 lg:gap-6'>
+        <ul className='flex snap-x gap-4 overflow-x-auto pb-3 lg:flex-wrap lg:justify-center lg:gap-6 lg:overflow-visible'>
           {items.map((logo) => (
             <li
               key={logo.id}
-              className='w-[70%] shrink-0 snap-start sm:w-[40%] md:w-[30%] lg:w-[calc((100%-6*1.5rem)/5)]'
+              className='w-[70%] shrink-0 snap-start sm:w-[40%] md:w-[30%] lg:w-[calc((100%-5*1.5rem)/6)]'
             >
               <a
                 href={logo.linkUrl ?? undefined}
