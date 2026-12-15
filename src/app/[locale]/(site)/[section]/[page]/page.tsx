@@ -51,7 +51,7 @@ import {
 import { getDictionary, getLocale } from '@/i18n/server';
 import { SITE_NAME, shareMetadata } from '@/lib/seo';
 import { siteUrl } from '@/lib/site-url';
-import { JsonLd } from '@/components/json-ld';
+import { breadcrumbData, JsonLd } from '@/components/json-ld';
 
 export function generateStaticParams({ params }: { params: { locale: string } }) {
   const { locale } = params;
@@ -280,7 +280,7 @@ export default async function MenuItemPage({
     }
     if (blog?.post) {
       const { post } = blog;
-      const [locale, base] = await Promise.all([getLocale(), siteUrl()]);
+      const [locale, base, t] = await Promise.all([getLocale(), siteUrl(), getDictionary()]);
       const image = post.seoImageUrl || post.featuredImageUrl || post.coverImageUrl;
       return (
         <>
@@ -298,6 +298,13 @@ export default async function MenuItemPage({
                 .href,
               publisher: { '@type': 'Organization', name: SITE_NAME }
             }}
+          />
+          <JsonLd
+            data={breadcrumbData(base, [
+              { name: t.common.menu.home.label, path: localePath(locale) },
+              { name: blog.section.label, path: blog.section.href },
+              { name: post.title[locale], path: `${blog.section.href}/${post.slug[locale]}` }
+            ])}
           />
           <PostPage post={post} section={blog.section} />
         </>

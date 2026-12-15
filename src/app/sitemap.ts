@@ -1,11 +1,12 @@
 import type { MetadataRoute } from 'next';
 import { getAboutPages } from '@/features/introduction/server';
-import {
-  getPublicCategories,
-  getPublishedPosts,
-  SCIENCE_ARTICLES_CATEGORY_ID
-} from '@/features/blog/server';
+import { getPublicBranches } from '@/features/branches/server';
+import { getPublicCategories, getPublishedPosts } from '@/features/blog/server';
 import { getEventsBetween } from '@/features/events/server';
+import { getPublicLegalDocuments } from '@/features/legal-documents/server';
+import { getMemberDirectory } from '@/features/members/server';
+import { getPublicPublications } from '@/features/publications/server';
+import { getPublicResearchProjects } from '@/features/research/server';
 import { LOCALES, type Locale } from '@/i18n/config';
 import { eventsPath, getSectionRoute, localePath, SECTION_IDS } from '@/i18n/routes';
 import { siteUrl } from '@/lib/site-url';
@@ -53,6 +54,16 @@ async function getAllPosts() {
   return posts;
 }
 
+async function getAllMembers() {
+  const members = [];
+  for (let page = 1; page <= 100; page++) {
+    const { data, meta } = await getMemberDirectory(page, undefined, 48);
+    members.push(...data);
+    if (page >= meta.totalPages) break;
+  }
+  return members;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = await siteUrl();
   const entries: Entry[] = [...entry(base, (locale) => localePath(locale), undefined, 1)];
@@ -81,8 +92,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const posts = await safe(getAllPosts);
   for (const post of posts) {
-    // The articles of the science section are not under the news.
-    if (post.categoryId === SCIENCE_ARTICLES_CATEGORY_ID) continue;
     entries.push(
       ...entry(
         base,
@@ -101,6 +110,44 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...entry(base, (locale) => eventsPath(locale, event.slug[locale]), event.updatedAt, 0.5)
     );
   }
+
+  // Pages under a list, whose last part is the same in every language.
+  const items = async (
+    route: Parameters<typeof localePath>[1],
+    ids: string[],
+    priority: number
+  ) => {
+    for (const id of ids) {
+      entries.push(
+        ...entry(base, (locale) => `${localePath(locale, route)}/${id}`, undefined, priority)
+      );
+    }
+  };
+  await items(
+    'legal.library',
+    (await safe(getPublicLegalDocuments)).map((item) => item.slug),
+    0.6
+  );
+  await items(
+    'science.projects',
+    (await safe(getPublicResearchProjects)).map((item) => item.slug),
+    0.6
+  );
+  await items(
+    'library.publications',
+    (await safe(getPublicPublications)).map((item) => item.slug),
+    0.6
+  );
+  await items(
+    'members.branches',
+    (await safe(getPublicBranches)).map((item) => item.id),
+    0.5
+  );
+  await items(
+    'members.directory',
+    (await safe(getAllMembers)).map((item) => item.id),
+    0.5
+  );
 
   return entries;
 }
