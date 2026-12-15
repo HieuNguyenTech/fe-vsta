@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Icons } from '@/components/icons';
+import { breadcrumbData, JsonLd } from '@/components/json-ld';
 import { buttonStyles, containerClass, focusRing } from '@/features/landing/components/primitives';
 import { RichContent } from '@/features/landing/components/rich-content';
 import { formatDate, interpolate } from '@/i18n/format';
@@ -26,7 +27,37 @@ export async function EventDetailPage({ event }: { event: EventDetail }) {
   const venue = event.venue[locale] || event.city[locale];
   const content = event.content[locale];
   const description = event.description[locale];
-  const pageUrl = new URL(eventsPath(locale, event.slug[locale]), await siteUrl()).href;
+  const base = await siteUrl();
+  const pageUrl = new URL(eventsPath(locale, event.slug[locale]), base).href;
+  const eventData = {
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: title,
+    description: description || undefined,
+    startDate: event.startAt,
+    endDate: event.endAt,
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: venue
+      ? {
+          '@type': 'Place',
+          name: event.venue[locale] || event.city[locale],
+          address: [event.venue[locale], event.city[locale]].filter(Boolean).join(', ')
+        }
+      : undefined,
+    image: event.coverImageUrl ? [new URL(event.coverImageUrl, base).href] : undefined,
+    organizer: event.organizer[locale]
+      ? { '@type': 'Organization', name: event.organizer[locale] }
+      : undefined,
+    url: pageUrl,
+    inLanguage: locale
+  };
+  const trail = breadcrumbData(base, [
+    { name: t.common.menu.home.label, path: localePath(locale) },
+    { name: t.common.menu.news.mobileLabel ?? '', path: localePath(locale, 'news') },
+    { name: text.title, path: eventsPath(locale) },
+    { name: title, path: eventsPath(locale, event.slug[locale]) }
+  ]);
   const googleUrl = googleCalendarUrl({
     title,
     startAt: event.startAt,
