@@ -49,7 +49,9 @@ import {
   SECTION_IDS
 } from '@/i18n/routes';
 import { getDictionary, getLocale } from '@/i18n/server';
-import { shareMetadata } from '@/lib/seo';
+import { SITE_NAME, shareMetadata } from '@/lib/seo';
+import { siteUrl } from '@/lib/site-url';
+import { JsonLd } from '@/components/json-ld';
 
 export function generateStaticParams({ params }: { params: { locale: string } }) {
   const { locale } = params;
@@ -276,7 +278,31 @@ export default async function MenuItemPage({
         />
       );
     }
-    if (blog?.post) return <PostPage post={blog.post} section={blog.section} />;
+    if (blog?.post) {
+      const { post } = blog;
+      const [locale, base] = await Promise.all([getLocale(), siteUrl()]);
+      const image = post.seoImageUrl || post.featuredImageUrl || post.coverImageUrl;
+      return (
+        <>
+          <JsonLd
+            data={{
+              '@context': 'https://schema.org',
+              '@type': 'Article',
+              headline: post.title[locale],
+              description: post.seoDescription[locale] || post.description[locale],
+              image: image ? new URL(image, base).href : undefined,
+              datePublished: post.createdAt,
+              dateModified: post.updatedAt,
+              inLanguage: locale,
+              mainEntityOfPage: new URL(`${localePath(locale, 'news')}/${post.slug[locale]}`, base)
+                .href,
+              publisher: { '@type': 'Organization', name: SITE_NAME }
+            }}
+          />
+          <PostPage post={post} section={blog.section} />
+        </>
+      );
+    }
     const translated = await findTranslatedPath(params);
     if (translated) redirect(translated);
     notFound();
