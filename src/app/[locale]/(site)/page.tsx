@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
+import { JsonLd } from '@/components/json-ld';
 import { EventsMembers } from '@/features/landing/components/events-members';
 import { HeroSlider } from '@/features/landing/components/hero-slider';
 import { LinkPortals } from '@/features/landing/components/link-portals';
@@ -15,7 +16,8 @@ import { getHomeBanners, getHomeLogos } from '@/features/landing/server';
 import { getSiteInfo } from '@/features/settings/server';
 import { localePath } from '@/i18n/routes';
 import { getDictionary, getLocale } from '@/i18n/server';
-import { shareMetadata } from '@/lib/seo';
+import { SITE_NAME, shareMetadata } from '@/lib/seo';
+import { siteUrl } from '@/lib/site-url';
 
 export async function generateMetadata(): Promise<Metadata> {
   const [locale, t, { description }] = await Promise.all([
@@ -36,14 +38,27 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   // The member list is reshuffled on every request, so this page cannot be prerendered.
   await connection();
-  const [t, banners, logos] = await Promise.all([
+  const [t, banners, logos, base, { description }] = await Promise.all([
     getDictionary(),
     getHomeBanners(),
-    getHomeLogos()
+    getHomeLogos(),
+    siteUrl(),
+    getSiteInfo()
   ]);
 
   return (
     <>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: t.home.meta.title,
+          alternateName: SITE_NAME,
+          url: base.href,
+          logo: new URL('/icon.png', base).href,
+          description
+        }}
+      />
       <h1 className='sr-only'>{t.home.meta.title}</h1>
       <HeroSlider initialBanners={banners ?? undefined} />
       <StatsStrip />
