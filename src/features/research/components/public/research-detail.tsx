@@ -137,6 +137,19 @@ export async function ResearchDetailPage({ project }: { project: ResearchProject
               </ul>
             </section>
           )}
+
+          {project.pdfUrl && isPdfUrl(project.pdfUrl) && (
+            <section aria-labelledby='research-file-preview' className='flex flex-col gap-3'>
+              <h2 id='research-file-preview' className='text-lg/[1.4] font-bold text-vsta-fg-950'>
+                {t.viewFile}
+              </h2>
+              <iframe
+                title={t.viewFile}
+                src={getDocumentViewerUrl(project.pdfUrl)}
+                className='min-h-[720px] w-full rounded-[8px] border border-vsta-bg-300 bg-white'
+              />
+            </section>
+          )}
         </div>
 
         <aside className='flex flex-col gap-6'>
@@ -160,15 +173,25 @@ export async function ResearchDetailPage({ project }: { project: ResearchProject
               <Icons.arrowRight aria-hidden className='size-4' />
             </Link>
             {project.pdfUrl && (
-              <a
-                href={project.pdfUrl}
-                target='_blank'
-                rel='noreferrer'
-                className={cn(buttonStyles({ variant: 'link' }), 'w-fit')}
-              >
-                {t.downloadPdf}
-                <Icons.arrowRight aria-hidden className='size-4' />
-              </a>
+              <div className='flex flex-wrap gap-3'>
+                <a
+                  href={project.pdfUrl}
+                  download
+                  className={cn(buttonStyles({ variant: 'link' }), 'w-fit')}
+                >
+                  {t.downloadPdf}
+                  <Icons.download aria-hidden className='size-4' />
+                </a>
+                <a
+                  href={getDocumentViewerUrl(project.pdfUrl)}
+                  target='_blank'
+                  rel='noreferrer'
+                  className={cn(buttonStyles({ variant: 'outlineLight' }), 'w-fit')}
+                >
+                  {t.viewFile}
+                  <Icons.eye aria-hidden className='size-4' />
+                </a>
+              </div>
             )}
           </section>
 
@@ -198,4 +221,16 @@ export async function ResearchDetailPage({ project }: { project: ResearchProject
       </div>
     </>
   );
+}
+
+function isPdfUrl(url: string) {
+  try {
+    return /\.(pdf|docx)$/.test(new URL(url, 'http://localhost').pathname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+function getDocumentViewerUrl(url: string) {
+  return `/api/file-preview?url=${encodeURIComponent(url)}`;
 }

@@ -22,6 +22,7 @@ import { LoadingButton } from '@/components/ui/loading-button';
 import { useAuth } from '@/features/auth/components/auth-provider';
 import { PERMISSIONS } from '@/features/auth/permissions';
 import { VideoFileDropzone } from '@/features/videos/components/video-file-dropzone';
+import { MultiSearchPicker } from '@/components/forms/multi-search-picker';
 import { useAppForm } from '@/lib/form';
 import { legalDocumentMutations, legalDocumentQueries } from '../api/queries';
 import { MAX_LEGAL_FILE_SIZE } from '../api/service';
@@ -53,7 +54,6 @@ export function LegalDocumentFormDialog({
   // The saved addresses of the files; emptied when the person removes them.
   const [pdfUrl, setPdfUrl] = useState(document?.pdfUrl ?? '');
   const [wordUrl, setWordUrl] = useState(document?.wordUrl ?? '');
-  const [relatedSearch, setRelatedSearch] = useState('');
 
   // Every other document of the system can be picked as related.
   const all = useQuery(legalDocumentQueries.list());
@@ -63,12 +63,6 @@ export function LegalDocumentFormDialog({
       value: item.id,
       label: item.number ? `${item.number} — ${item.title}` : item.title
     }));
-
-  // The search ignores case and accents; a document hidden by it stays picked.
-  const needle = normalize(relatedSearch);
-  const shownRelated = needle
-    ? relatedOptions.filter((option) => normalize(option.label).includes(needle))
-    : relatedOptions;
 
   const handlers = {
     onSuccess: () => {
@@ -264,7 +258,7 @@ export function LegalDocumentFormDialog({
                 )}
               />
 
-              <div className='grid items-start gap-4 md:grid-cols-2'>
+              <div className='grid items-stretch gap-4 md:grid-cols-2'>
                 <FileSlot
                   label={t.legalDocuments.pdf}
                   url={pdfUrl}
@@ -280,6 +274,8 @@ export function LegalDocumentFormDialog({
                         onChange={field.handleChange}
                         maxSize={MAX_LEGAL_FILE_SIZE}
                         accept='application/pdf'
+                        fill
+                        icon='page'
                         prompt={t.legalDocuments.pdfPrompt}
                         hint={t.legalDocuments.fileHint}
                         tooLarge={t.videos.fileTooLarge}
@@ -304,6 +300,8 @@ export function LegalDocumentFormDialog({
                         onChange={field.handleChange}
                         maxSize={MAX_LEGAL_FILE_SIZE}
                         accept={WORD_TYPES}
+                        fill
+                        icon='page'
                         prompt={t.legalDocuments.wordPrompt}
                         hint={t.legalDocuments.fileHint}
                         tooLarge={t.videos.fileTooLarge}
@@ -323,30 +321,18 @@ export function LegalDocumentFormDialog({
                     <p className='text-muted-foreground text-sm'>{t.legalDocuments.noRelated}</p>
                   ) : (
                     <div className='space-y-2'>
-                      <Input
-                        type='search'
-                        value={relatedSearch}
-                        onChange={(e) => setRelatedSearch(e.target.value)}
-                        placeholder={t.legalDocuments.relatedSearch}
-                        aria-label={t.legalDocuments.relatedSearch}
-                      />
-                      <p className='text-muted-foreground text-xs' aria-live='polite'>
-                        {interpolate(t.legalDocuments.relatedSelected, {
-                          count: field.state.value.length
-                        })}
+                      <FieldLabel>{t.legalDocuments.related}</FieldLabel>
+                      <p className='text-muted-foreground text-xs'>
+                        {t.legalDocuments.relatedHint}
                       </p>
-                      {shownRelated.length === 0 ? (
-                        <p className='text-muted-foreground rounded-md border p-3 text-sm'>
-                          {t.legalDocuments.relatedNoMatch}
-                        </p>
-                      ) : (
-                        <field.CheckboxGroupField
-                          label={t.legalDocuments.related}
-                          description={t.legalDocuments.relatedHint}
-                          options={shownRelated}
-                          className='grid max-h-56 gap-2 overflow-y-auto rounded-md border p-3'
-                        />
-                      )}
+                      <MultiSearchPicker
+                        options={relatedOptions}
+                        value={field.state.value}
+                        onChange={field.handleChange}
+                        placeholder={t.legalDocuments.relatedSearch}
+                        emptyMessage={t.legalDocuments.relatedNoMatch}
+                        loading={all.isPending}
+                      />
                     </div>
                   )
                 }
@@ -430,10 +416,10 @@ function FileSlot({
   children: React.ReactNode;
 }) {
   return (
-    <div className='space-y-2'>
+    <div className='flex flex-col gap-2'>
       <FieldLabel>{label}</FieldLabel>
       {url && (
-        <p className='bg-muted/40 flex items-center gap-2 rounded-md border px-3 py-2 text-sm'>
+        <p className='bg-muted/40 flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm'>
           <Icons.page aria-hidden className='size-4 shrink-0' />
           <a
             href={url}
@@ -529,9 +515,4 @@ export function LegalDocumentFormDialogTrigger() {
       {open && <LegalDocumentFormDialog open={open} onOpenChange={setOpen} />}
     </>
   );
-}
-
-/** Lower case without accents, so "luat trong trot" finds "Luật Trồng trọt". */
-function normalize(text: string) {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').toLowerCase().trim();
 }

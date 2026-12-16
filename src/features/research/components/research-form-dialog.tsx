@@ -388,8 +388,8 @@ export function ResearchFormDialog({
                       file={field.state.value}
                       onChange={field.handleChange}
                       maxSize={portal ? MAX_MEMBER_FILE_SIZE : MAX_RESEARCH_FILE_SIZE}
-                      accept='application/pdf'
-                      prompt={t.research.pdfPrompt}
+                      accept='application/pdf,.pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.doc,.docx'
+                      prompt='Kéo-thả hoặc chọn tệp PDF hoặc Word (.pdf, .doc, .docx)'
                       hint={t.research.fileHint}
                       tooLarge={t.videos.fileTooLarge}
                       notVideo={t.publications.notPdf}
