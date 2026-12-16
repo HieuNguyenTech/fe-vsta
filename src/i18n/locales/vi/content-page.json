@@ -198,7 +198,8 @@
     "progress": "Tiến độ thực hiện",
     "info": "Thông tin đề tài",
     "contact": "Liên hệ hợp tác",
-    "downloadPdf": "Tải thuyết minh (PDF)",
+    "downloadPdf": "Tải thuyết minh",
+    "viewFile": "Xem trực tiếp",
     "related": "Đề tài liên quan",
     "statuses": {
       "planned": "Kế hoạch",

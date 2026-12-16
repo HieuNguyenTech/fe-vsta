@@ -198,7 +198,8 @@
     "progress": "Progress",
     "info": "Project information",
     "contact": "Request collaboration",
-    "downloadPdf": "Download proposal (PDF)",
+    "downloadPdf": "Download proposal",
+    "viewFile": "View directly",
     "related": "Related projects",
     "statuses": {
       "planned": "Planned",

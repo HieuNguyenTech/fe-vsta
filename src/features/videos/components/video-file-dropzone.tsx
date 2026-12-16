@@ -21,6 +21,10 @@ interface VideoFileDropzoneProps {
   /** Comma-separated MIME types the box takes; videos by default. */
   accept?: string;
   removeLabel: string;
+  /** Lets the box stretch to the height of its parent. */
+  fill?: boolean;
+  /** Icon of the chosen file; a video by default. */
+  icon?: keyof typeof Icons;
 }
 
 /** A box to drop or pick one video file; it shows the chosen file, or why one was refused. */
@@ -33,15 +37,26 @@ export function VideoFileDropzone({
   tooLarge,
   notVideo,
   accept = VIDEO_TYPES,
-  removeLabel
+  removeLabel,
+  fill,
+  icon = 'video'
 }: VideoFileDropzoneProps) {
+  const FileIcon = Icons[icon];
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string>();
 
   function choose(next?: File) {
     if (!next) return;
-    if (!accept.split(',').includes(next.type)) {
+    const acceptedTypes = accept.split(',').map((item) => item.trim().toLowerCase());
+    const fileName = next.name.toLowerCase();
+    const matchesType = acceptedTypes.some((accepted) => {
+      if (accepted.startsWith('.')) return fileName.endsWith(accepted);
+      if (accepted.endsWith('/*')) return next.type.startsWith(accepted.slice(0, -1));
+      return next.type.toLowerCase() === accepted;
+    });
+
+    if (!matchesType) {
       setError(notVideo);
     } else if (next.size > maxSize) {
       setError(
@@ -61,7 +76,7 @@ export function VideoFileDropzone({
   }
 
   return (
-    <div className='space-y-2'>
+    <div className={cn('space-y-2', fill && 'flex flex-1 flex-col')}>
       <input
         ref={input}
         type='file'
@@ -73,7 +88,7 @@ export function VideoFileDropzone({
       {file ? (
         <div className='bg-muted/40 flex items-center gap-3 rounded-lg border p-3'>
           <span className='bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-md'>
-            <Icons.video aria-hidden className='size-5' />
+            <FileIcon aria-hidden className='size-5' />
           </span>
           <div className='min-w-0 flex-1'>
             <p className='truncate text-sm font-medium'>{file.name}</p>
@@ -103,7 +118,8 @@ export function VideoFileDropzone({
           onDragLeave={() => setDragging(false)}
           onDrop={onDrop}
           className={cn(
-            'text-muted-foreground hover:bg-muted/40 flex w-full flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-center transition',
+            'text-muted-foreground hover:bg-muted/40 flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-center transition',
+            fill && 'flex-1',
             'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
             dragging && 'border-primary bg-primary/5',
             error && 'border-destructive/60'
