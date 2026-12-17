@@ -21,7 +21,7 @@ import {
   type Member,
   type MemberStatus
 } from '../api/types';
-import { MemberDetailSheet } from './member-detail-sheet';
+import { MemberDialog } from './member-dialog';
 import { MemberStatusBadge } from './member-status-badge';
 
 /** The backend rejects larger pages. */
@@ -167,7 +167,10 @@ function MemberList({
   const search = useDebounce(params.search, 300).trim();
   const typeItems = [
     { value: ALL, label: t.members.allTypes },
-    ...APPLICANT_TYPES.map((value) => ({ value, label: t.members.types[value] }))
+    ...APPLICANT_TYPES.map((value) => ({
+      value,
+      label: t.members.types[value]
+    }))
   ];
   const { data, error, isPlaceholderData } = useQuery(
     memberQueries.list({
@@ -235,7 +238,7 @@ function MemberList({
       ) : (
         <DataTableSkeleton columnCount={allColumns.length} rowCount={10} filterCount={0} />
       )}
-      <MemberDetailSheet memberId={selectedId} onClose={() => setSelectedId(null)} />
+      {selectedId && <MemberDialog memberId={selectedId} onClose={() => setSelectedId(null)} />}
     </div>
   );
 }
