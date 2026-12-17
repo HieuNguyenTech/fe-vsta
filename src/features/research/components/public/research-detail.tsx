@@ -7,6 +7,8 @@ import {
   containerClass,
   focusRing
 } from '@/features/landing/components/primitives';
+import { DocumentViewer } from '@/components/document-viewer';
+import { getViewerUrl, isViewableUrl } from '@/lib/document-file';
 import { localePath } from '@/i18n/routes';
 import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
@@ -138,15 +140,15 @@ export async function ResearchDetailPage({ project }: { project: ResearchProject
             </section>
           )}
 
-          {project.pdfUrl && isPdfUrl(project.pdfUrl) && (
+          {project.pdfUrl && isViewableUrl(project.pdfUrl) && (
             <section aria-labelledby='research-file-preview' className='flex flex-col gap-3'>
               <h2 id='research-file-preview' className='text-lg/[1.4] font-bold text-vsta-fg-950'>
                 {t.viewFile}
               </h2>
-              <iframe
+              <DocumentViewer
+                url={project.pdfUrl}
                 title={t.viewFile}
-                src={getDocumentViewerUrl(project.pdfUrl)}
-                className='min-h-[720px] w-full rounded-[8px] border border-vsta-bg-300 bg-white'
+                className='rounded-[8px] border border-vsta-bg-300'
               />
             </section>
           )}
@@ -183,7 +185,7 @@ export async function ResearchDetailPage({ project }: { project: ResearchProject
                   <Icons.download aria-hidden className='size-4' />
                 </a>
                 <a
-                  href={getDocumentViewerUrl(project.pdfUrl)}
+                  href={getViewerUrl(project.pdfUrl)}
                   target='_blank'
                   rel='noreferrer'
                   className={cn(buttonStyles({ variant: 'outlineLight' }), 'w-fit')}
@@ -221,16 +223,4 @@ export async function ResearchDetailPage({ project }: { project: ResearchProject
       </div>
     </>
   );
-}
-
-function isPdfUrl(url: string) {
-  try {
-    return /\.(pdf|docx)$/.test(new URL(url, 'http://localhost').pathname.toLowerCase());
-  } catch {
-    return false;
-  }
-}
-
-function getDocumentViewerUrl(url: string) {
-  return `/api/file-preview?url=${encodeURIComponent(url)}`;
 }

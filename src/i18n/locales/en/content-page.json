@@ -102,6 +102,7 @@
     "reference": "Reference document",
     "special": "Special publication"
   },
+  "viewFile": "View file",
   "publicationPages": "{count} pages",
   "publicationReadOnline": "Read online",
   "publicationDownloadPdf": "Download PDF",

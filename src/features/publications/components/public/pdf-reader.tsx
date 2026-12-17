@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useState } from 'react';
+import { DocumentViewer } from '@/components/document-viewer';
 
 const ReaderContext = createContext<{ page: number; goTo: (page: number) => void } | null>(null);
 
@@ -40,21 +41,19 @@ export function ContentsEntry({
   );
 }
 
-/** The PDF, opened at the page the person chose. */
-export function PdfFrame({
-  src,
+/** The file, opened at the page the person chose. */
+export function ReaderFrame({
+  url,
   title,
   className
 }: {
-  src: string;
+  url: string;
   title: string;
   className?: string;
 }) {
   const reader = useContext(ReaderContext);
   const page = reader?.page ?? 1;
 
-  return (
-    // A new frame for each page: the viewer of every browser then opens at that page.
-    <iframe key={page} src={`${src}#page=${page}`} title={title} className={className} />
-  );
+  // A new frame for each page: the viewer of every browser then opens at that page.
+  return <DocumentViewer key={page} url={url} title={title} page={page} className={className} />;
 }

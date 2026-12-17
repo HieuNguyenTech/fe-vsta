@@ -12,8 +12,8 @@ import { cn } from '@/lib/utils';
 import type { Publication } from '../../api/types';
 import { getPublicPublications } from '../../server';
 import { PublicationCover } from '../publication-cover';
-import { isPdfUrl } from '../../file-type';
-import { ContentsEntry, PdfFrame, ReaderProvider } from './pdf-reader';
+import { getViewerUrl, isDocxUrl, isViewableUrl } from '@/lib/document-file';
+import { ContentsEntry, ReaderFrame, ReaderProvider } from './pdf-reader';
 import { PublicationCard, type PublicationLabels } from './publication-card';
 
 /** The address of a publication's page, or of the list when without a slug. */
@@ -47,7 +47,9 @@ export async function PublicationDetailPage({
   const related = publication.related
     .map((id) => all.find((item) => item.id === id))
     .filter((item): item is Publication => !!item);
-  const canRead = !!publication.pdfUrl && isPdfUrl(publication.pdfUrl);
+  const canRead = !!publication.pdfUrl && isViewableUrl(publication.pdfUrl);
+  // A Word file has no fixed pages, so its table of contents cannot jump to one.
+  const canJump = canRead && !isDocxUrl(publication.pdfUrl);
   const paragraphs = publication.about.split(/\n{2,}/).filter(Boolean);
   const here = publicationPath(locale, publication.slug);
   const crumbs = [
@@ -170,7 +172,7 @@ export async function PublicationDetailPage({
               <ol className='divide-y divide-vsta-bg-200 text-sm/[1.5]'>
                 {publication.chapters.map((chapter) => (
                   <li key={`${chapter.page}-${chapter.title}`}>
-                    {canRead ? (
+                    {canJump ? (
                       <ContentsEntry
                         page={chapter.page}
                         className={cn(
@@ -242,7 +244,7 @@ export async function PublicationDetailPage({
               <div className='flex items-center justify-between gap-4 bg-vsta-primary-900 px-4 py-2.5 text-[13px] font-semibold text-white'>
                 <span className='min-w-0 truncate'>{publication.title}</span>
                 <a
-                  href={publication.pdfUrl}
+                  href={getViewerUrl(publication.pdfUrl)}
                   target='_blank'
                   rel='noreferrer'
                   aria-label={text.publicationFullscreen}
@@ -251,8 +253,8 @@ export async function PublicationDetailPage({
                   <Icons.externalLink aria-hidden className='size-4' />
                 </a>
               </div>
-              <PdfFrame
-                src={publication.pdfUrl}
+              <ReaderFrame
+                url={publication.pdfUrl}
                 title={publication.title}
                 className='h-[80vh] min-h-[480px] w-full bg-vsta-bg-100'
               />
