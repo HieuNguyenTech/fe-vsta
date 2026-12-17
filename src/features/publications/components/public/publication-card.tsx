@@ -1,4 +1,4 @@
-import { isViewableUrl } from '@/lib/document-file';
+import { fileFormat, isViewableUrl } from '@/lib/document-file';
 import Link from 'next/link';
 import { Icons } from '@/components/icons';
 import { focusRing } from '@/features/landing/components/primitives';
@@ -13,6 +13,7 @@ export type PublicationLabels = {
   /** `{count} trang` */
   pages: string;
   readOnline: string;
+  /** `Tải {format}` */
   downloadPdf: string;
   viewDetail: string;
 };
@@ -69,7 +70,7 @@ export function PublicationCard({
               )}
               {publication.pdfUrl && (
                 <a href={publication.pdfUrl} target='_blank' rel='noreferrer' className={linkClass}>
-                  {labels.downloadPdf}
+                  {interpolate(labels.downloadPdf, { format: fileFormat(publication.pdfUrl) })}
                   <Icons.arrowRight aria-hidden className='size-3.5' />
                 </a>
               )}

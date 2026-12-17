@@ -19,3 +19,8 @@ export function getViewerUrl(url: string) {
   const ofBackend = url.startsWith(`${new URL(PUBLIC_BACKEND_URL).origin}/`);
   return isDocxUrl(url) || ofBackend ? `/api/file-preview?url=${encodeURIComponent(url)}` : url;
 }
+
+/** The name of the file type, for download labels. */
+export function fileFormat(url: string) {
+  return /\.docx?$/.test(pathOf(url)) ? 'Word' : 'PDF';
+}

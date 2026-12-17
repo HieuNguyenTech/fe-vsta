@@ -6,13 +6,14 @@ import {
   Eyebrow,
   focusRing
 } from '@/features/landing/components/primitives';
+import { interpolate } from '@/i18n/format';
 import { localePath } from '@/i18n/routes';
 import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
 import type { Publication } from '../../api/types';
 import { getPublicPublications } from '../../server';
 import { PublicationCover } from '../publication-cover';
-import { getViewerUrl, isDocxUrl, isViewableUrl } from '@/lib/document-file';
+import { fileFormat, getViewerUrl, isDocxUrl, isViewableUrl } from '@/lib/document-file';
 import { ContentsEntry, ReaderFrame, ReaderProvider } from './pdf-reader';
 import { PublicationCard, type PublicationLabels } from './publication-card';
 
@@ -137,7 +138,9 @@ export async function PublicationDetailPage({
                       focusRing
                     )}
                   >
-                    {text.publicationDownloadPdfLong}
+                    {interpolate(text.publicationDownloadPdfLong, {
+                      format: fileFormat(publication.pdfUrl)
+                    })}
                     <Icons.arrowRight aria-hidden className='size-4' />
                   </a>
                 )}
