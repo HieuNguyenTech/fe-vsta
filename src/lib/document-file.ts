@@ -1,14 +1,32 @@
 import { PUBLIC_BACKEND_URL } from '@/lib/backend-url';
 
-const pathOf = (url: string) => url.split(/[?#]/)[0].toLowerCase();
+export type FileType = 'pdf' | 'docx' | 'doc';
+
+/** From the extension, or from the `?type=` the server adds to an address without one. */
+export function getFileType(url: string): FileType | null {
+  const [path, query = ''] = url.split('#')[0].split('?');
+  const type =
+    path.toLowerCase().match(/\.(pdf|docx|doc)$/)?.[1] ?? new URLSearchParams(query).get('type');
+  return type === 'pdf' || type === 'docx' || type === 'doc' ? type : null;
+}
+
+export function fileTypeOfContent(contentType: string | null): FileType | null {
+  const mime = contentType?.split(';')[0].trim().toLowerCase();
+  if (mime === 'application/pdf') return 'pdf';
+  if (mime === 'application/msword') return 'doc';
+  return mime === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    ? 'docx'
+    : null;
+}
 
 export function isDocxUrl(url: string) {
-  return pathOf(url).endsWith('.docx');
+  return getFileType(url) === 'docx';
 }
 
 /** The browser can show PDF and .docx. The old .doc format can only be downloaded. */
 export function isViewableUrl(url: string) {
-  return isDocxUrl(url) || pathOf(url).endsWith('.pdf');
+  const type = getFileType(url);
+  return type === 'pdf' || type === 'docx';
 }
 
 /**
@@ -22,5 +40,6 @@ export function getViewerUrl(url: string) {
 
 /** The name of the file type, for download labels. */
 export function fileFormat(url: string) {
-  return /\.docx?$/.test(pathOf(url)) ? 'Word' : 'PDF';
+  const type = getFileType(url);
+  return type === 'doc' || type === 'docx' ? 'Word' : 'PDF';
 }

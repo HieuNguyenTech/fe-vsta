@@ -1,19 +1,6 @@
 import { NextRequest } from 'next/server';
-import { PUBLIC_BACKEND_URL } from '@/lib/backend-url';
-
-/**
- * Only our own file hosts are fetched, so the route cannot be used to reach other servers.
- * `FILE_PREVIEW_ORIGINS` (comma separated) adds hosts such as a storage bucket or CDN.
- */
-const ALLOWED_ORIGINS = new Set(
-  [
-    PUBLIC_BACKEND_URL,
-    process.env.BACKEND_URL || 'http://localhost:8000',
-    ...(process.env.FILE_PREVIEW_ORIGINS?.split(',') ?? [])
-  ]
-    .filter(Boolean)
-    .map((value) => new URL(value.trim()).origin)
-);
+import { fileTypeOfContent, getFileType } from '@/lib/document-file';
+import { fetchFile, isAllowedFile } from '@/lib/file-host';
 
 export async function GET(request: NextRequest) {
   const source = request.nextUrl.searchParams.get('url');
@@ -26,16 +13,22 @@ export async function GET(request: NextRequest) {
     return new Response('Invalid file URL', { status: 400 });
   }
 
-  if (!ALLOWED_ORIGINS.has(url.origin) || !/\.(pdf|docx)$/i.test(url.pathname)) {
+  if (!isAllowedFile(url)) {
     return new Response('Unsupported file URL', { status: 400 });
   }
 
-  const response = await fetch(url, { redirect: 'error' });
+  const response = await fetchFile(url);
   if (!response.ok || !response.body) {
     return new Response('Unable to load file', { status: response.status || 502 });
   }
 
-  if (url.pathname.toLowerCase().endsWith('.docx')) {
+  // The address may have no extension: what the file host says it is then decides.
+  const type = fileTypeOfContent(response.headers.get('content-type')) ?? getFileType(url.href);
+  if (type !== 'pdf' && type !== 'docx') {
+    return new Response('Unsupported file type', { status: 415 });
+  }
+
+  if (type === 'docx') {
     const mammoth = (await import('mammoth')).default;
     const buffer = Buffer.from(await response.arrayBuffer());
     const { value } = await mammoth.convertToHtml({ buffer });
