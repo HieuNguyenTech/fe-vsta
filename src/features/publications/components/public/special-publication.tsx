@@ -1,4 +1,4 @@
-import { isPdfUrl } from '../../file-type';
+import { isViewableUrl } from '@/lib/document-file';
 import Link from 'next/link';
 import { Icons } from '@/components/icons';
 import { buttonStyles, focusRing } from '@/features/landing/components/primitives';
@@ -56,10 +56,10 @@ export function SpecialPublication({
         )}
         <p className='flex flex-wrap gap-3'>
           <Link
-            href={publication.pdfUrl && isPdfUrl(publication.pdfUrl) ? `${href}#reader` : href}
+            href={publication.pdfUrl && isViewableUrl(publication.pdfUrl) ? `${href}#reader` : href}
             className={buttonStyles({ variant: 'accent' })}
           >
-            {publication.pdfUrl && isPdfUrl(publication.pdfUrl)
+            {publication.pdfUrl && isViewableUrl(publication.pdfUrl)
               ? labels.readBook
               : labels.viewDetail}
             <Icons.arrowRight aria-hidden className='size-4' />

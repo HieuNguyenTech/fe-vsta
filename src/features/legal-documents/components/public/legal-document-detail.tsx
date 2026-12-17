@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { Icons } from '@/components/icons';
 import { Badge, containerClass, focusRing } from '@/features/landing/components/primitives';
+import { DocumentViewer } from '@/components/document-viewer';
+import { isViewableUrl } from '@/lib/document-file';
 import { localePath } from '@/i18n/routes';
 import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
@@ -23,6 +25,9 @@ export async function LegalDocumentDetailPage({ document }: { document: LegalDoc
   const related = document.related
     .map((id) => all.find((item) => item.id === id))
     .filter((item): item is LegalDocument => !!item);
+
+  // The PDF is the faithful copy; the Word file is shown when there is no PDF.
+  const readable = [document.pdfUrl, document.wordUrl].find((url) => url && isViewableUrl(url));
 
   const crumbs = [
     { href: localePath(locale), label: menu.home.label },
@@ -131,6 +136,19 @@ export async function LegalDocumentDetailPage({ document }: { document: LegalDoc
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+
+          {readable && (
+            <section aria-labelledby='legal-reader' className='flex flex-col gap-3'>
+              <h2 id='legal-reader' className='text-lg/[1.4] font-bold text-vsta-fg-950'>
+                {dictionary.contentPage.viewFile}
+              </h2>
+              <DocumentViewer
+                url={readable}
+                title={document.title}
+                className='rounded-[8px] border border-vsta-bg-300'
+              />
             </section>
           )}
         </div>

@@ -102,10 +102,11 @@
     "reference": "Tài liệu tra cứu",
     "special": "Ấn phẩm đặc biệt"
   },
+  "viewFile": "Xem trực tiếp",
   "publicationPages": "{count} trang",
   "publicationReadOnline": "Đọc trực tuyến",
-  "publicationDownloadPdf": "Tải PDF",
-  "publicationDownloadPdfLong": "Tải bản PDF",
+  "publicationDownloadPdf": "Tải {format}",
+  "publicationDownloadPdfLong": "Tải bản {format}",
   "publicationReadBook": "Đọc sách trực tuyến",
   "publicationViewContents": "Xem mục lục",
   "publicationViewDetail": "Xem chi tiết",
@@ -116,7 +117,7 @@
   "publicationExcerptsTitle": "Những trang tiêu biểu",
   "publicationReaderEyebrow": "Đọc trực tuyến",
   "publicationReaderTitle": "Trình đọc",
-  "publicationFullscreen": "Mở file PDF ở cửa sổ mới",
+  "publicationFullscreen": "Mở file ở cửa sổ mới",
   "publicationRelatedEyebrow": "Gợi ý",
   "publicationRelatedTitle": "Ấn phẩm liên quan",
   "legal": {

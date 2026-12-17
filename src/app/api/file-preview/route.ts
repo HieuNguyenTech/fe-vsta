@@ -1,4 +1,19 @@
 import { NextRequest } from 'next/server';
+import { PUBLIC_BACKEND_URL } from '@/lib/backend-url';
+
+/**
+ * Only our own file hosts are fetched, so the route cannot be used to reach other servers.
+ * `FILE_PREVIEW_ORIGINS` (comma separated) adds hosts such as a storage bucket or CDN.
+ */
+const ALLOWED_ORIGINS = new Set(
+  [
+    PUBLIC_BACKEND_URL,
+    process.env.BACKEND_URL || 'http://localhost:8000',
+    ...(process.env.FILE_PREVIEW_ORIGINS?.split(',') ?? [])
+  ]
+    .filter(Boolean)
+    .map((value) => new URL(value.trim()).origin)
+);
 
 export async function GET(request: NextRequest) {
   const source = request.nextUrl.searchParams.get('url');
@@ -11,11 +26,11 @@ export async function GET(request: NextRequest) {
     return new Response('Invalid file URL', { status: 400 });
   }
 
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+  if (!ALLOWED_ORIGINS.has(url.origin) || !/\.(pdf|docx)$/i.test(url.pathname)) {
     return new Response('Unsupported file URL', { status: 400 });
   }
 
-  const response = await fetch(url);
+  const response = await fetch(url, { redirect: 'error' });
   if (!response.ok || !response.body) {
     return new Response('Unable to load file', { status: response.status || 502 });
   }
@@ -35,15 +50,10 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  const isPdf = url.pathname.toLowerCase().endsWith('.pdf');
-  const contentType = isPdf
-    ? 'application/pdf'
-    : response.headers.get('content-type') || 'application/octet-stream';
-
   return new Response(response.body, {
     headers: {
-      'Content-Type': contentType,
-      'Content-Disposition': isPdf ? 'inline; filename="research-proposal.pdf"' : 'inline',
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': 'inline',
       'Cache-Control': 'public, max-age=3600'
     }
   });

@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { Icons } from '@/components/icons';
 import { buttonStyles, focusRing } from '@/features/landing/components/primitives';
 import type { Locale } from '@/i18n/config';
+import { DocumentViewer } from '@/components/document-viewer';
+import { isViewableUrl } from '@/lib/document-file';
 import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
 import type { Localized, ProcedurePage } from '../../api/types';
@@ -99,7 +101,10 @@ export async function ProcedureView({ page }: { page: ProcedurePage }) {
             {page.files.map((file, index) => {
               const url = pick(file.url, locale);
               return (
-                <li key={index} className={cn(panel, 'flex items-center gap-4 px-4 py-3 lg:px-5')}>
+                <li
+                  key={index}
+                  className={cn(panel, 'flex flex-wrap items-center gap-4 px-4 py-3 lg:px-5')}
+                >
                   <Icons.forms aria-hidden className='size-5 shrink-0 text-vsta-primary-800' />
                   <div className='flex min-w-0 flex-1 flex-col'>
                     <h3 className='text-[15px]/[1.4] font-bold break-words text-vsta-fg-950'>
@@ -123,6 +128,23 @@ export async function ProcedureView({ page }: { page: ProcedurePage }) {
                       {t.downloadTemplate}
                       <Icons.arrowRight aria-hidden className='size-4' />
                     </ProcedureLink>
+                  )}
+                  {url && isViewableUrl(url) && (
+                    <details className='w-full'>
+                      <summary
+                        className={cn(
+                          'w-fit cursor-pointer rounded-[4px] text-sm font-semibold text-vsta-primary-700',
+                          focusRing
+                        )}
+                      >
+                        {dictionary.contentPage.viewFile}
+                      </summary>
+                      <DocumentViewer
+                        url={url}
+                        title={pick(file.title, locale)}
+                        className='mt-3 rounded-[8px] border border-vsta-bg-300'
+                      />
+                    </details>
                   )}
                 </li>
               );
