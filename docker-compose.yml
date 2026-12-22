@@ -27,6 +27,9 @@ services:
       SENTRY_AUTH_TOKEN: ${SENTRY_AUTH_TOKEN:-}
     # Traefik sẽ là entrypoint public duy nhất trên port 80/443.
     # Frontend chỉ cần expose port nội bộ cho Traefik.
+    # Cho phép truy cập trực tiếp qua http://IP:3000 và đồng thời qua Traefik.
+    ports:
+      - '3000:3000'
     expose:
       - '3000'
     labels:
