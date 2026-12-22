@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { DirectoryMember } from '@/features/members/api/types';
+import type { Locale } from '@/i18n/config';
 import { localePath } from '@/i18n/routes';
 import { cn } from '@/lib/utils';
 import { focusRing } from './primitives';
@@ -22,7 +23,7 @@ function shuffle<T>(items: readonly T[]): T[] {
 
 interface MemberRotatorProps {
   members: DirectoryMember[];
-  locale: string;
+  locale: Locale;
 }
 
 export function MemberRotator({ members, locale }: MemberRotatorProps) {
