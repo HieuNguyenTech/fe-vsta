@@ -142,7 +142,7 @@ export async function VarietyLookup({
               )}
             >
               <span>Giống cây lưu hành</span>
-              <span className='text-xs font-normal opacity-90'>Mở tab mới ↗</span>
+              <Icons.externalLink aria-hidden className='size-3.5' />
             </a>
             <a
               href='https://csdltrongtrot.vnptgreen.vn/#/pages/protection-certificate'
@@ -154,7 +154,7 @@ export async function VarietyLookup({
               )}
             >
               <span>Giống cây bảo hộ</span>
-              <span className='text-xs font-normal'>Mở tab mới ↗</span>
+              <Icons.externalLink aria-hidden className='size-3.5' />
             </a>
           </div>
         </div>
