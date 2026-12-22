@@ -137,7 +137,7 @@ export async function VarietyLookup({
               target='_blank'
               rel='noopener noreferrer'
               className={cn(
-                'rounded-[6px] bg-vsta-primary-500 px-3 py-2 text-sm font-semibold text-white hover:bg-vsta-primary-600',
+                'inline-flex items-center gap-2 whitespace-nowrap rounded-[6px] bg-vsta-primary-500 px-3 py-2 text-sm font-semibold text-white hover:bg-vsta-primary-600',
                 focusRing
               )}
             >
@@ -149,7 +149,7 @@ export async function VarietyLookup({
               target='_blank'
               rel='noopener noreferrer'
               className={cn(
-                'rounded-[6px] border border-vsta-primary-500 px-3 py-2 text-sm font-semibold text-vsta-primary-700 hover:bg-vsta-primary-50',
+                'inline-flex items-center gap-2 whitespace-nowrap rounded-[6px] border border-vsta-primary-500 px-3 py-2 text-sm font-semibold text-vsta-primary-700 hover:bg-vsta-primary-50',
                 focusRing
               )}
             >
