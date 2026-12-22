@@ -25,12 +25,25 @@ services:
       NEXT_PUBLIC_SENTRY_ORG: ${NEXT_PUBLIC_SENTRY_ORG:-}
       NEXT_PUBLIC_SENTRY_PROJECT: ${NEXT_PUBLIC_SENTRY_PROJECT:-}
       SENTRY_AUTH_TOKEN: ${SENTRY_AUTH_TOKEN:-}
-    ports:
-      - '3000:3000'
+    # Traefik sẽ là entrypoint public duy nhất trên port 80/443.
+    # Frontend chỉ cần expose port nội bộ cho Traefik.
+    expose:
+      - '3000'
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.cms-frontend.rule=Host(`${APP_DOMAIN}`)
+      - traefik.http.routers.cms-frontend.entrypoints=websecure
+      - traefik.http.routers.cms-frontend.tls=true
+      - traefik.http.routers.cms-frontend.tls.certresolver=letsencrypt
+      - traefik.http.services.cms-frontend.loadbalancer.server.port=3000
     networks:
       - cms-be_default
+      - proxy
 
 networks:
   cms-be_default:
     external: true
     name: cms-be_default
+  proxy:
+    external: true
+    name: proxy
