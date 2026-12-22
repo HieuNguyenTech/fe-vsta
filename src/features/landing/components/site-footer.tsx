@@ -8,7 +8,6 @@ import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
 import { NO_PAGE } from '../constants/navigation';
 import { ContactDetails } from './contact-details';
-import { LegalFileDialog } from './legal-file-dialog';
 import { Logo } from './logo';
 import { containerClass, focusRing } from './primitives';
 
@@ -118,6 +117,7 @@ export async function SiteFooter() {
                 </a>
               ))}
             </div>
+            <p className='text-[13px]/[1.5] text-vsta-bg-300'>{linkCompanyName(info.copyright)}</p>
           </div>
           <div className='flex flex-1 flex-col gap-6 lg:flex-row lg:justify-between lg:gap-8 lg:self-start xl:pl-20'>
             {COLUMNS.map((column) => (
@@ -153,28 +153,6 @@ export async function SiteFooter() {
           className='border-t border-vsta-primary-500 pt-6 text-vsta-bg-100'
           iconClassName='text-vsta-accent-400'
         />
-
-        <div className='flex flex-col gap-2 border-t border-vsta-primary-500 pt-4 text-[13px]/[1.5] text-vsta-bg-300 lg:flex-row lg:justify-between'>
-          <p>{linkCompanyName(info.copyright)}</p>
-          <p>
-            {(['terms', 'privacy'] as const).map((kind, index) => (
-              <span key={kind}>
-                {index > 0 && ' · '}
-                {info.legalFiles[kind] ? (
-                  <LegalFileDialog
-                    label={t[kind]}
-                    url={info.legalFiles[kind]}
-                    className={cn(linkClass, 'cursor-pointer')}
-                  />
-                ) : (
-                  <a href={NO_PAGE} className={linkClass}>
-                    {t[kind]}
-                  </a>
-                )}
-              </span>
-            ))}
-          </p>
-        </div>
       </div>
     </footer>
   );

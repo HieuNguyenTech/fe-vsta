@@ -113,6 +113,51 @@ export async function VarietyLookup({
       </aside>
 
       <div className='flex min-w-0 flex-col gap-4'>
+        <div className='rounded-[10px] border border-vsta-primary-200 bg-vsta-primary-50 p-4'>
+          <div className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>
+            <div>
+              <div className='flex items-center gap-2'>
+                <Icons.externalLink aria-hidden className='size-4 text-vsta-primary-700' />
+                <h2 className='text-sm font-bold text-vsta-fg-950'>
+                  Tra cứu mở rộng trên CSDL ngành trồng trọt
+                </h2>
+              </div>
+              <p className='mt-1 text-[13px] leading-5 text-vsta-fg-700'>
+                Bạn đang ở cổng tra cứu của VSTA. Để xem dữ liệu công bố lưu hành hoặc bảo hộ chính
+                thức, hãy chọn một liên kết bên dưới. Trang dữ liệu sẽ mở trong tab mới.
+              </p>
+            </div>
+            <span className='shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-vsta-primary-700'>
+              Cổng dữ liệu bên ngoài
+            </span>
+          </div>
+          <div className='mt-3 flex flex-col gap-2 sm:flex-row'>
+            <a
+              href='https://csdltrongtrot.vnptgreen.vn/#/pages/circulating-breed'
+              target='_blank'
+              rel='noopener noreferrer'
+              className={cn(
+                'rounded-[6px] bg-vsta-primary-500 px-3 py-2 text-sm font-semibold text-white hover:bg-vsta-primary-600',
+                focusRing
+              )}
+            >
+              <span>Giống cây lưu hành</span>
+              <span className='text-xs font-normal opacity-90'>Mở tab mới ↗</span>
+            </a>
+            <a
+              href='https://csdltrongtrot.vnptgreen.vn/#/pages/protection-certificate'
+              target='_blank'
+              rel='noopener noreferrer'
+              className={cn(
+                'rounded-[6px] border border-vsta-primary-500 px-3 py-2 text-sm font-semibold text-vsta-primary-700 hover:bg-vsta-primary-50',
+                focusRing
+              )}
+            >
+              <span>Giống cây bảo hộ</span>
+              <span className='text-xs font-normal'>Mở tab mới ↗</span>
+            </a>
+          </div>
+        </div>
         <form action={path} role='search' aria-label={l.searchLabel}>
           {categoryId && <input type='hidden' name='category' value={categoryId} />}
           {form && <input type='hidden' name='form' value={form} />}
