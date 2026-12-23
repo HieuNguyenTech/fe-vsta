@@ -148,7 +148,7 @@ export async function PostFeed({
         </ul>
       )}
 
-      {posts.length > 0 && totalPages > 1 && (
+      {posts.length > 0 && (
         <nav
           aria-label={text.pagination}
           className='flex flex-wrap items-center justify-center gap-2'
