@@ -5,6 +5,7 @@ import { interpolate } from '@/i18n/format';
 import { localePath } from '@/i18n/routes';
 import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
+import { pageWindow } from '@/components/pager/pager';
 import type { BlogCategory } from '../../api/types';
 import { getPublicCategories, getPublishedPosts } from '../../server';
 import { PostCard } from './post-card';
@@ -150,7 +151,7 @@ export async function PostFeed({
       {posts.length > 0 && totalPages > 1 && (
         <nav
           aria-label={text.pagination}
-          className='flex flex-wrap items-center justify-center gap-4'
+          className='flex flex-wrap items-center justify-center gap-2'
         >
           {query.page > 1 && (
             <Link
@@ -162,6 +163,32 @@ export async function PostFeed({
               {text.newer}
             </Link>
           )}
+          <ol className='flex items-center gap-1' aria-label={text.pagination}>
+            {pageWindow(query.page, totalPages).map((page, index) =>
+              page === null ? (
+                <li key={`gap-${index}`} aria-hidden className='px-2 text-vsta-fg-700'>
+                  …
+                </li>
+              ) : (
+                <li key={page}>
+                  <Link
+                    href={feedHref(path, { ...query, page })}
+                    aria-current={page === query.page ? 'page' : undefined}
+                    aria-label={interpolate(text.pageOf, { page, total: totalPages })}
+                    className={cn(
+                      'inline-flex size-9 items-center justify-center rounded-[6px] border text-sm font-medium',
+                      page === query.page
+                        ? 'border-vsta-bg-300 bg-white text-vsta-fg-950 shadow-xs'
+                        : 'border-transparent text-vsta-fg-800 hover:bg-vsta-bg-200',
+                      focusRing
+                    )}
+                  >
+                    {page}
+                  </Link>
+                </li>
+              )
+            )}
+          </ol>
           <span className='text-sm/[1.6] text-vsta-fg-700'>
             {interpolate(text.pageOf, { page: query.page, total: totalPages })}
           </span>
