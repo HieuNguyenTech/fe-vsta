@@ -7,28 +7,34 @@ import { localePath } from '@/i18n/routes';
 import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
 import type { BlogCategory } from '../../api/types';
-import { getPublicCategories, getPublishedPosts } from '../../server';
+import { getPublicCategories, getPublishedPosts, POSTS_PER_PAGE } from '../../server';
 import { PostCard } from './post-card';
 
 export type FeedSearchParams = Record<string, string | string[] | undefined>;
+const BLOG_PAGE_SIZES = [10, 20, 40, 60] as const;
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
 /** What the URL asks for. An unusable page number falls back to the first page. */
 function readFeedQuery(searchParams: FeedSearchParams) {
   const page = Number(first(searchParams.page));
+  const limit = Number(first(searchParams.limit));
   return {
     page: Number.isSafeInteger(page) && page > 0 ? page : 1,
+    limit: BLOG_PAGE_SIZES.includes(limit as (typeof BLOG_PAGE_SIZES)[number])
+      ? limit
+      : POSTS_PER_PAGE,
     tag: first(searchParams.tag)?.trim().slice(0, 100) || undefined
   };
 }
 
 type FeedQuery = Partial<ReturnType<typeof readFeedQuery>>;
 
-function feedHref(path: string, { page, tag }: FeedQuery) {
+function feedHref(path: string, { page, limit, tag }: FeedQuery) {
   const params = new URLSearchParams();
   if (tag) params.set('tag', tag);
   if (page && page > 1) params.set('page', String(page));
+  if (limit && limit !== POSTS_PER_PAGE) params.set('limit', String(limit));
   const search = params.toString();
   return search ? `${path}?${search}` : path;
 }
@@ -151,12 +157,12 @@ export async function PostFeed({
       {posts.length > 0 && (
         <Pager
           page={query.page}
-          limit={9}
+          limit={query.limit}
           total={total}
           count={posts.length}
-          sizes={[9]}
+          sizes={BLOG_PAGE_SIZES}
           pageHref={(page) => feedHref(path, { ...query, page })}
-          sizeHref={() => feedHref(path, { ...query, page: 1 })}
+          sizeHref={(limit) => feedHref(path, { ...query, page: 1, limit })}
           labels={{ ...text, pageSize: text.pageSizeLabel }}
         />
       )}

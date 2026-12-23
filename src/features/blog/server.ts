@@ -6,7 +6,7 @@ import type { Locale } from '@/i18n/config';
 import type { ApiResponse, PaginatedResponse } from '@/lib/api-client';
 import type { BlogCategory, BlogPost, BlogPostSummary } from './api/types';
 
-export const POSTS_PER_PAGE = 9;
+export const POSTS_PER_PAGE = 10;
 
 async function read(path: string) {
   // Forwarded so the backend can rate limit per visitor, not per web server.
