@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { Icons } from '@/components/icons';
+import { Pager } from '@/components/pager/pager';
 import { buttonStyles, focusRing } from '@/features/landing/components/primitives';
 import { interpolate } from '@/i18n/format';
 import { localePath } from '@/i18n/routes';
 import { getDictionary, getLocale } from '@/i18n/server';
 import { cn } from '@/lib/utils';
-import { pageWindow } from '@/components/pager/pager';
 import type { BlogCategory } from '../../api/types';
 import { getPublicCategories, getPublishedPosts } from '../../server';
 import { PostCard } from './post-card';
@@ -37,7 +37,7 @@ async function load(query: ReturnType<typeof readFeedQuery>, categoryId?: string
   try {
     const categories = await getPublicCategories();
     const { data, meta } = await getPublishedPosts({ ...query, categoryId });
-    return { categories, posts: data, totalPages: meta.totalPages };
+    return { categories, posts: data, total: meta.total, totalPages: meta.totalPages };
   } catch (error) {
     // The rest of the page still works without the posts.
     console.error(error);
@@ -70,7 +70,7 @@ export async function PostFeed({
 
   if (!feed) return <Notice>{text.unavailable}</Notice>;
 
-  const { categories, posts, totalPages } = feed;
+  const { categories, posts, total } = feed;
   const newsPath = localePath(locale, 'news');
   const links = [
     { href: newsPath, name: text.all },
@@ -149,60 +149,16 @@ export async function PostFeed({
       )}
 
       {posts.length > 0 && (
-        <nav
-          aria-label={text.pagination}
-          className='flex flex-wrap items-center justify-center gap-2'
-        >
-          {query.page > 1 && (
-            <Link
-              href={feedHref(path, { ...query, page: query.page - 1 })}
-              rel='prev'
-              className={buttonStyles({ variant: 'link' })}
-            >
-              <Icons.chevronLeft aria-hidden className='size-4' />
-              {text.newer}
-            </Link>
-          )}
-          <ol className='flex items-center gap-1' aria-label={text.pagination}>
-            {pageWindow(query.page, totalPages).map((page, index) =>
-              page === null ? (
-                <li key={`gap-${index}`} aria-hidden className='px-2 text-vsta-fg-700'>
-                  …
-                </li>
-              ) : (
-                <li key={page}>
-                  <Link
-                    href={feedHref(path, { ...query, page })}
-                    aria-current={page === query.page ? 'page' : undefined}
-                    aria-label={interpolate(text.pageOf, { page, total: totalPages })}
-                    className={cn(
-                      'inline-flex size-9 items-center justify-center rounded-[6px] border text-sm font-medium',
-                      page === query.page
-                        ? 'border-vsta-bg-300 bg-white text-vsta-fg-950 shadow-xs'
-                        : 'border-transparent text-vsta-fg-800 hover:bg-vsta-bg-200',
-                      focusRing
-                    )}
-                  >
-                    {page}
-                  </Link>
-                </li>
-              )
-            )}
-          </ol>
-          <span className='text-sm/[1.6] text-vsta-fg-700'>
-            {interpolate(text.pageOf, { page: query.page, total: totalPages })}
-          </span>
-          {query.page < totalPages && (
-            <Link
-              href={feedHref(path, { ...query, page: query.page + 1 })}
-              rel='next'
-              className={buttonStyles({ variant: 'link' })}
-            >
-              {text.older}
-              <Icons.chevronRight aria-hidden className='size-4' />
-            </Link>
-          )}
-        </nav>
+        <Pager
+          page={query.page}
+          limit={9}
+          total={total}
+          count={posts.length}
+          sizes={[9]}
+          pageHref={(page) => feedHref(path, { ...query, page })}
+          sizeHref={() => feedHref(path, { ...query, page: 1 })}
+          labels={{ ...text, pageSize: text.pageSizeLabel }}
+        />
       )}
     </div>
   );
