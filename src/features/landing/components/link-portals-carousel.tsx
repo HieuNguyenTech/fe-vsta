@@ -19,7 +19,11 @@ export function LinkPortalsCarousel({ items }: { items: Logo[] }) {
 
   useEffect(() => {
     if (!api) return;
-    const timer = window.setInterval(() => api.scrollNext(), 2500);
+    const timer = window.setInterval(() => {
+      const snapCount = api.scrollSnapList().length;
+      const nextSnap = (api.selectedScrollSnap() + 1) % snapCount;
+      api.scrollTo(nextSnap);
+    }, 2500);
     return () => window.clearInterval(timer);
   }, [api]);
 
