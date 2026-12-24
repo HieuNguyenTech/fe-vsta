@@ -21,6 +21,10 @@ const baseConfig: NextConfig = {
         protocol: 'http',
         hostname: '14.225.86.33',
         port: '8000'
+      },
+      {
+        protocol: 'https',
+        hostname: 'api.vietnamseed.com.vn'
       }
     ]
   },

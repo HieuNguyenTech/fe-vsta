@@ -1,3 +1,5 @@
+import { PUBLIC_BACKEND_URL } from './backend-url';
+
 export type ApiResponse<T> = { data: T };
 
 export type PaginatedResponse<T> = {
@@ -16,6 +18,31 @@ export class ApiError extends Error {
     super(message);
     this.name = 'ApiError';
   }
+}
+
+/** Keeps persisted media URLs working when the public backend domain changes. */
+function normalizeMediaUrls<T>(value: T): T {
+  if (typeof value === 'string') {
+    try {
+      const url = new URL(value);
+      if (url.pathname.startsWith('/api/media/')) {
+        const publicUrl = new URL(PUBLIC_BACKEND_URL);
+        url.protocol = publicUrl.protocol;
+        url.host = publicUrl.host;
+        return url.toString() as T;
+      }
+    } catch {
+      // Not every API string is a URL.
+    }
+    return value;
+  }
+  if (Array.isArray(value)) return value.map(normalizeMediaUrls) as T;
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, normalizeMediaUrls(item)])
+    ) as T;
+  }
+  return value;
 }
 
 /** Browser-side calls to this app's own `/api` routes. */
@@ -47,7 +74,7 @@ export async function apiClient<T>(endpoint: string, options?: RequestInit): Pro
     throw new ApiError(res.status, message || `Request failed (${res.status})`);
   }
 
-  return res.json() as Promise<T>;
+  return res.json().then((body) => normalizeMediaUrls(body) as T);
 }
 
 /** `page`, `limit`, `search` and the filters of one list. Empty values are left out. */
