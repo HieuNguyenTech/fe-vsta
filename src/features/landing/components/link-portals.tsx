@@ -2,6 +2,7 @@ import { getDictionary } from '@/i18n/server';
 import { getHomeLinkLogos } from '../server';
 import { containerClass } from './primitives';
 import { LinkPortalsCarousel } from './link-portals-carousel';
+import { cn } from '@/lib/utils';
 
 /** Titled cards that link to related portals; swipe or scroll sideways when they do not fit. */
 export async function LinkPortals() {
