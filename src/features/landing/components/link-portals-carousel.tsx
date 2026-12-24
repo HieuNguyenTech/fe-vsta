@@ -19,16 +19,17 @@ export function LinkPortalsCarousel({ items }: { items: Logo[] }) {
 
   useEffect(() => {
     if (!api) return;
-    const timer = window.setInterval(() => api.scrollNext(), 4000);
+    const timer = window.setInterval(() => api.scrollNext(), 2500);
     return () => window.clearInterval(timer);
   }, [api]);
 
   return (
     <Carousel opts={{ loop: true, align: 'start' }} setApi={setApi} className='px-10'>
       <CarouselContent className='items-stretch'>
-        {items.map((logo) => (
+        {[...items, ...items].map((logo, index) => (
           <CarouselItem
-            key={logo.id}
+            key={`${logo.id}-${index}`}
+            aria-hidden={index >= items.length || undefined}
             className='basis-[70%] sm:basis-[40%] md:basis-[30%] lg:basis-[16.666%]'
           >
             <a
