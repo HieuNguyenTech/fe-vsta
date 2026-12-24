@@ -1,42 +1,35 @@
 'use client';
 
 import Image from 'next/image';
-import { useRef } from 'react';
-import { Icons } from '@/components/icons';
-import { Button } from '@/components/ui/button';
+import { useEffect, useState } from 'react';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  type CarouselApi
+} from '@/components/ui/carousel';
 import type { Logo } from '@/features/logos/api/types';
 import { cn } from '@/lib/utils';
 import { focusRing } from './primitives';
 
 export function LinkPortalsCarousel({ items }: { items: Logo[] }) {
-  const viewportRef = useRef<HTMLUListElement>(null);
-  const scroll = (direction: -1 | 1) => {
-    viewportRef.current?.scrollBy({
-      left: direction * viewportRef.current.clientWidth,
-      behavior: 'smooth'
-    });
-  };
+  const [api, setApi] = useState<CarouselApi>();
+
+  useEffect(() => {
+    if (!api) return;
+    const timer = window.setInterval(() => api.scrollNext(), 4000);
+    return () => window.clearInterval(timer);
+  }, [api]);
 
   return (
-    <div className='relative'>
-      <Button
-        type='button'
-        variant='outline'
-        size='icon'
-        aria-label='Liên kết trước'
-        className='absolute top-1/2 left-0 z-10 -translate-y-1/2 rounded-full bg-vsta-bg-50 shadow-md'
-        onClick={() => scroll(-1)}
-      >
-        <Icons.chevronLeft data-icon='inline-start' />
-      </Button>
-      <ul
-        ref={viewportRef}
-        className='flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-10 pb-3 lg:gap-6'
-      >
+    <Carousel opts={{ loop: true, align: 'start' }} setApi={setApi} className='px-10'>
+      <CarouselContent className='items-stretch'>
         {items.map((logo) => (
-          <li
+          <CarouselItem
             key={logo.id}
-            className='w-[70%] shrink-0 snap-start sm:w-[40%] md:w-[30%] lg:w-[calc((100%-7.5rem)/6)]'
+            className='basis-[70%] sm:basis-[40%] md:basis-[30%] lg:basis-[16.666%]'
           >
             <a
               href={logo.linkUrl ?? undefined}
@@ -59,19 +52,11 @@ export function LinkPortalsCarousel({ items }: { items: Logo[] }) {
                 {logo.name}
               </span>
             </a>
-          </li>
+          </CarouselItem>
         ))}
-      </ul>
-      <Button
-        type='button'
-        variant='outline'
-        size='icon'
-        aria-label='Liên kết tiếp theo'
-        className='absolute top-1/2 right-0 z-10 -translate-y-1/2 rounded-full bg-vsta-bg-50 shadow-md'
-        onClick={() => scroll(1)}
-      >
-        <Icons.chevronRight data-icon='inline-end' />
-      </Button>
-    </div>
+      </CarouselContent>
+      <CarouselPrevious className='left-0' aria-label='Liên kết trước' />
+      <CarouselNext className='right-0' aria-label='Liên kết tiếp theo' />
+    </Carousel>
   );
 }
