@@ -6,6 +6,7 @@ import {
   type PaginatedResponse
 } from '@/lib/api-client';
 import { uploadImage } from '@/lib/upload-image';
+import { normalizeBlogMediaUrls } from './normalize-media-urls';
 import type {
   BlogCategory,
   BlogCategoryPayload,
@@ -23,12 +24,13 @@ const POSTS = '/blog/posts';
 /** Reads posts in every status, drafts included. */
 const MANAGE_POSTS = '/blog/manage/posts';
 
-export function getBlogPosts({ page, limit, status, categoryId, search }: BlogPostFilters) {
+export async function getBlogPosts({ page, limit, status, categoryId, search }: BlogPostFilters) {
   const params = new URLSearchParams({ page: String(page), limit: String(limit) });
   if (status) params.set('status', status);
   if (categoryId) params.set('categoryId', categoryId);
   if (search) params.set('search', search);
-  return apiClient<PaginatedResponse<BlogPostSummary>>(`${MANAGE_POSTS}?${params}`);
+  const response = await apiClient<PaginatedResponse<BlogPostSummary>>(`${MANAGE_POSTS}?${params}`);
+  return normalizeBlogMediaUrls(response);
 }
 
 /** Every post that matches, with its content, unpaged. */
@@ -39,7 +41,8 @@ export async function exportBlogPosts({
   const params = new URLSearchParams();
   if (status) params.set('status', status);
   if (categoryId) params.set('categoryId', categoryId);
-  return (await apiClient<ApiResponse<BlogPost[]>>(`${MANAGE_POSTS}/export?${params}`)).data;
+  const response = await apiClient<ApiResponse<BlogPost[]>>(`${MANAGE_POSTS}/export?${params}`);
+  return normalizeBlogMediaUrls(response.data);
 }
 
 export async function importBlogPosts(posts: BlogPostImportPayload[]) {
@@ -50,7 +53,8 @@ export async function importBlogPosts(posts: BlogPostImportPayload[]) {
 
 export async function getBlogPost(id: string) {
   const path = `${MANAGE_POSTS}/${encodeURIComponent(id)}`;
-  return (await apiClient<ApiResponse<BlogPost>>(path)).data;
+  const response = await apiClient<ApiResponse<BlogPost>>(path);
+  return normalizeBlogMediaUrls(response.data);
 }
 
 export function createBlogPost(payload: BlogPostPayload) {
