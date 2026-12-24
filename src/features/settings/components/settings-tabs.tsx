@@ -6,10 +6,9 @@ import { Spinner } from '@/components/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useDashboardI18n } from '@/i18n/dashboard/provider';
 import { settingsQueries } from '../api/queries';
-import { MailSettingsForm } from './mail-settings-form';
 import { SiteSettingsForm } from './site-settings-form';
 
-const TABS = ['site', 'mail'] as const;
+const TABS = ['site'] as const;
 
 export function SettingsTabs() {
   const { t } = useDashboardI18n();
@@ -32,9 +31,6 @@ export function SettingsTabs() {
       {/* Kept mounted, so changing tabs does not lose what was typed. */}
       <TabsContent value='site' keepMounted>
         <SiteSettingsForm site={data.site} contact={data.contact} />
-      </TabsContent>
-      <TabsContent value='mail' keepMounted>
-        <MailSettingsForm mail={data.mail} />
       </TabsContent>
     </Tabs>
   );
