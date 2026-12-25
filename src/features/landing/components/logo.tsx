@@ -100,8 +100,10 @@ export function Logo({ theme = 'light' }: { theme?: 'light' | 'dark' }) {
         )}
         <span
           className={cn(
-            'text-xs/[1.4] font-semibold tracking-[2px] uppercase',
-            dark ? 'text-vsta-accent-300 max-sm:text-[9px]' : 'text-vsta-fg-600 max-xl:hidden'
+            'font-semibold uppercase',
+            dark
+              ? 'text-xs/[1.4] tracking-[2px] text-vsta-accent-300 max-sm:text-[9px]'
+              : 'text-[8px]/[1.3] tracking-[1px] text-vsta-fg-600 sm:text-xs/[1.4] sm:tracking-[2px]'
           )}
         >
           {logo.tagline}
