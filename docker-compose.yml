@@ -37,14 +37,14 @@ services:
       - traefik.docker.network=proxy
 
       # HTTPS
-      - traefik.http.routers.cms-frontend.rule=Host(`${APP_DOMAIN}`)
+      - traefik.http.routers.cms-frontend.rule=Host(`${APP_DOMAIN}`) || Host(`${WWW_DOMAIN}`)
       - traefik.http.routers.cms-frontend.entrypoints=websecure
       - traefik.http.routers.cms-frontend.tls=true
       - traefik.http.routers.cms-frontend.tls.certresolver=letsencrypt
       - traefik.http.services.cms-frontend.loadbalancer.server.port=3000
 
       # HTTP -> HTTPS
-      - traefik.http.routers.cms-frontend-http.rule=Host(`${APP_DOMAIN}`)
+      - traefik.http.routers.cms-frontend-http.rule=Host(`${APP_DOMAIN}`) || Host(`${WWW_DOMAIN}`)
       - traefik.http.routers.cms-frontend-http.entrypoints=web
       - traefik.http.routers.cms-frontend-http.middlewares=redirect-to-https
       - traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https
