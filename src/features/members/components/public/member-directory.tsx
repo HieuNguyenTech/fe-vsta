@@ -126,7 +126,7 @@ export async function MemberDirectory({
           return (
             <li key={member.id}>
               <Link
-                href={`${path}/${member.id}`}
+                href={`${path}/${member.slug || member.id}`}
                 className={cn(
                   'group flex h-full flex-col gap-3 rounded-[8px] border border-vsta-bg-300 bg-vsta-bg-50 p-4 transition-colors hover:border-vsta-primary-400 hover:shadow-sm',
                   focusRing

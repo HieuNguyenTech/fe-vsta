@@ -265,7 +265,7 @@ export async function MemberProfilePage({
               {member.related.map((other) => (
                 <Link
                   key={other.id}
-                  href={`${directory}/${other.id}`}
+                  href={`${directory}/${other.slug || other.id}`}
                   className={cn('rounded-[8px]', focusRing)}
                 >
                   <Person name={other.name} detail={other.province} />

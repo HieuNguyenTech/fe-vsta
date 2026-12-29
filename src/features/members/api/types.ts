@@ -57,6 +57,7 @@ export type MemberProfile = {
 
 export type DirectoryMember = {
   id: string;
+  slug?: string;
   name: string;
   province?: string;
   activity?: LocalizedText;
@@ -72,6 +73,7 @@ export type DirectoryMember = {
 
 export type PublicProfile = {
   id: string;
+  slug?: string;
   name: string;
   taxCode?: string;
   province?: string;
@@ -80,7 +82,7 @@ export type PublicProfile = {
   joinedYear?: number;
   profile: MemberProfile;
   /** Other members of the same branch. */
-  related: { id: string; name: string; province?: string }[];
+  related: { id: string; slug?: string; name: string; province?: string }[];
 };
 
 export type Member = {
