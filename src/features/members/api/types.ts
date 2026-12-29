@@ -85,6 +85,8 @@ export type PublicProfile = {
 
 export type Member = {
   id: string;
+  /** Stable public identifier used in member links and SEO metadata. */
+  slug?: string;
   applicantType: ApplicantType;
   /** The business name, or the full name of an individual. */
   name: string;
@@ -112,6 +114,8 @@ export type Member = {
   joinedYear?: number;
   createdAt: string;
   updatedAt: string;
+  /** Public company logo URL. */
+  logo?: string;
 };
 
 /** A member is listed when it has one of the statuses. */

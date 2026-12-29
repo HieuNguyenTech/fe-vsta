@@ -129,7 +129,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const member = await findMember(params);
-  if (member) return share(member.name, pickText(member.profile.activity, locale));
+  if (member) {
+    const description =
+      pickText(member.profile.about, locale) ||
+      pickText(member.profile.activity, locale) ||
+      member.introduction;
+    return share(member.name, description, member.profile.logo);
+  }
 
   const branch = await findBranch(params);
   return branch ? share(branch.branch.name) : {};

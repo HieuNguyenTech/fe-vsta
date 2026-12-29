@@ -223,8 +223,8 @@ function MemberForm({ member, onClose }: { member?: Member; onClose: () => void 
           id: member.id,
           changes: {
             ...profile,
-            // Sent only when changed: an account keeps its email.
-            email: email.toLowerCase() === member.email ? undefined : email,
+            // The backend is the source of truth for uniqueness and returns 409 on conflicts.
+            email: email.toLowerCase() === member.email.toLowerCase() ? undefined : email,
             field: field || null,
             note,
             // Only when changed, so that saving the year never changes the branches.
@@ -339,10 +339,6 @@ function MemberForm({ member, onClose }: { member?: Member; onClose: () => void 
                     <field.TextField
                       label={t.members.email}
                       type='email'
-                      disabled={member?.account === 'created'}
-                      description={
-                        member?.account === 'created' ? t.members.emailLocked : undefined
-                      }
                       required
                       maxLength={254}
                     />

@@ -26,7 +26,7 @@ export async function MemberDirectory({
     getLocale(),
     getDictionary(),
     getMemberDirectory(page, search, limit, branch),
-    getPublicBranches()
+    getPublicBranches().catch(() => [])
   ]);
   const path = localePath(locale, 'members.directory');
   const pageHref = (target: number, size = limit) => {

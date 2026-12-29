@@ -8,6 +8,18 @@ import type { DirectoryMember, PublicProfile } from './api/types';
 /** How many members a page of the directory can list; the first is the default. */
 export const DIRECTORY_PAGE_SIZES = [12, 24, 48] as const;
 
+async function fetchDirectory(path: string): Promise<Response> {
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      const response = await backendFetch(path);
+      if (response.status < 500 || attempt === 2) return response;
+    } catch (error) {
+      if (attempt === 2) throw error;
+    }
+  }
+  throw new Error('Cannot load the member directory');
+}
+
 /** Throws when the backend cannot answer: that is an error, not an empty directory. */
 export async function getMemberDirectory(
   page: number,
@@ -21,7 +33,7 @@ export async function getMemberDirectory(
   });
   if (search) query.set('search', search);
   if (branch) query.set('branch', branch);
-  const response = await backendFetch(`/members/directory?${query}`);
+  const response = await fetchDirectory(`/members/directory?${query}`);
   if (!response.ok) throw new Error(`Cannot load the member directory (${response.status})`);
   return (await response.json()) as PaginatedResponse<DirectoryMember>;
 }

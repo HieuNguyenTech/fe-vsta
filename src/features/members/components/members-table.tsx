@@ -23,6 +23,7 @@ import {
 } from '../api/types';
 import { MemberDialog } from './member-dialog';
 import { MemberStatusBadge } from './member-status-badge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 /** The backend rejects larger pages. */
 const MAX_PAGE_SIZE = 100;
@@ -45,7 +46,21 @@ function useSharedColumns() {
         accessorKey: 'name',
         header: t.common.name,
         enableSorting: false,
-        cell: ({ row }) => <span className='font-medium'>{row.original.name}</span>
+        cell: ({ row }) => (
+          <div className='flex items-center gap-2'>
+            <Avatar className='size-8'>
+              <AvatarImage src={row.original.logo || undefined} alt='' />
+              <AvatarFallback>{row.original.name.trim().charAt(0).toUpperCase()}</AvatarFallback>
+            </Avatar>
+            <span className='font-medium'>{row.original.name}</span>
+          </div>
+        )
+      },
+      {
+        accessorKey: 'slug',
+        header: 'Slug',
+        enableSorting: false,
+        cell: ({ row }) => <span className='font-mono text-xs'>{row.original.slug || '—'}</span>
       },
       {
         accessorKey: 'applicantType',

@@ -18,10 +18,12 @@ export function TextField({
   description,
   required,
   showCount,
+  endAdornment,
   ...inputProps
 }: BaseFieldProps & {
   /** Show a character counter (uses `maxLength` as the denominator). */
   showCount?: boolean;
+  endAdornment?: React.ReactNode;
 } & Omit<React.ComponentProps<typeof Input>, 'value' | 'onChange' | 'onBlur'>) {
   const field = useFieldContext<string | number | undefined>();
   const isInvalid = useFieldInvalid();
@@ -54,6 +56,7 @@ export function TextField({
           aria-describedby={isInvalid ? `${field.name}-error` : undefined}
           {...inputProps}
         />
+        {endAdornment}
         {isValidating && <Spinner className='absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2' />}
       </div>
       {showCount && inputProps.maxLength && (

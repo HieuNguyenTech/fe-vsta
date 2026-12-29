@@ -1,17 +1,21 @@
 'use client';
 
+import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
+import { Icons } from '@/components/icons';
 import { FieldError, FieldGroup } from '@/components/ui/field';
 import { LoadingButton } from '@/components/ui/loading-button';
 import { useI18n } from '@/i18n/provider';
 import { forgotPasswordPath } from '@/i18n/routes';
 import { apiClient } from '@/lib/api-client';
 import { useAppForm } from '@/lib/form';
+import { cn } from '@/lib/utils';
 import { createLoginSchema, type LoginValues } from '../schemas/login';
 import { authButtonClass, authInputClass, authLinkClass } from './styles';
 
 export function LoginForm() {
+  const [showPassword, setShowPassword] = useState(false);
   const {
     locale,
     t: { login: t }
@@ -62,10 +66,21 @@ export function LoginForm() {
           children={(field) => (
             <field.TextField
               label={t.password}
-              type='password'
+              type={showPassword ? 'text' : 'password'}
               autoComplete='current-password'
               required
-              className={authInputClass}
+              className={cn(authInputClass, 'pr-11')}
+              endAdornment={
+                <button
+                  type='button'
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                  title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                  className='absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground hover:text-foreground'
+                >
+                  {showPassword ? <Icons.eyeOff aria-hidden /> : <Icons.eye aria-hidden />}
+                </button>
+              }
             />
           )}
         />
