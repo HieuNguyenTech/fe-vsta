@@ -49,7 +49,7 @@ function useSharedColumns() {
         cell: ({ row }) => (
           <div className='flex items-center gap-2'>
             <Avatar className='size-8'>
-              <AvatarImage src={row.original.logo || undefined} alt='' />
+              <AvatarImage src={row.original.image || row.original.logo || undefined} alt='' />
               <AvatarFallback>{row.original.name.trim().charAt(0).toUpperCase()}</AvatarFallback>
             </Avatar>
             <span className='font-medium'>{row.original.name}</span>

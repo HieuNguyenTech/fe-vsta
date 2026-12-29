@@ -116,6 +116,8 @@ export type Member = {
   updatedAt: string;
   /** Public company logo URL. */
   logo?: string;
+  /** API-compatible image URL for the company logo. */
+  image?: string;
 };
 
 /** A member is listed when it has one of the statuses. */
