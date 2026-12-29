@@ -40,8 +40,8 @@ export async function getMemberDirectory(
 
 /** Null when there is no such member. Fetched once per request. */
 export const getPublicProfile = cache(async (id: string): Promise<PublicProfile | null> => {
-  // Anything else is not an id, and the backend would refuse it.
-  if (!/^[a-f\d]{24}$/i.test(id)) return null;
+  // Public profiles support both legacy Mongo IDs and SEO-friendly slugs.
+  if (!/^[a-z\d]+(?:-[a-z\d]+)*$/i.test(id)) return null;
   const response = await backendFetch(`/members/directory/${id}`);
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`Cannot load the member (${response.status})`);
