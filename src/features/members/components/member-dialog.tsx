@@ -44,6 +44,7 @@ type Confirmation = 'approve' | 'reject' | 'revoke' | 'resend' | 'delete' | 'del
 
 const defaultValues: MemberFormValues = {
   name: '',
+  slug: '',
   taxCode: '',
   email: '',
   phone: '',
@@ -56,6 +57,7 @@ const defaultValues: MemberFormValues = {
 function toFormValues(member: Member): MemberFormValues {
   return {
     name: member.name,
+    slug: member.slug ?? '',
     taxCode: member.taxCode ?? '',
     email: member.email,
     phone: member.phone,
@@ -215,7 +217,7 @@ function MemberForm({ member, onClose }: { member?: Member; onClose: () => void 
       // Parsing applies the trimming that the validator only checks.
       const values = schema.parse(value);
       if (member) {
-        const { email, field, joinedYear, ...profile } = values;
+        const { email, field, joinedYear, slug, ...profile } = values;
         const branchesChanged =
           chosen.length !== (member.branches ?? []).length ||
           chosen.some((name) => !member.branches?.includes(name));
@@ -223,6 +225,7 @@ function MemberForm({ member, onClose }: { member?: Member; onClose: () => void 
           id: member.id,
           changes: {
             ...profile,
+            slug: slug || undefined,
             // The backend is the source of truth for uniqueness and returns 409 on conflicts.
             email: email.toLowerCase() === member.email.toLowerCase() ? undefined : email,
             field: field || null,
@@ -325,6 +328,19 @@ function MemberForm({ member, onClose }: { member?: Member; onClose: () => void 
                     <field.TextField label={t.common.name} required maxLength={200} />
                   )}
                 />
+                {member && (
+                  <form.AppField
+                    name='slug'
+                    children={(field) => (
+                      <field.TextField
+                        label='Slug'
+                        placeholder='cong-ty-ten-viet-nam'
+                        maxLength={200}
+                        description='Đường dẫn SEO của hội viên.'
+                      />
+                    )}
+                  />
+                )}
                 {member?.applicantType !== 'individual' && (
                   <form.AppField
                     name='taxCode'

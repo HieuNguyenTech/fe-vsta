@@ -132,6 +132,7 @@ export type MemberFilters = {
 };
 
 export type MemberChanges = {
+  slug?: string;
   status?: MemberStatus;
   /** Mailed to the applicant, with a change to `rejected`. */
   rejectionReason?: string;

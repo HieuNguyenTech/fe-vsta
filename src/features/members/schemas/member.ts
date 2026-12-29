@@ -5,6 +5,11 @@ import type { DashboardDictionary } from '@/i18n/dashboard/config';
 export function getMemberSchema(t: DashboardDictionary['validation']) {
   return z.object({
     name: z.string().trim().min(1, t.nameRequired).max(200, t.nameTooLong),
+    slug: z
+      .string()
+      .trim()
+      .max(200)
+      .refine((value) => !value || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value), 'Slug không hợp lệ'),
     taxCode: z.string().trim().max(20),
     email: z.string().trim().max(254).pipe(z.email(t.email)),
     phone: z.string().trim().min(1, t.phoneRequired).max(30),
